@@ -1,0 +1,51 @@
+// 가게 카드: 위쪽은 분위기 색 판 위에 "진열대"처럼 파는 물건 이름표를 쌓아 두고,
+// 아래쪽은 이름 · 종류 · 지역 · 한 줄 소개 · 분위기 낱말. 사진 대신 색과 물건으로 느낌을 전합니다.
+import type { Shop } from "@/lib/shops";
+import { CATEGORY_ICON, MOOD_STYLE } from "./shopStyle";
+
+export function ShopCard({ shop, onOpen }: { shop: Shop; onOpen: (id: string) => void }) {
+  const style = MOOD_STYLE[shop.mood];
+  const Icon = CATEGORY_ICON[shop.category];
+
+  return (
+    <button
+      type="button"
+      onClick={() => onOpen(shop.id)}
+      className="group flex h-full flex-col overflow-hidden rounded-hero bg-surface text-left shadow-sm ring-1 ring-line transition-shadow hover:shadow-md"
+    >
+      <div className={`relative h-44 p-4 ${style.panel}`}>
+        <span className={`absolute -right-4 -top-4 flex size-28 items-center justify-center rounded-full bg-surface/50 ${style.ink}`}>
+          <Icon size={40} strokeWidth={1.6} aria-hidden="true" />
+        </span>
+        <ul className="relative flex h-full flex-col justify-end gap-1.5" aria-label="파는 물건">
+          {shop.items.slice(0, 3).map((item, index) => (
+            <li
+              key={item.name}
+              // 이름표를 조금씩 비스듬히 놓아 진열대에 꽂힌 느낌을 줍니다
+              className={`w-fit rounded-lg bg-surface px-2.5 py-1 text-xs font-semibold shadow-sm transition-transform group-hover:translate-x-1 ${style.ink} ${
+                index === 1 ? "ml-3 -rotate-1" : index === 2 ? "ml-1 rotate-1" : ""
+              }`}
+            >
+              {item.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <p className="text-xs font-semibold text-muted">
+          {shop.category} · {shop.area}
+        </p>
+        <h3 className="text-lg font-bold group-hover:text-primary">{shop.name}</h3>
+        <p className="break-keep text-sm text-muted">{shop.one_liner}</p>
+        <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+          {shop.keywords.map((word) => (
+            <span key={word} className="rounded-lg bg-sand px-2 py-0.5 text-xs text-ink">
+              #{word}
+            </span>
+          ))}
+        </div>
+      </div>
+    </button>
+  );
+}

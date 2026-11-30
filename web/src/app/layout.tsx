@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { BRAND } from "@/lib/brand";
+import Link from "next/link";
+import { BRAND, COAST_TEXT, SHOP_TEXT } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
   description: BRAND.description,
 };
 
-export const viewport: Viewport = { themeColor: "#F26B1D" };
+export const viewport: Viewport = { themeColor: "#0B6BCB" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,8 +22,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen antialiased">
         <header className="border-b border-line bg-surface">
-          <div className="mx-auto flex h-14 max-w-6xl items-center px-4">
-            <span className="text-lg font-extrabold text-primary">{BRAND.name}</span>
+          <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
+            <Link href="/" className="text-lg font-extrabold text-primary">
+              {BRAND.name}
+            </Link>
+            <nav className="flex gap-4 text-sm font-semibold text-muted">
+              <Link href="/coast" className="hover:text-ink">
+                {COAST_TEXT.menu}
+              </Link>
+              <Link href="/shops" className="hover:text-ink">
+                {SHOP_TEXT.menu}
+              </Link>
+            </nav>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>

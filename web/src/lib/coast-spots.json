@@ -1,0 +1,226 @@
+[
+  {
+    "id": "S001", "kind": "명소", "title": "성산일출봉", "area": "동부", "address": "제주특별자치도 서귀포시 성산읍",
+    "one_liner": "바다 위 분화구에 올라 해 뜨는 모습을 봐요",
+    "overview": "바다 위로 솟은 분화구에 올라 일출을 보는 제주의 대표 명소입니다. 정상까지 계단길로 30분쯤 걸리며 유네스코 세계자연유산입니다.",
+    "enjoy": ["일출", "산책", "사진"], "scenery": ["오름", "기암절벽"], "time": ["아침"],
+    "image": "/photos/S001.jpg",
+    "image_credit": "Korea.net / Korean Culture and Information Service · CC BY-SA 2.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg"
+  },
+  {
+    "id": "S004", "kind": "명소", "title": "협재해수욕장", "area": "서부", "address": "제주특별자치도 제주시 한림읍",
+    "one_liner": "에메랄드빛 얕은 바다 너머로 비양도가 보여요",
+    "overview": "에메랄드빛 얕은 바다와 흰 모래, 건너편 비양도 풍경으로 사랑받는 해변입니다. 물이 얕아 아이와 놀기에도 좋습니다.",
+    "enjoy": ["해수욕", "사진"], "scenery": ["모래 해변", "섬"], "time": ["낮", "해 질 녘"],
+    "image": "/photos/S004.jpg",
+    "image_credit": "Lcarrion88 · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Hyeopjae_Beach_Scenery.jpg"
+  },
+  {
+    "id": "S005", "kind": "명소", "title": "우도", "area": "동부", "address": "제주특별자치도 제주시 우도면",
+    "one_liner": "배로 15분, 섬 해안도로를 한 바퀴 돌아요",
+    "overview": "성산항에서 배로 15분이면 닿는 섬입니다. 자전거나 전기차로 해안도로를 한 바퀴 돌며 하얀 해변과 등대를 둘러봅니다.",
+    "enjoy": ["배 타기", "해수욕", "사진"], "scenery": ["섬", "모래 해변", "등대"], "time": ["낮"],
+    "image": "/photos/S005.jpg",
+    "image_credit": "Integral · CC BY-SA 2.0 kr · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Red_algal_nodule_beach.JPG"
+  },
+  {
+    "id": "S008", "kind": "명소", "title": "섭지코지", "area": "동부", "address": "제주특별자치도 서귀포시 성산읍",
+    "one_liner": "등대와 성산일출봉이 한눈에 들어오는 언덕길",
+    "overview": "바다로 길게 뻗은 해안 언덕을 따라 걷는 산책로입니다. 등대와 성산일출봉이 한눈에 들어와 사진 찍기 좋습니다.",
+    "enjoy": ["산책", "사진"], "scenery": ["등대", "기암절벽"], "time": ["아침", "낮"],
+    "image": "/photos/S008.jpg",
+    "image_credit": "song songroov · CC BY 3.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Seopjikoji-ro,_Seongsan-eup,_Seogwipo-si,_Jeju-do,_South_Korea_-_panoramio_-_song_songroov_(7).jpg"
+  },
+  {
+    "id": "S017", "kind": "명소", "title": "용머리해안", "area": "서부", "address": "제주특별자치도 서귀포시 안덕면",
+    "one_liner": "파도가 깎은 층층의 절벽 아래를 걸어요",
+    "overview": "파도가 깎은 층층의 사암 절벽을 따라 걷는 해안입니다. 물때와 날씨에 따라 출입이 제한되니 미리 확인해야 합니다.",
+    "enjoy": ["산책", "사진"], "scenery": ["기암절벽"], "time": ["낮"],
+    "image": "/photos/S017.jpg",
+    "image_credit": "Sadopaul · CC BY 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Cliff_at_Yongmeori_Beach_(2025-01)_2.jpg"
+  },
+  {
+    "id": "S021", "kind": "명소", "title": "함덕해수욕장", "area": "동부", "address": "제주특별자치도 제주시 조천읍",
+    "one_liner": "맑고 얕은 바다, 서우봉 산책로까지 이어져요",
+    "overview": "맑고 얕은 바다와 서우봉 산책로가 이어지는 해변입니다. 해변 앞에 카페가 많아 쉬어 가기 좋습니다.",
+    "enjoy": ["해수욕", "산책", "카페"], "scenery": ["모래 해변", "오름"], "time": ["낮"],
+    "image": "/photos/S021.jpg",
+    "image_credit": "Hong Da Hyeon · CC0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg"
+  },
+  {
+    "id": "S022", "kind": "명소", "title": "월정리해변", "area": "동부", "address": "제주특별자치도 제주시 구좌읍",
+    "one_liner": "밝은 물빛을 보며 해변 카페에서 쉬어 가요",
+    "overview": "밝은 물빛과 해변 카페 거리로 알려진 곳입니다. 바다를 보며 커피를 마시고 해안도로 드라이브를 즐깁니다.",
+    "enjoy": ["카페", "해수욕", "사진"], "scenery": ["모래 해변"], "time": ["낮"],
+    "image": "/photos/S022.jpg",
+    "image_credit": "Sgroey · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Jeju_woljeongri_beach_2.jpg"
+  },
+  {
+    "id": "S023", "kind": "명소", "title": "쇠소깍", "area": "서귀포", "address": "제주특별자치도 서귀포시 하효동",
+    "one_liner": "민물과 바다가 만나는 계곡을 배 타고 둘러봐요",
+    "overview": "민물과 바닷물이 만나는 깊은 물웅덩이 계곡입니다. 전통 배 테우나 카약 체험으로 계곡을 가까이에서 볼 수 있습니다.",
+    "enjoy": ["배 타기", "산책", "사진"], "scenery": ["기암절벽"], "time": ["낮"],
+    "image": "/photos/S023.jpg",
+    "image_credit": "Jocelyndurrey · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:%EC%87%A0%EC%86%8C%EA%B9%8D_(5).jpg"
+  },
+  {
+    "id": "S031", "kind": "명소", "title": "대포 주상절리대", "area": "서귀포", "address": "제주특별자치도 서귀포시 중문동",
+    "one_liner": "육각형 돌기둥에 파도가 부딪히는 모습을 봐요",
+    "overview": "육각형 돌기둥이 병풍처럼 늘어선 해안 절벽입니다. 전망대에서 파도가 기둥에 부딪히는 모습을 볼 수 있습니다.",
+    "enjoy": ["사진"], "scenery": ["기암절벽"], "time": ["낮"],
+    "image": "/photos/S031.jpg",
+    "image_credit": "Bernard Gagnon · CC0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Daepo_Jusangjeolli_Cliff_02.jpg"
+  },
+  {
+    "id": "S032", "kind": "명소", "title": "용두암", "area": "제주시", "address": "제주특별자치도 제주시 용담이동",
+    "one_liner": "공항 가까이, 용이 머리를 든 모양의 바위",
+    "overview": "용이 머리를 든 모양의 바위입니다. 공항에서 가까워 여행 첫날이나 마지막 날 잠깐 들르기 좋습니다.",
+    "enjoy": ["사진"], "scenery": ["기암절벽"], "time": ["낮", "해 질 녘"],
+    "image": "/photos/S032.jpg",
+    "image_credit": "Bohao Zhao · CC BY 3.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:%EC%A0%9C%EC%A3%BC_%ED%95%B4%EC%95%88_Yongduam_Rock_-_panoramio.jpg"
+  },
+  {
+    "id": "S033", "kind": "명소", "title": "이호테우해수욕장", "area": "제주시", "address": "제주특별자치도 제주시 이호일동",
+    "one_liner": "빨갛고 하얀 말 등대 뒤로 노을이 져요",
+    "overview": "빨간색과 흰색 말 모양 등대로 알려진 해변입니다. 해 질 무렵 노을 사진을 찍으러 많이 찾습니다.",
+    "enjoy": ["일몰", "해수욕", "사진"], "scenery": ["모래 해변", "등대"], "time": ["해 질 녘"],
+    "image": "/photos/S033.jpg",
+    "image_credit": "Grapesurgeon · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Iho_Tewoo_Beach_05.jpg"
+  },
+  {
+    "id": "S034", "kind": "명소", "title": "송악산 둘레길", "area": "서부", "address": "제주특별자치도 서귀포시 대정읍",
+    "one_liner": "마라도와 산방산을 보며 절벽 위를 한 바퀴",
+    "overview": "바다 절벽을 따라 한 바퀴 도는 둘레길입니다. 가파르지 않고 마라도와 산방산이 보이는 풍경이 이어집니다.",
+    "enjoy": ["산책", "사진"], "scenery": ["오름", "기암절벽", "섬"], "time": ["낮"],
+    "image": "/photos/S034.jpg",
+    "image_credit": "Lcarrion88 · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Songaksan.jpg"
+  },
+  {
+    "id": "S046", "kind": "명소", "title": "곽지해수욕장", "area": "서부", "address": "제주특별자치도 제주시 애월읍",
+    "one_liner": "넓은 모래밭과 차가운 용천수 노천탕",
+    "overview": "넓은 모래밭과 차가운 용천수 노천탕이 있는 해변입니다. 서쪽 해안도로 드라이브 중에 들르기 좋습니다.",
+    "enjoy": ["해수욕", "일몰"], "scenery": ["모래 해변"], "time": ["낮", "해 질 녘"],
+    "image": "/photos/S046.jpg",
+    "image_credit": "Jeong seolah · CC0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Gwakji_Beach_in_Jeju_Island,_2022.jpg"
+  },
+  {
+    "id": "S048", "kind": "명소", "title": "표선해수욕장", "area": "동부", "address": "제주특별자치도 서귀포시 표선면",
+    "one_liner": "썰물 때 둥글고 넓은 모래밭이 드러나요",
+    "overview": "썰물 때 둥글고 넓은 모래밭이 드러나는 해변입니다. 물이 얕고 잔잔해 아이와 물놀이하기 좋습니다.",
+    "enjoy": ["해수욕", "산책"], "scenery": ["모래 해변"], "time": ["낮"],
+    "image": "/photos/S048.jpg",
+    "image_credit": "Jocelyndurrey · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:%ED%91%9C%EC%84%A0%ED%95%B4%EB%B9%84%EC%B9%98%ED%95%B4%EB%B3%80_(1).jpg"
+  },
+  {
+    "id": "S049", "kind": "명소", "title": "외돌개", "area": "서귀포", "address": "제주특별자치도 서귀포시 서홍동",
+    "one_liner": "바다 한가운데 홀로 선 바위기둥과 올레길",
+    "overview": "바다 한가운데 홀로 선 바위기둥입니다. 올레길 해안 산책로를 따라 걸으며 절벽과 바다 풍경을 봅니다.",
+    "enjoy": ["산책", "사진"], "scenery": ["기암절벽"], "time": ["낮", "해 질 녘"],
+    "image": "/photos/S049.jpg",
+    "image_credit": "Grapesurgeon · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Oedolgae_2026_02.jpg"
+  },
+  {
+    "id": "S050", "kind": "명소", "title": "중문색달해수욕장", "area": "서귀포", "address": "제주특별자치도 서귀포시 색달동",
+    "one_liner": "높은 파도에 서핑하는 사람이 많은 해변",
+    "overview": "여러 색 모래와 높은 파도로 서핑하는 사람이 많은 해변입니다. 중문 관광단지와 가까워 함께 둘러보기 좋습니다.",
+    "enjoy": ["해수욕", "사진"], "scenery": ["모래 해변"], "time": ["낮"],
+    "image": "/photos/S050.jpg",
+    "image_credit": "Jisoo-U · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Jungmun_Beach_2.jpg"
+  },
+  {
+    "id": "S052", "kind": "명소", "title": "수월봉", "area": "서부", "address": "제주특별자치도 제주시 한경면",
+    "one_liner": "화산재 절벽 지층 너머 차귀도로 해가 져요",
+    "overview": "제주 서쪽 끝의 낮은 봉우리입니다. 화산재가 쌓인 절벽 지층과 차귀도로 지는 노을을 볼 수 있습니다.",
+    "enjoy": ["일몰", "산책", "사진"], "scenery": ["오름", "기암절벽", "섬"], "time": ["해 질 녘"],
+    "image": "/photos/S052.jpg",
+    "image_credit": "Sohyeon Bak · CC BY-SA 3.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Suwol_Peak_Geo_Park_3.jpg"
+  },
+  {
+    "id": "S053", "kind": "명소", "title": "마라도", "area": "서부", "address": "제주특별자치도 서귀포시 대정읍",
+    "one_liner": "우리나라 가장 남쪽 섬을 한 시간 동안 걸어요",
+    "overview": "우리나라 가장 남쪽의 작은 섬입니다. 배로 들어가 한 시간쯤이면 섬 둘레를 한 바퀴 걸을 수 있습니다.",
+    "enjoy": ["배 타기", "산책"], "scenery": ["섬"], "time": ["낮"],
+    "image": "/photos/S053.jpg",
+    "image_credit": "flickr 87306261@N00 · CC BY-SA 2.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Marado_Buildings.jpg"
+  },
+  {
+    "id": "S058", "kind": "명소", "title": "도두봉", "area": "제주시", "address": "제주특별자치도 제주시 도두일동",
+    "one_liner": "10분 올라 비행기와 바다를 함께 봐요",
+    "overview": "공항 옆 바닷가에 있는 낮은 오름입니다. 10분이면 올라 비행기가 뜨고 내리는 모습과 바다 전망을 볼 수 있습니다.",
+    "enjoy": ["산책", "사진", "일몰"], "scenery": ["오름"], "time": ["해 질 녘"],
+    "image": "/photos/S058.jpg",
+    "image_credit": "Grapesurgeon · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Dodubong_05.jpg"
+  },
+  {
+    "id": "S063", "kind": "명소", "title": "세화해변", "area": "동부", "address": "제주특별자치도 제주시 구좌읍",
+    "one_liner": "바다를 따라 작은 카페와 식당이 늘어서요",
+    "overview": "세화 바다를 따라 작은 카페와 식당이 늘어선 거리입니다. 오일장이 서는 날에는 해변 장터도 구경할 수 있습니다.",
+    "enjoy": ["카페", "산책"], "scenery": ["모래 해변"], "time": ["낮"],
+    "image": "/photos/S063.jpg",
+    "image_credit": "Bohyunlee · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:%EC%84%B8%ED%99%94%ED%95%B4%EC%88%98%EC%9A%95%EC%9E%A52.JPG"
+  },
+  {
+    "id": "P01", "kind": "포구", "title": "모슬포항", "area": "서부", "address": "제주특별자치도 서귀포시 대정읍",
+    "one_liner": "마라도·가파도 배가 뜨고, 겨울엔 방어회",
+    "overview": "겨울 방어회로 유명한 항구 식당가입니다. 송악산과 마라도 여객선 터미널이 가까워 함께 들르기 좋습니다.",
+    "enjoy": ["배 타기", "해산물"], "scenery": ["항구"], "time": ["낮"],
+    "image": "/photos/S062.jpg",
+    "image_credit": "Grapesurgeon · CC BY-SA 4.0 · Wikimedia Commons",
+    "image_source_url": "https://commons.wikimedia.org/wiki/File:Moseulpo_Port_02.jpg"
+  },
+  {
+    "id": "P02", "kind": "포구", "title": "성산항", "area": "동부", "address": "제주특별자치도 서귀포시 성산읍",
+    "one_liner": "우도 가는 배가 뜨는 항구",
+    "overview": "우도로 가는 여객선이 출발하는 항구입니다. 항구에서 성산일출봉이 가까이 보여 배를 기다리며 사진을 찍기 좋습니다.",
+    "enjoy": ["배 타기", "해산물"], "scenery": ["항구", "오름"], "time": ["아침", "낮"],
+    "image": null, "image_credit": null, "image_source_url": null
+  },
+  {
+    "id": "P03", "kind": "포구", "title": "한림항", "area": "서부", "address": "제주특별자치도 제주시 한림읍",
+    "one_liner": "비양도 가는 배를 타는 서쪽 항구",
+    "overview": "비양도로 들어가는 배가 출발하는 서쪽의 큰 어항입니다. 협재·금능 해변과 가까워 함께 둘러보기 좋습니다.",
+    "enjoy": ["배 타기", "해산물"], "scenery": ["항구", "섬"], "time": ["낮"],
+    "image": null, "image_credit": null, "image_source_url": null
+  },
+  {
+    "id": "P04", "kind": "포구", "title": "서귀포항", "area": "서귀포", "address": "제주특별자치도 서귀포시 서귀동",
+    "one_liner": "새연교를 건너 새섬 산책로로 이어져요",
+    "overview": "새연교를 건너 작은 섬 새섬의 산책로로 이어지는 항구입니다. 해가 지면 다리에 불이 들어와 밤 산책하기 좋습니다.",
+    "enjoy": ["산책", "사진"], "scenery": ["항구", "섬"], "time": ["해 질 녘", "밤"],
+    "image": null, "image_credit": null, "image_source_url": null
+  },
+  {
+    "id": "P05", "kind": "포구", "title": "도두항", "area": "제주시", "address": "제주특별자치도 제주시 도두일동",
+    "one_liner": "무지개 해안도로와 도두봉이 가까운 작은 항구",
+    "overview": "공항 가까이에 있는 작은 항구입니다. 알록달록한 무지개 해안도로와 도두봉이 가까워 짧게 들르기 좋습니다.",
+    "enjoy": ["산책", "사진", "해산물"], "scenery": ["항구"], "time": ["해 질 녘"],
+    "image": null, "image_credit": null, "image_source_url": null
+  },
+  {
+    "id": "P06", "kind": "포구", "title": "김녕항", "area": "동부", "address": "제주특별자치도 제주시 구좌읍",
+    "one_liner": "해녀 마을의 어항, 바로 옆이 맑은 해변",
+    "overview": "해녀가 물질하는 마을의 작은 어항입니다. 물빛이 맑은 김녕 해변과 이어져 있어 해안을 따라 걷기 좋습니다.",
+    "enjoy": ["산책", "해산물"], "scenery": ["항구", "모래 해변"], "time": ["낮"],
+    "image": null, "image_credit": null, "image_source_url": null
+  }
+]
