@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Link from "next/link";
+import { AuthButton } from "@/components/AuthButton";
 import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -28,7 +29,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               {BRAND.name}
             </Link>
             {/* 한글은 기울인 세리프가 어색해 보여, 본문과 같은 Pretendard 로 곧게 · 자간을 살짝 넓혀 깔끔하게 */}
-            <span className="hidden text-sm font-medium tracking-wide text-sand/75 sm:block">{BRAND.tagline}</span>
+            <div className="flex items-center gap-4">
+              <span className="hidden text-sm font-medium tracking-wide text-sand/75 md:block">{BRAND.tagline}</span>
+              <AuthButton />
+            </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>
