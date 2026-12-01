@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import { appendPlaces, hasMorePlaces, PLACE_AREAS, placesQuery, shortAddress, type Place } from "./places";
+
+const place = (id: string): Place => ({
+  id,
+  name: `가게 ${id}`,
+  category: "소품샵",
+  area: "제주시 애월읍",
+  kakao_category: "인테리어장식판매",
+  address: "제주특별자치도 제주시 애월읍 어딘가 1",
+  kakao_url: `https://place.map.kakao.com/${id}`,
+});
+
+describe("placesQuery", () => {
+  it("'전체' 와 빈 검색어는 보내지 않고 쪽만 보낸다", () => {
+    expect(placesQuery({ category: "전체", area: "전체 지역", q: "  " }, 1)).toBe("?page=1&size=30");
+  });
+
+  it("고른 종류 · 지역 · 검색어(앞뒤 공백 뺌)를 한글 그대로 안전하게 담는다", () => {
+    const query = new URLSearchParams(placesQuery({ category: "공방", area: "제주시 애월읍", q: " 귤 " }, 3, 10));
+    expect(Object.fromEntries(query)).toEqual({ category: "공방", area: "제주시 애월읍", q: "귤", page: "3", size: "10" });
+  });
+
+  it("검색어의 & · = 같은 글자가 다른 조건으로 새지 않는다", () => {
+    const query = new URLSearchParams(placesQuery({ category: "전체", area: "전체 지역", q: "a&area=x" }, 1));
+    expect(query.get("q")).toBe("a&area=x");
+    expect(query.get("area")).toBeNull();
+  });
+});
+
+describe("appendPlaces", () => {
+  it("다음 쪽을 이어 붙이되 이미 있는 가게는 다시 넣지 않는다", () => {
+    expect(appendPlaces([place("1"), place("2")], [place("2"), place("3")]).map((p) => p.id)).toEqual(["1", "2", "3"]);
+  });
+});
+
+describe("hasMorePlaces", () => {
+  it("받아 온 수가 전체보다 적을 때만 더 있다", () => {
+    expect(hasMorePlaces(30, 549)).toBe(true);
+    expect(hasMorePlaces(549, 549)).toBe(false);
+    expect(hasMorePlaces(0, 0)).toBe(false);
+  });
+});
+
+describe("shortAddress", () => {
+  it("모든 주소에 붙은 '제주특별자치도' 를 뺀다", () => {
+    expect(shortAddress("제주특별자치도 서귀포시 이중섭로 26-1")).toBe("서귀포시 이중섭로 26-1");
+    expect(shortAddress("서귀포시 이중섭로 26-1")).toBe("서귀포시 이중섭로 26-1");
+  });
+});
+
+describe("PLACE_AREAS", () => {
+  it("'전체 지역' 하나와 서버의 읍·면 지역 13곳", () => {
+    expect(PLACE_AREAS[0]).toBe("전체 지역");
+    expect(PLACE_AREAS).toHaveLength(14);
+    expect(new Set(PLACE_AREAS).size).toBe(14);
+  });
+});

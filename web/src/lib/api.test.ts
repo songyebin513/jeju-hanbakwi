@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, errorMessage, getMe, getShops } from "./api";
+import { ApiError, errorMessage, getMe, getPlaces, getShops } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -24,6 +24,25 @@ describe("getShops", () => {
     const error = await getShops().catch((e) => e);
     expect(error.status).toBe(500);
     expect(error.message).toBe("DB 오류");
+  });
+});
+
+describe("getPlaces", () => {
+  it("고른 조건과 쪽 번호로 /places 를 부르고 응답을 그대로 돌려준다", async () => {
+    const body = { items: [{ id: "1185434720" }], total: 549, page: 2, size: 30 };
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(body)));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await getPlaces({ category: "소품샵", area: "전체 지역", q: "" }, 2)).toEqual(body);
+    const url = new URL(fetchMock.mock.calls[0][0]);
+    expect(url.pathname).toBe("/places");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ category: "소품샵", page: "2", size: "30" });
+  });
+
+  it("서버가 꺼져 있으면 status 0 인 ApiError", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    const error = await getPlaces({ category: "전체", area: "전체 지역", q: "" }, 1).catch((e) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error.status).toBe(0);
   });
 });
 

@@ -1,5 +1,6 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
+import { placesQuery, type PlaceFilter, type PlacePage } from "./places";
 import type { Shop } from "./shops";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -51,6 +52,11 @@ async function request<T>(path: string, token?: string): Promise<T> {
 export async function getShops(): Promise<Shop[]> {
   const body = await request<{ items: Shop[]; total: number }>("/shops");
   return body.items;
+}
+
+/** 카카오맵에서 모은 실제 가게. 549곳이라 서버가 거르고 쪽을 나눕니다. */
+export function getPlaces(filter: PlaceFilter, page: number): Promise<PlacePage> {
+  return request<PlacePage>(`/places${placesQuery(filter, page)}`);
 }
 
 /** 로그인한 나. token 은 구글 로그인 뒤 Supabase 가 준 access_token 입니다. 틀리거나 만료됐으면 401 ApiError. */

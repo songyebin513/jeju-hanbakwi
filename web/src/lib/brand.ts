@@ -24,6 +24,37 @@ export const SHOP_TEXT = {
   emptyHint: "분위기 칩을 하나 끄거나 다른 지역을 골라 보세요.",
 };
 
+// 머리띠의 화면 이동 메뉴
+export const NAV_TEXT = {
+  preview: "미리 보기",
+  places: "실제 가게",
+};
+
+// 실제 가게 목록 화면(/places)의 문구
+export const PLACE_TEXT = {
+  kicker: "real shops of Jeju",
+  title: "제주 실제 가게 목록",
+  description: "카카오맵에서 모은 제주의 소품샵 · 기념품샵 · 공방 · 전시 공간이에요. 종류와 지역으로 골라 보고, 영업시간과 길 찾기는 카카오맵에서 확인하세요.",
+  // 실제 가게라는 것과 정보가 바뀔 수 있다는 것을 항상 보여 줍니다
+  sourceBadge: "카카오맵 · 2026년 12월 모음",
+  sourceNote: "가게 이름 · 주소는 2026년 12월 1일 카카오맵 검색 결과예요. 문을 닫거나 옮긴 곳이 있을 수 있으니 가기 전에 카카오맵에서 확인하세요. 분류는 카카오맵 업종으로 나눠 조금 섞여 있을 수 있어요.",
+  searchPlaceholder: "가게 이름 찾기 (예: 귤)",
+  categoryLabel: "종류",
+  areaLabel: "지역",
+  count: (total: number) => `${total.toLocaleString("ko-KR")}곳`,
+  shown: (shown: number, total: number) => `${total.toLocaleString("ko-KR")}곳 중 ${shown.toLocaleString("ko-KR")}곳을 보고 있어요`,
+  openMap: "카카오맵에서 보기",
+  loading: "가게를 불러오는 중이에요...",
+  errorTitle: "가게를 불러오지 못했어요",
+  retry: "다시 시도",
+  emptyTitle: "조건에 맞는 가게가 없어요",
+  emptyHint: "다른 지역이나 종류를 고르거나 검색어를 지워 보세요.",
+  reset: "조건 모두 지우기",
+  more: "더 보기",
+  loadingMore: "더 불러오는 중...",
+  moreError: "더 불러오지 못했어요",
+};
+
 // 머리띠의 구글 로그인 문구
 export const AUTH_TEXT = {
   signIn: "구글로 로그인",
