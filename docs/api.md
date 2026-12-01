@@ -35,6 +35,39 @@
 - `category`: 관광지 · 문화시설 · 축제 · 레포츠 · 쇼핑 · 음식점
 - `area`: 제주시 · 서귀포시 · 동부 · 서부
 
+### Shop (소품샵 · 기념품샵 · 공방 · 책방 · 전시)
+
+가기 전에 분위기 · 파는 물건 · 머무는 시간을 미리 보는 화면(웹 첫 화면)에 씁니다. 지금 DB 의 가게 20곳은 **학습용으로 지어낸 가상의 가게**입니다(`supabase/seed_shops.sql`).
+
+```json
+{
+  "id": "shop-01",
+  "name": "귤빛 상점",
+  "category": "소품샵",
+  "area": "구좌·성산",
+  "mood": "귤빛",
+  "one_liner": "귤로 만든 작은 물건을 모아 둔 노란 가게",
+  "atmosphere": "들어서면 어떤 느낌인지 두세 문장",
+  "keywords": ["아기자기", "향긋함"],
+  "items": [{ "name": "귤껍질 향 캔들", "price": "1만~2만 원" }],
+  "stay": "20분쯤",
+  "tip": "알고 가면 좋은 것",
+  "photo": {
+    "src": "/shops/shop-01.jpg",
+    "alt": "주황색 귤 한 알",
+    "credit": "StockyPics",
+    "license": "CC0",
+    "source_url": "https://www.flickr.com/photos/..."
+  }
+}
+```
+
+- `category`: 소품샵 · 기념품샵 · 공방 · 책방·문구 · 전시
+- `area`: 제주시 · 애월·한림 · 구좌·성산 · 서귀포·중문
+- `mood`: 바다 · 귤빛 · 현무암 · 오름 · 유채
+- `items[].price` 는 대강의 가격대 글자입니다(숫자 아님).
+- `photo` 는 `null` 일 수 있습니다(화면은 분위기 색 판을 보여 줍니다). `src` 는 **웹의 `public/` 아래 경로**이고, 사진 파일은 웹이 내줍니다. 사진 아래에 `credit` · `license` · 원본 링크를 보여 줍니다.
+
 ### Itinerary (일정)
 
 ```json
@@ -62,6 +95,8 @@
 | GET | `/meta` | - | 화면에서 쓰는 선택지 |
 | GET | `/spots` | - | 관광지 목록 |
 | GET | `/spots/{id}` | - | 관광지 한 곳 (없으면 404) |
+| GET | `/shops` | - | 소품샵 · 공방 · 전시 목록 (전부) |
+| GET | `/shops/{id}` | - | 가게 한 곳 (없으면 404) |
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
@@ -115,6 +150,18 @@
 ```json
 { "items": [ Spot, ... ], "total": 42, "page": 1, "size": 20 }
 ```
+
+### GET /shops
+
+가게를 `id` 순서로 **전부** 돌려줍니다(20곳 정도라 쪽을 나누지 않습니다). 종류 · 지역 · 분위기 · 검색어로 거르는 것은 화면이 합니다(`web/src/lib/shops.ts` 의 `findShops`).
+
+```json
+{ "items": [Shop, ...], "total": 20 }
+```
+
+### GET /shops/{id}
+
+`id` 는 `"shop-01"` 같은 글자입니다. 없으면 `404`.
 
 ### GET /weather
 

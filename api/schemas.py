@@ -31,3 +31,38 @@ class Meta(BaseModel):
     themes: list[str]
     areas: list[str]
     categories: list[str]
+
+
+# ---------- 소품샵 · 기념품샵 · 공방 · 책방 · 전시 ----------
+
+class ShopItem(BaseModel):
+    name: str
+    price: str = ""  # 대강의 가격대 글자 (예: "1만~2만 원")
+
+
+class ShopPhoto(BaseModel):
+    src: str          # 웹의 public/ 아래 경로 (예: /shops/shop-01.jpg)
+    alt: str = ""
+    credit: str = ""  # 찍은 사람
+    license: str = ""  # CC0 · 퍼블릭 도메인
+    source_url: str = ""
+
+
+class Shop(BaseModel):
+    id: str
+    name: str
+    category: str
+    area: str
+    mood: str
+    one_liner: str = ""
+    atmosphere: str = ""
+    keywords: list[str] = []
+    items: list[ShopItem] = []
+    stay: str = ""
+    tip: str = ""
+    photo: ShopPhoto | None = None
+
+
+class ShopList(BaseModel):
+    items: list[Shop]
+    total: int
