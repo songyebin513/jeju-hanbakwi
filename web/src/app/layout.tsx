@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Link from "next/link";
-import { BRAND, FOOTER_TEXT, LANDING_TEXT } from "@/lib/brand";
+import { BRAND } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
@@ -21,32 +21,16 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen antialiased">
-        {/* 위에 붙어 따라오는 얇은 메뉴: 왼쪽 이름, 오른쪽 짙은 알약 버튼 하나 */}
-        <header className="sticky top-0 z-40 bg-sand/85 backdrop-blur">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        {/* 잡지 머리띠처럼 짙은 와인빛 띠 위에 크림색 글자 */}
+        <header className="bg-ink text-sand">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
             <Link href="/" className="text-lg font-black tracking-tight">
               {BRAND.name}
-              <span className="text-primary">.</span>
             </Link>
-            <a href="#shops" className="rounded-pill bg-ink px-4 py-2 text-sm font-bold text-sand hover:bg-primary">
-              {LANDING_TEXT.navCta}
-            </a>
+            <span className="hidden font-serif text-sm italic text-sand/70 sm:block">{BRAND.tagline}</span>
           </div>
         </header>
-        {/* 각 화면이 가로 띠(섹션)마다 폭을 정하므로 main 에는 폭 제한을 두지 않습니다 */}
-        <main>{children}</main>
-        <footer className="border-t border-line bg-sand">
-          <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-12 md:flex-row md:items-end md:justify-between">
-            <div className="space-y-1">
-              <p className="text-3xl font-black tracking-tight md:text-5xl">
-                {BRAND.name}
-                <span className="text-primary">.</span>
-              </p>
-              <p className="font-serif italic text-muted">{BRAND.tagline}</p>
-            </div>
-            <p className="text-xs text-muted">{FOOTER_TEXT.note}</p>
-          </div>
-        </footer>
+        <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>
       </body>
     </html>
   );
