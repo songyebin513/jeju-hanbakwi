@@ -212,9 +212,15 @@
 
 ### GET /me
 
+요청 머리에 `Authorization: Bearer <구글 로그인 뒤 Supabase 가 준 access_token>` 을 넣습니다.
+
 ```json
 { "id": "사용자 UUID", "email": "user@example.com" }
 ```
+
+- 토큰이 없으면 `401` `{ "detail": "로그인이 필요합니다." }`
+- 토큰이 틀렸거나 만료됐으면 `401` `{ "detail": "로그인 정보가 올바르지 않거나 만료되었습니다." }`
+- 서버는 이 토큰을 Supabase(`/auth/v1/user`)에 물어 사용자를 확인합니다. 그래서 서버와 웹이 **같은 Supabase 프로젝트**를 써야 합니다.
 
 ### 찜
 

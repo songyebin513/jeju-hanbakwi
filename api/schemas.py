@@ -66,3 +66,9 @@ class Shop(BaseModel):
 class ShopList(BaseModel):
     items: list[Shop]
     total: int
+
+
+class User(BaseModel):
+    """로그인한 사용자. Supabase 가 토큰을 확인해 준 값만 담습니다."""
+    id: str
+    email: str | None = None
