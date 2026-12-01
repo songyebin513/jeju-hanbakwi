@@ -5,6 +5,47 @@
 
 > 이 문서의 절차는 아직 실제 배포로 끝까지 확인하지 않았습니다. 대시보드 화면의 이름은 바뀔 수 있으니, 다르면 비슷한 이름을 찾으세요. 무료 등급의 한도(프로젝트 수, 사용량, 응답 시간 제한)도 자주 바뀌므로 각 서비스의 요금 안내에서 확인하세요.
 
+> **my-jeju 가지는 실제로 배포해 확인했습니다 (2026-12-01).** 아래 "my-jeju 배포 기록"을 먼저 보세요.
+
+## my-jeju 배포 기록 (2026-12-01, 실제로 해 본 순서)
+
+이 가지에는 `tools/` 가 없어서, 위 절차 대신 아래처럼 했습니다. GitHub 연결 없이 **내 PC 의 코드를 Vercel CLI 로 바로 올렸습니다.**
+
+| 무엇 | 주소 |
+|---|---|
+| 웹 | https://jeju-hanbakwi-web-nine.vercel.app |
+| 서버 | https://jeju-hanbakwi-api-eta.vercel.app (`/docs` 에서 주소 목록) |
+| DB | Supabase 클라우드 프로젝트 (서울) |
+
+1. **DB** — Supabase SQL Editor 에 [`supabase/all_in_one.sql`](../supabase/all_in_one.sql) 을 통째로 붙여 넣고 Run. (001 → 002 → 003 → 관광지 12건 → 소품샵 20곳)
+2. **키 보관** — Project Settings 의 주소와 비밀 키를 `api/.env.cloud` 에 적음 (git 에 안 올라감). 로컬 개발용 `api/.env`(도커 DB)는 그대로 둠.
+3. **Vercel 로그인** — `npx vercel login` → 브라우저에서 승인.
+4. **서버** — `api` 폴더에서:
+
+```bash
+npx vercel project add jeju-hanbakwi-api
+npx vercel link --yes --project jeju-hanbakwi-api
+npx vercel env add SUPABASE_URL production
+npx vercel env add SUPABASE_SERVICE_ROLE_KEY production
+npx vercel env add ALLOWED_ORIGINS production
+npx vercel deploy --prod
+```
+
+`env add` 는 값을 물어보면 붙여 넣습니다. 값을 바꿀 때는 끝에 `--force` 를 붙이고, **다시 deploy** 해야 반영됩니다.
+
+5. **웹** — `web` 폴더에서 같은 방식으로 `jeju-hanbakwi-web` 프로젝트를 만들고 `NEXT_PUBLIC_API_URL` 에 서버 주소를 넣은 뒤 `npx vercel deploy --prod`.
+6. **CORS** — 서버의 `ALLOWED_ORIGINS` 를 `<웹 주소>,http://localhost:3000` 으로 바꾸고 서버를 다시 deploy.
+
+| 막힌 곳 | 원인 | 해결 |
+|---|---|---|
+| 서버 배포는 "Ready" 인데 모든 주소가 404 `NOT_FOUND` | CLI 로 만든 프로젝트는 프레임워크가 "Other" 라 파이썬을 빌드하지 않음 (빌드 30ms) | `api/vercel.json` 에 `"framework": "fastapi"`, `web/vercel.json` 에 `"framework": "nextjs"` |
+| `vercel env rm` 이 실패 | CLI 오류 | `vercel env add 이름 production --force` 로 덮어씀 |
+| 비밀 파일이 올라갈까 걱정 | CLI 는 폴더를 통째로 올림 | `api/.vercelignore`, `web/.vercelignore` 에 `.env*`·`.venv`·`node_modules` 제외 |
+
+확인한 것: `/health` 200, `/shops` 20곳, `/shops/shop-01` 200, 없는 id 404, `/spots` 12건, 웹 주소에서 CORS 허용 헤더, 웹 첫 화면이 배포 서버 `/shops` 를 불러 카드 20장·사진·상세 시트 표시.
+아직 못 한 것: ⏳ 구글 로그인(공개 키·Google OAuth 설정 전), ⏳ 휴대폰 폭 화면.
+
+
 ## 준비물
 
 | 계정 | 쓰는 곳 |

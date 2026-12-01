@@ -191,10 +191,23 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 로컬 DB(Docker) 기동, 테이블 생성, PC 를 껐다 켠 뒤 다시 기동 | ✅ |
 | 에뮬레이터 기동 | ✅ 단, 저장된 상태로 켜면 꺼짐 → README "에뮬레이터가 바로 꺼질 때" |
 
+## 배포 — Supabase 클라우드 + Vercel (my-jeju, 2026-12-01)
+
+| 항목 | 확인 |
+|---|---|
+| Supabase 클라우드에 `all_in_one.sql` 실행 | ✅ 서버 키로 조회: shops 20 · spots 12 · favorites 0 · trips 0 |
+| 서버 Vercel 배포 `jeju-hanbakwi-api-eta.vercel.app` | ✅ `/health` · `/shops`(20) · `/shops/shop-01` · 없는 id 404 · `/spots`(12) · `/meta` · `/docs` |
+| 웹 Vercel 배포 `jeju-hanbakwi-web-nine.vercel.app` | ✅ 배포 서버 `/shops` 를 불러 카드 20장 · 사진 · 상세 시트(넓은 화면) |
+| CORS (웹 주소 → 서버) | ✅ `Access-Control-Allow-Origin` 에 웹 주소 |
+| pytest | ✅ 9건 통과 |
+| 휴대폰 폭 화면 | ⏳ 배포 주소로는 넓은 화면만 봄 |
+| 구글 로그인 | ⏳ Supabase 공개 키 · Google OAuth 설정 전 |
+| 자동 배포(푸시하면 다시 배포) | ⏳ GitHub 연결 안 함. CLI 로 올림 — 고친 뒤 `npx vercel deploy --prod` 를 다시 실행 |
+
 ## 사람이 해야 하는 일
 
 - [ ] 공공데이터포털에서 한국관광공사 국문 관광정보 서비스(TourAPI) 키 신청 → `api/.env` 의 `TOUR_API_KEY`
-- [ ] Supabase 프로젝트 만들기 → SQL Editor 에서 `supabase/migrations/` 의 SQL 을 번호 순서대로(001 → 002) 실행
+- [x] Supabase 프로젝트 만들기 → SQL 실행 (my-jeju: `supabase/all_in_one.sql`, 2026-12-01)
 - [ ] Google Cloud OAuth 클라이언트 만들기 → Supabase 구글 로그인 켜기 (README "구글 로그인 켜기")
 - [ ] Vercel 계정에 프로젝트 3개(web · api · app 웹 빌드) 연결
 
