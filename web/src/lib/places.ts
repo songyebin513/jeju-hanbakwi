@@ -1,5 +1,6 @@
 // 실제 가게 목록 화면(/places)의 자료 모양과 순수 함수입니다.
 // 가게는 카카오맵에서 모은 실제 장소 549곳이고, 서버(GET /places)가 거르고 쪽을 나눠 줍니다(docs/api.md).
+import type { ShopPhoto } from "./shops";
 
 export type PlaceCategory = "소품샵" | "기념품샵" | "공방" | "전시";
 
@@ -11,6 +12,8 @@ export type Place = {
   kakao_category: string; // 카카오맵 업종 그대로 (예: 인테리어장식판매)
   address: string;
   kakao_url: string;
+  /** 자유 이용 라이선스를 확인한 공개 사진(위키미디어 공용 등). 대부분 null 이고, 그때는 종류별 그림 판을 그립니다. */
+  photo?: ShopPhoto | null;
 };
 
 /** GET /places 의 응답 */

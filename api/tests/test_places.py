@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent.parent
-PLACE_FIELDS = {"id", "name", "category", "area", "kakao_category", "address", "kakao_url"}
+PLACE_FIELDS = {"id", "name", "category", "area", "kakao_category", "address", "kakao_url", "photo"}
 CATEGORIES = {"소품샵", "기념품샵", "공방", "전시"}
 
 
@@ -46,6 +46,12 @@ def test_places_bad_paging_is_422(client):
     assert client.get("/places", params={"size": 101}).status_code == 422
 
 
+def test_place_photo_is_null_or_full_credit(client):
+    items = {p["id"]: p for p in client.get("/places").json()["items"]}
+    assert items["101"]["photo"] is None
+    assert set(items["104"]["photo"]) == {"src", "alt", "credit", "license", "source_url"}
+
+
 def test_place_detail_and_404(client):
     assert client.get("/places/103").json()["category"] == "공방"
     missing = client.get("/places/999")
@@ -56,13 +62,27 @@ def test_place_detail_and_404(client):
 def test_seed_places_is_clean():
     """seed_places.sql 의 가게는 id 가 겹치지 않고, 분류·지역·링크가 약속한 모양이어야 합니다."""
     sql = (ROOT / "supabase" / "seed_places.sql").read_text(encoding="utf-8")
-    rows = re.findall(r"^  \('(\d+)', '(?:[^']|'')*', '([^']+)', '([^']+)', '(?:[^']|'')*', '제주특별자치도 [^']*', 'https://place\.map\.kakao\.com/(\d+)'\)", sql, flags=re.M)
+    rows = re.findall(r"^  \('(\d+)', '(?:[^']|'')*', '([^']+)', '([^']+)', '(?:[^']|'')*', '제주특별자치도 [^']*', 'https://place\.map\.kakao\.com/(\d+)', (?:null|'(?:[^']|'')*'::jsonb)\)", sql, flags=re.M)
     assert len(rows) == 549
     assert len({r[0] for r in rows}) == 549
     for place_id, category, area, url_id in rows:
         assert category in CATEGORIES
         assert re.fullmatch(r"(제주시|서귀포시) (\S+[읍면]|시내)", area), area
         assert place_id == url_id
+
+
+def test_seed_place_photos_have_credit_and_file():
+    """사진이 있는 곳은 출처 다섯 칸이 모두 차 있고, 라이선스가 자유 이용이며, 사진 파일이 웹에 실제로 있어야 합니다."""
+    import json
+
+    sql = (ROOT / "supabase" / "seed_places.sql").read_text(encoding="utf-8")
+    photos = [json.loads(m.replace("''", "'")) for m in re.findall(r"'(\{\"src\"(?:[^']|'')*)'::jsonb", sql)]
+    for photo in photos:
+        assert set(photo) == {"src", "alt", "credit", "license", "source_url"}
+        assert all(photo.values()), photo
+        assert re.fullmatch(r"CC0|Public domain|CC BY(-SA)? [0-9.]+( [a-z]+)?|KOGL Type 1", photo["license"]), photo
+        assert photo["source_url"].startswith("https://commons.wikimedia.org/wiki/File:")
+        assert (ROOT / "web" / "public" / photo["src"].lstrip("/")).exists(), photo["src"]
 
 
 def test_seed_places_matches_raw_file():

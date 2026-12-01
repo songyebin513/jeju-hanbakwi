@@ -96,3 +96,20 @@
 | `shop-18.jpg` | 섬마을 손작업 상점 (소품샵) | 공예품이 가득한 가게 안 | Mx. Granger | CC0 | [보기](https://commons.wikimedia.org/wiki/File:North_Carolina_Crafts_Gallery_-_interior.jpg) |
 | `shop-19.jpg` | 초록 차밭 기념품점 (기념품샵) | 굽이진 녹차밭 | ky0nch3ng | CC0 | [보기](https://www.flickr.com/photos/148714304@N03/37099088935) |
 | `shop-20.jpg` | 바다유리 공방 (공방) | 바다 유리 거북이 목걸이 | brittucker | 퍼블릭 도메인 | [보기](https://www.flickr.com/photos/153990234@N07/42429154872) |
+
+## 실제 가게 목록 사진 (웹 `/places`, 2026-12-01)
+
+카카오맵에서 모은 실제 가게 549곳 중 **전시 공간부터** 공개 사진을 찾았습니다. 카카오맵의 장소 사진은 올린 사람에게 저작권이 있어 쓰지 않습니다.
+
+- 찾은 곳: 위키미디어 공용(검색어: 장소의 한글·영문 이름), 위키데이터(제주의 박물관·미술관 대표 사진). 위키데이터에는 우리 전시 공간의 대표 사진이 없었습니다.
+- 넣은 기준: ① 사진을 직접 보고 그 장소가 맞는지 확인 ② 자유 이용 라이선스(CC0 · 퍼블릭 도메인 · CC BY · CC BY-SA · 공공누리 제1유형) ③ 다른 작가의 작품(그림·사진 작품·설치 작품)을 찍은 사진이 아닐 것 ④ 올린 사람이 직접 찍은 것으로 믿기 어려운 사진(작은 크기의 보도용 사진 등)은 뺌.
+- 뺀 예: 「Three Art Museums 『Water』」(수풍석 수뮤지엄 — 보도 사진으로 보여 라이선스를 믿기 어려움), 「김영갑갤러리.jpg」(김영갑 작가의 사진 작품을 찍은 것), 「2022-2023 Biennale Jeju.jpg」(제주도립미술관 안의 설치 작품).
+- 사진 파일은 `web/public/place-photos/<카카오 장소 번호>.jpg` (가로 960px, 원본을 고치지 않고 크기만 줄인 것). 목록은 `research/place_photos.json`, 받기는 `python research/fetch_place_photos.py`(공용에 라이선스를 다시 물어 적은 값과 다르면 멈춤).
+- 화면은 카드의 사진 바로 아래에 "사진: 저작자 · 라이선스 · 원본" 을 보여 줍니다. CC BY-SA 사진을 고쳐서 다시 배포하면 같은 라이선스를 붙여야 합니다.
+- 사진이 있는 곳 3 / 전시 85. 나머지는 종류별 그림 판으로 나옵니다.
+
+| 파일 | 장소 | 사진 | 저작자 | 라이선스 | 원본 |
+|---|---|---|---|---|---|
+| `8229205.jpg` | 포도뮤지엄 | 밤에 본 건물 앞모습 | 산호숲 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:PODO-Museum-Exterior-2022.jpg) |
+| `8194422.jpg` | 기당미술관 | 건물과 앞마당 조각 | Dltjrrb1122 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EA%B8%B0%EB%8B%B9%EB%AF%B8%EC%88%A0%EA%B4%80_240727.jpg) |
+| `8222476.jpg` | 김영갑갤러리 두모악 | 돌담에 붙은 간판 | Korea.net / Korean Culture and Information Service | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:KOCIS_Trip_to_Jeju_Island_and_Seoul_(6278663363).jpg) |

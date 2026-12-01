@@ -73,6 +73,7 @@ def make_place(place_id: str, name: str, category: str, area: str) -> dict:
         "kakao_category": "인테리어장식판매",
         "address": f"제주특별자치도 {area} 어딘가 1",
         "kakao_url": f"https://place.map.kakao.com/{place_id}",
+        "photo": None,
     }
 
 
@@ -80,7 +81,10 @@ PLACES = [
     make_place("101", "귤빛소품", "소품샵", "제주시 애월읍"),
     make_place("102", "바다상점", "소품샵", "제주시 구좌읍"),
     make_place("103", "귤밭공방", "공방", "제주시 애월읍"),
-    make_place("104", "작은미술관", "전시", "서귀포시 시내"),
+    {
+        **make_place("104", "작은미술관", "전시", "서귀포시 시내"),
+        "photo": {"src": "/place-photos/104.jpg", "alt": "미술관 건물", "credit": "누군가", "license": "CC BY-SA 4.0", "source_url": "https://commons.wikimedia.org/wiki/File:x.jpg"},
+    },
 ]
 
 

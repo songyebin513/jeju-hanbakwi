@@ -51,6 +51,12 @@ npx vercel deploy --prod
 2. `api` 폴더에서 `npx vercel deploy --prod`.
 3. 배포 주소의 `/places` 가 `"total": 549` 인지 봅니다.
 
+**실제 가게 공개 사진 더하기 (2026-12-01)** — 순서가 중요합니다. 서버가 `photo` 칸을 읽으므로 **SQL 을 먼저** 실행해야 합니다(거꾸로 하면 `/places` 가 오류).
+
+1. Supabase SQL Editor 에서 `supabase/migrations/005_place_photos.sql` → `supabase/seed_places.sql` 순서로 실행.
+2. `api` 폴더에서 `npx vercel deploy --prod` → `/places/8229205` 에 `photo` 가 있는지 봅니다.
+3. `web` 폴더에서 `npx vercel deploy --prod` (사진 파일 `public/place-photos/` 이 웹과 함께 올라갑니다).
+
 참고: SQL 명령처럼 생긴 검색어(`'; drop table …`)는 Supabase 앞단 방화벽(Cloudflare)이 DB 에 닿기 전에 403 으로 막습니다. 서버(`repo.list_places`)는 검색어가 있을 때의 403 을 "찾은 것 없음"(빈 목록)으로 돌려줍니다. 로컬 도커 DB 에는 이 방화벽이 없어서 배포 주소에서만 볼 수 있습니다.
 
 

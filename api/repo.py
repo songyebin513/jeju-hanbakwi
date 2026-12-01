@@ -58,7 +58,7 @@ class SupabaseRepo:
         return result.data[0] if result.data else None
 
     # ---------- 실제 가게 목록 (카카오맵) ----------
-    PLACE_COLUMNS = "id,name,category,area,kakao_category,address,kakao_url"
+    PLACE_COLUMNS = "id,name,category,area,kakao_category,address,kakao_url,photo"
 
     def _places_query(self, columns, category, area, q, head=False):
         """분류 · 지역 · 이름 조건을 붙인 places 질의. 목록과 개수 세기에 함께 씁니다."""

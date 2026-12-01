@@ -46,6 +46,9 @@ export const PLACE_TEXT = {
   openMap: "카카오맵에서 보기",
   // 그림 판 구석의 작은 스티커: 사진이 아니라 종류 그림이라는 표시 (사진은 카카오맵에서)
   noPhoto: "사진은 카카오맵에서",
+  // 공개 사진 아래 출처 줄 ("사진: 찍은 사람 · 라이선스 · 원본")
+  photoCredit: "사진",
+  photoSource: "원본",
   loading: "가게를 불러오는 중이에요...",
   errorTitle: "가게를 불러오지 못했어요",
   retry: "다시 시도",

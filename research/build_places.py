@@ -10,11 +10,29 @@
 """
 
 import csv
+import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 RAW = ROOT / "research" / "kakao_raw.txt"
+PHOTOS = ROOT / "research" / "place_photos.json"  # 라이선스를 확인한 공개 사진 (fetch_place_photos.py 참고)
+
+
+def read_photos() -> dict:
+    """카카오 장소 번호 → photo 칸 값. 사진 파일이 실제로 웹 폴더에 있는 것만 넣습니다."""
+    if not PHOTOS.exists():
+        return {}
+    photos = {}
+    for item in json.loads(PHOTOS.read_text(encoding="utf-8")):
+        src = f"/place-photos/{item['id']}.jpg"
+        if not (ROOT / "web" / "public" / src.lstrip("/")).exists():
+            raise SystemExit(f"{item['name']}: 사진 파일이 없습니다. 먼저 python research/fetch_place_photos.py")
+        photos[item["id"]] = {
+            "src": src, "alt": item["alt"], "credit": item["credit"],
+            "license": item["license"], "source_url": item["source_url"],
+        }
+    return photos
 
 # 카카오맵 업종 → 우리 분류 4가지. 표에 없는 업종이 나오면 멈춰서 알려 줍니다.
 GROUP = {}
@@ -94,23 +112,31 @@ def sql_text(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
-def write_sql(rows):
+def sql_photo(photo) -> str:
+    return "null" if photo is None else sql_text(json.dumps(photo, ensure_ascii=False)) + "::jsonb"
+
+
+def write_sql(rows, photos):
+    unknown = set(photos) - {r["id"] for r in rows}
+    if unknown:
+        raise SystemExit(f"place_photos.json 에 목록에 없는 장소 번호가 있습니다: {sorted(unknown)}")
     values = [
         f"  ({sql_text(r['id'])}, {sql_text(r['이름'])}, {sql_text(r['분류'])}, {sql_text(r['지역'])}, "
-        f"{sql_text(r['카카오분류'])}, {sql_text(r['주소'])}, {sql_text(r['링크'])})"
+        f"{sql_text(r['카카오분류'])}, {sql_text(r['주소'])}, {sql_text(r['링크'])}, {sql_photo(photos.get(r['id']))})"
         for r in rows
     ]
     sql = [
         f"-- seed_places.sql — 실제 가게 {len(rows)}곳 (카카오맵, 2026-12-01 수집)",
         "-- research/build_places.py 가 research/kakao_raw.txt 로 만든 파일입니다. 손으로 고치지 마세요.",
-        "-- Supabase SQL Editor 에서 004_places.sql 다음에 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.",
+        "-- Supabase SQL Editor 에서 004_places.sql · 005_place_photos.sql 다음에 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.",
+        f"-- 공개 사진(photo)이 있는 곳: {len(photos)}곳 (research/place_photos.json, 출처는 docs/photo-credits.md)",
         "",
-        "insert into public.places (id, name, category, area, kakao_category, address, kakao_url) values",
+        "insert into public.places (id, name, category, area, kakao_category, address, kakao_url, photo) values",
         ",\n".join(values),
         "on conflict (id) do update set",
         "  name = excluded.name, category = excluded.category, area = excluded.area,",
         "  kakao_category = excluded.kakao_category, address = excluded.address, kakao_url = excluded.kakao_url,",
-        "  updated_at = now();",
+        "  photo = excluded.photo, updated_at = now();",
         "",
     ]
     (ROOT / "supabase" / "seed_places.sql").write_text("\n".join(sql), encoding="utf-8")
@@ -120,6 +146,7 @@ if __name__ == "__main__":
     rows = read_rows()
     write_csv(rows)
     write_md(rows)
-    write_sql(rows)
-    print(f"{len(rows)}곳:", {g: sum(r['분류'] == g for r in rows) for g in ORDER})
+    photos = read_photos()
+    write_sql(rows, photos)
+    print(f"{len(rows)}곳:", {g: sum(r['분류'] == g for r in rows) for g in ORDER}, f"· 사진 {len(photos)}곳")
     print("지역:", sorted({r["지역"] for r in rows}))

@@ -78,6 +78,7 @@ class Place(BaseModel):
     kakao_category: str = ""
     address: str = ""
     kakao_url: str = ""
+    photo: ShopPhoto | None = None  # 라이선스를 확인한 공개 사진이 있는 곳만 (모양은 가게 사진과 같음)
 
 
 class PlaceList(BaseModel):
