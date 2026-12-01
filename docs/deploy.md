@@ -45,6 +45,14 @@ npx vercel deploy --prod
 확인한 것: `/health` 200, `/shops` 20곳, `/shops/shop-01` 200, 없는 id 404, `/spots` 12건, 웹 주소에서 CORS 허용 헤더, 웹 첫 화면이 배포 서버 `/shops` 를 불러 카드 20장·사진·상세 시트 표시.
 아직 못 한 것: ⏳ 구글 로그인(공개 키·Google OAuth 설정 전), ⏳ 휴대폰 폭 화면.
 
+**실제 가게 목록 `/places` 더하기 (2026-12-01)** — 이미 배포한 DB 에 테이블을 더할 때의 순서입니다.
+
+1. Supabase SQL Editor 에서 `supabase/migrations/004_places.sql` → `supabase/seed_places.sql` 순서로 실행합니다. (서버의 비밀 키로는 테이블을 만들 수 없어서 사람이 합니다)
+2. `api` 폴더에서 `npx vercel deploy --prod`.
+3. 배포 주소의 `/places` 가 `"total": 549` 인지 봅니다.
+
+참고: SQL 명령처럼 생긴 검색어(`'; drop table …`)는 Supabase 앞단 방화벽(Cloudflare)이 막아서 배포 서버에서 500 이 납니다. DB 에는 닿지 않습니다.
+
 
 ## 준비물
 
