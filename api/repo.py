@@ -8,10 +8,13 @@
   get_spot(spot_id) → 한 곳 또는 None
   list_shops() → 가게 목록 전부
   get_shop(shop_id) → 가게 한 곳 또는 None
+  list_places(category, area, q, page, size) → (목록, 전체 개수)
+  get_place(place_id) → 실제 가게 한 곳 또는 None
 """
 
 from functools import lru_cache
 
+from postgrest.exceptions import APIError
 from supabase import Client, create_client
 
 from config import settings
@@ -52,6 +55,43 @@ class SupabaseRepo:
 
     def get_shop(self, shop_id: str):
         result = self.db.table("shops").select(self.SHOP_COLUMNS).eq("id", shop_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    # ---------- 실제 가게 목록 (카카오맵) ----------
+    PLACE_COLUMNS = "id,name,category,area,kakao_category,address,kakao_url"
+
+    def _places_query(self, columns, category, area, q, head=False):
+        """분류 · 지역 · 이름 조건을 붙인 places 질의. 목록과 개수 세기에 함께 씁니다."""
+        query = self.db.table("places").select(columns, count="exact", head=head)
+        if category:
+            query = query.eq("category", category)
+        if area:
+            query = query.eq("area", area)
+        if q:
+            # % 와 _ 는 ilike 에서 "아무 글자" 뜻이라, 사용자가 친 글자 그대로 찾도록 뺍니다.
+            word = q.replace("%", "").replace("_", "").strip()
+            if word:
+                query = query.ilike("name", f"%{word}%")
+        return query
+
+    def list_places(self, category=None, area=None, q=None, page=1, size=50):
+        """549곳이라 DB 에서 거르고 쪽을 나눕니다. 순서는 지역 → 이름. → (목록, 전체 개수)"""
+        start = (page - 1) * size
+        try:
+            result = (
+                self._places_query(self.PLACE_COLUMNS, category, area, q)
+                .order("area").order("name").range(start, start + size - 1).execute()
+            )
+            return result.data, result.count or 0
+        except APIError as error:
+            # 마지막 쪽을 넘긴 쪽 번호면 DB 가 오류(PGRST103)를 냅니다. 오류 대신 빈 목록과 전체 개수를 돌려줍니다.
+            if error.code != "PGRST103":
+                raise
+            counted = self._places_query("id", category, area, q, head=True).execute()
+            return [], counted.count or 0
+
+    def get_place(self, place_id: str):
+        result = self.db.table("places").select(self.PLACE_COLUMNS).eq("id", place_id).limit(1).execute()
         return result.data[0] if result.data else None
 
 

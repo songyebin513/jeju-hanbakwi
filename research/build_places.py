@@ -1,0 +1,125 @@
+"""kakao_raw.txt 한 파일에서 목록 문서 · CSV · DB 넣기 SQL 을 만듭니다.
+
+실행 (저장소 맨 위 폴더에서):  python research/build_places.py
+만드는 것:
+  research/jeju-kakao-places.md   사람이 읽는 표 (별점·리뷰 수 포함)
+  research/jeju-kakao-places.csv  엑셀로 여는 표 (별점·리뷰 수 포함)
+  supabase/seed_places.sql        DB 에 넣는 SQL (별점·리뷰 수는 넣지 않음 — 004_places.sql 설명 참고)
+
+원본을 고치면(가게를 빼거나 더하면) 이 파일을 다시 실행하세요. 손으로 위 세 파일을 고치지 않습니다.
+"""
+
+import csv
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+RAW = ROOT / "research" / "kakao_raw.txt"
+
+# 카카오맵 업종 → 우리 분류 4가지. 표에 없는 업종이 나오면 멈춰서 알려 줍니다.
+GROUP = {}
+for c in ["인테리어장식판매", "디자인문구", "문구,사무용품", "생활용품점", "패션잡화점", "액세서리", "골동품", "의류소품", "주방용품"]:
+    GROUP[c] = "소품샵"
+GROUP["기념품판매"] = "기념품샵"
+for c in ["미술,공예", "도자기", "도자기,도예촌", "목공예", "가죽공예", "수예,자수", "전통공예", "향수", "보석,귀금속", "액자,표구"]:
+    GROUP[c] = "공방"
+for c in ["미술관", "전시관", "화랑", "문화시설"]:
+    GROUP[c] = "전시"
+ORDER = ["소품샵", "기념품샵", "공방", "전시"]
+
+
+def area_of(address: str) -> str:
+    """주소에서 읍·면을 뽑습니다. 읍·면이 아니면 '제주시 시내' 처럼 적습니다."""
+    m = re.match(r"(제주시|서귀포시) (\S+[읍면])\b", address)
+    return f"{m.group(1)} {m.group(2)}" if m else address.split()[0] + " 시내"
+
+
+def read_rows() -> list[dict]:
+    rows = []
+    for line in RAW.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        name, cat, score, cnt, review, address, pid = line.split("|")
+        if cat not in GROUP:
+            raise SystemExit(f"분류 표에 없는 업종입니다: {cat} ({name})")
+        if not score:
+            score, cnt = "후기 미제공", ""
+        elif score == "0.0":
+            score, cnt = "-", ""
+        rows.append({
+            "id": pid, "분류": GROUP[cat], "이름": name, "카카오분류": cat, "지역": area_of(address),
+            "주소": "제주특별자치도 " + address, "별점": score, "별점수": cnt, "리뷰수": review,
+            "링크": "https://place.map.kakao.com/" + pid,
+        })
+    rows.sort(key=lambda r: (ORDER.index(r["분류"]), r["지역"], -int(r["리뷰수"] or 0)))
+    ids = [r["id"] for r in rows]
+    if len(ids) != len(set(ids)):
+        raise SystemExit("같은 카카오 장소 번호가 두 번 나옵니다. kakao_raw.txt 를 확인하세요.")
+    return rows
+
+
+def write_csv(rows):
+    fields = ["분류", "이름", "카카오분류", "지역", "주소", "별점", "별점수", "리뷰수", "링크"]
+    with open(ROOT / "research" / "jeju-kakao-places.csv", "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def write_md(rows):
+    counts = {g: sum(r["분류"] == g for r in rows) for g in ORDER}
+    md = [
+        "# 제주 소품샵 · 기념품샵 · 공방 · 전시 (카카오맵)", "",
+        '> 2026-12-01 카카오맵 검색 결과를 모았습니다. 검색어: 지역별 "○○ 소품샵"(13곳), "제주시/서귀포/애월/구좌 공방", "도자기·반지·향수 공방", "미술관·갤러리·전시관", "기념품".',
+        '> 별점 "-" 는 별점이 아직 없는 곳, "후기 미제공" 은 가게가 후기를 닫아 둔 곳입니다. 지역 안에서는 리뷰 많은 순입니다.',
+        '> 카카오 분류로 나눴기 때문에 "미술,공예"로 등록된 소품샵이 공방 쪽에 들어간 경우가 있습니다. 벽지·인테리어 시공 업체, 컨벤션센터 등은 뺐습니다.',
+        "> 같은 내용을 엑셀로 열 수 있는 [jeju-kakao-places.csv](jeju-kakao-places.csv) 도 있습니다. 서버에서는 `GET /places` 로 씁니다(별점·리뷰 수 제외).", "",
+        "| 분류 | 곳 수 |", "|---|---|",
+    ]
+    md += [f"| {g} | {counts[g]} |" for g in ORDER] + [f"| 합계 | {len(rows)} |", ""]
+    for g in ORDER:
+        md += [f"## {g} ({counts[g]}곳)", ""]
+        current = None
+        for r in (r for r in rows if r["분류"] == g):
+            if r["지역"] != current:
+                current = r["지역"]
+                md += ["", f"### {current}", "", "| 이름 | 카카오 분류 | 별점 | 리뷰 | 주소 |", "|---|---|---|---|---|"]
+            score = r["별점"] + (f" ({r['별점수']})" if r["별점수"] else "")
+            md.append(f"| [{r['이름']}]({r['링크']}) | {r['카카오분류']} | {score} | {r['리뷰수']} | {r['주소'].replace('제주특별자치도 ', '')} |")
+        md.append("")
+    (ROOT / "research" / "jeju-kakao-places.md").write_text("\n".join(md), encoding="utf-8")
+
+
+def sql_text(value: str) -> str:
+    return "'" + value.replace("'", "''") + "'"
+
+
+def write_sql(rows):
+    values = [
+        f"  ({sql_text(r['id'])}, {sql_text(r['이름'])}, {sql_text(r['분류'])}, {sql_text(r['지역'])}, "
+        f"{sql_text(r['카카오분류'])}, {sql_text(r['주소'])}, {sql_text(r['링크'])})"
+        for r in rows
+    ]
+    sql = [
+        f"-- seed_places.sql — 실제 가게 {len(rows)}곳 (카카오맵, 2026-12-01 수집)",
+        "-- research/build_places.py 가 research/kakao_raw.txt 로 만든 파일입니다. 손으로 고치지 마세요.",
+        "-- Supabase SQL Editor 에서 004_places.sql 다음에 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.",
+        "",
+        "insert into public.places (id, name, category, area, kakao_category, address, kakao_url) values",
+        ",\n".join(values),
+        "on conflict (id) do update set",
+        "  name = excluded.name, category = excluded.category, area = excluded.area,",
+        "  kakao_category = excluded.kakao_category, address = excluded.address, kakao_url = excluded.kakao_url,",
+        "  updated_at = now();",
+        "",
+    ]
+    (ROOT / "supabase" / "seed_places.sql").write_text("\n".join(sql), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    rows = read_rows()
+    write_csv(rows)
+    write_md(rows)
+    write_sql(rows)
+    print(f"{len(rows)}곳:", {g: sum(r['분류'] == g for r in rows) for g in ORDER})
+    print("지역:", sorted({r["지역"] for r in rows}))

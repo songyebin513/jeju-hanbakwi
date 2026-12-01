@@ -68,6 +68,25 @@ class ShopList(BaseModel):
     total: int
 
 
+# ---------- 실제 가게 목록 (카카오맵) ----------
+
+class Place(BaseModel):
+    id: str              # 카카오맵 장소 번호
+    name: str
+    category: str        # 소품샵 · 기념품샵 · 공방 · 전시
+    area: str            # 읍·면 단위 (예: 제주시 애월읍, 제주시 시내)
+    kakao_category: str = ""
+    address: str = ""
+    kakao_url: str = ""
+
+
+class PlaceList(BaseModel):
+    items: list[Place]
+    total: int
+    page: int
+    size: int
+
+
 class User(BaseModel):
     """로그인한 사용자. Supabase 가 토큰을 확인해 준 값만 담습니다."""
     id: str

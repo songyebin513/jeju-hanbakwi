@@ -63,10 +63,32 @@ SHOPS = [
 ]
 
 
+def make_place(place_id: str, name: str, category: str, area: str) -> dict:
+    """필드는 schemas.Place 와 같습니다."""
+    return {
+        "id": place_id,
+        "name": name,
+        "category": category,
+        "area": area,
+        "kakao_category": "인테리어장식판매",
+        "address": f"제주특별자치도 {area} 어딘가 1",
+        "kakao_url": f"https://place.map.kakao.com/{place_id}",
+    }
+
+
+PLACES = [
+    make_place("101", "귤빛소품", "소품샵", "제주시 애월읍"),
+    make_place("102", "바다상점", "소품샵", "제주시 구좌읍"),
+    make_place("103", "귤밭공방", "공방", "제주시 애월읍"),
+    make_place("104", "작은미술관", "전시", "서귀포시 시내"),
+]
+
+
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
         self.shops = [dict(shop) for shop in SHOPS]
+        self.places = [dict(place) for place in PLACES]
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -80,3 +102,17 @@ class FakeRepo:
 
     def get_shop(self, shop_id):
         return next((s for s in self.shops if s["id"] == shop_id), None)
+
+    def list_places(self, category=None, area=None, q=None, page=1, size=50):
+        found = [
+            p for p in self.places
+            if (not category or p["category"] == category)
+            and (not area or p["area"] == area)
+            and (not q or q in p["name"])
+        ]
+        found.sort(key=lambda p: (p["area"], p["name"]))
+        start = (page - 1) * size
+        return found[start : start + size], len(found)
+
+    def get_place(self, place_id):
+        return next((p for p in self.places if p["id"] == place_id), None)

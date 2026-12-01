@@ -4,7 +4,7 @@
 확인:  http://localhost:8000/docs       (주소를 직접 눌러 볼 수 있는 화면)
 
 구조 (자세한 설명은 docs/architecture.md)
-  routers/   주소 — 요청을 받아 넘기고 결과를 돌려주기만 합니다 (spots: 관광지, shops: 소품샵, me: 내 정보)
+  routers/   주소 — 요청을 받아 넘기고 결과를 돌려주기만 합니다 (spots: 관광지, shops: 소품샵, places: 실제 가게, me: 내 정보)
   repo.py    DB — 다른 파일은 DB 를 직접 만지지 않고 여기 함수만 부릅니다
   deps.py    주소들이 함께 쓰는 "주입할 것"
   auth.py    로그인 확인 (토큰 → Supabase 에 물어 사용자 확인)
@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import me, shops, spots, system
+from routers import me, places, shops, spots, system
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
 
@@ -32,4 +32,5 @@ app.add_middleware(
 app.include_router(system.router)   # /health
 app.include_router(spots.router)    # /meta, /spots
 app.include_router(shops.router)    # /shops
+app.include_router(places.router)   # /places (카카오맵에서 모은 실제 가게)
 app.include_router(me.router)       # /me (로그인 필요)
