@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countByCategory, findShops, SHOP_AREAS, SHOP_CATEGORIES, SHOP_MOODS, SHOPS, toggleMood, type Shop } from "./shops";
+import { countByCategory, findShops, toggleMood, type Shop } from "./shops";
 
 function shop(partial: Partial<Shop>): Shop {
   return {
@@ -46,18 +46,5 @@ describe("toggleMood · countByCategory", () => {
 
   it("종류마다 개수를 세고 전체도 센다", () => {
     expect(countByCategory(LIST)).toEqual({ 전체: 3, 소품샵: 1, 기념품샵: 1, 공방: 1 });
-  });
-});
-
-describe("임시 데이터 (shop-samples.json)", () => {
-  it("id 가 겹치지 않고, 종류·지역·분위기가 정해진 값 안에 있다", () => {
-    expect(new Set(SHOPS.map((s) => s.id)).size).toBe(SHOPS.length);
-    const moods = SHOP_MOODS.map((m) => m.mood);
-    for (const s of SHOPS) {
-      expect(SHOP_CATEGORIES, s.name).toContain(s.category);
-      expect(SHOP_AREAS, s.name).toContain(s.area);
-      expect(moods, s.name).toContain(s.mood);
-      expect(s.items.length, s.name).toBeGreaterThan(0);
-    }
   });
 });

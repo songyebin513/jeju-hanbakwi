@@ -1,6 +1,6 @@
 // 분위기 → 색 클래스, 종류 → 아이콘 짝을 한 곳에 모았습니다.
 // Tailwind 는 소스에 "통째로 적힌" 클래스 이름만 만들기 때문에, 글자를 이어 붙이지 않고 그대로 적습니다.
-import { BookOpen, Gift, LayoutGrid, Palette, ShoppingBag, type LucideIcon } from "lucide-react";
+import { BookOpen, Frame, Gift, LayoutGrid, Palette, ShoppingBag, type LucideIcon } from "lucide-react";
 import type { ShopMood } from "@/lib/shops";
 
 export const MOOD_STYLE: Record<ShopMood, { panel: string; ink: string; dot: string; chip: string }> = {
@@ -17,4 +17,5 @@ export const CATEGORY_ICON: Record<string, LucideIcon> = {
   기념품샵: Gift,
   공방: Palette,
   "책방·문구": BookOpen,
+  전시: Frame,
 };

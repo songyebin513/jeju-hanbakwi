@@ -2,6 +2,7 @@
 
 // 가게를 누르면 열리는 시트. 넓은 화면은 오른쪽에서, 좁은 화면은 아래에서 올라옵니다.
 // 분위기 · 파는 것과 가격대 · 머무는 시간 · 팁을 보여 주고, 학습용 예시라는 안내를 항상 붙입니다.
+import Image from "next/image";
 import { useEffect } from "react";
 import { Clock, Lightbulb, MapPin, X } from "lucide-react";
 import { SHOP_TEXT } from "@/lib/brand";
@@ -58,6 +59,21 @@ export function ShopSheet({ shop, onClose }: Props) {
             </p>
           </div>
         </header>
+
+        {shop.photo && (
+          <figure className="px-6 pt-6">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-tile">
+              <Image src={shop.photo.src} alt={shop.photo.alt} fill sizes="(min-width: 768px) 420px, 100vw" className="object-cover" />
+            </div>
+            {/* 무료 사진이라도 누가 찍었는지와 원본을 밝혀 둡니다 */}
+            <figcaption className="mt-1.5 text-xs text-muted">
+              {SHOP_TEXT.photoCredit}: {shop.photo.credit} · {shop.photo.license} ·{" "}
+              <a href={shop.photo.source_url} target="_blank" rel="noreferrer" className="underline hover:text-primary">
+                원본 보기
+              </a>
+            </figcaption>
+          </figure>
+        )}
 
         <div className="space-y-6 p-6">
           <section className="space-y-2">

@@ -1,9 +1,7 @@
-// 소품샵 미리 보기 화면의 임시 데이터와 거르기 함수입니다.
-// shop-samples.json 의 가게는 모두 학습용으로 지어낸 "가상의 가게"입니다. 실제 가게가 아닙니다.
-// 실제 가게 정보는 서버(API)가 생긴 뒤 DB 에 있는 것만 보여 줍니다.
-import shopSamples from "./shop-samples.json";
+// 소품샵 미리 보기 화면의 자료 모양과 거르기 함수입니다.
+// 가게 목록은 서버(GET /shops)에서 받아 옵니다(lib/api.ts). 지금 DB 의 가게는 모두 학습용으로 지어낸 "가상의 가게"입니다.
 
-export type ShopCategory = "소품샵" | "기념품샵" | "공방" | "책방·문구";
+export type ShopCategory = "소품샵" | "기념품샵" | "공방" | "책방·문구" | "전시";
 /** 분위기. 화면에서는 분위기마다 globals.css 의 mood-* 색 토큰을 씁니다. */
 export type ShopMood = "바다" | "귤빛" | "현무암" | "오름" | "유채";
 
@@ -19,12 +17,20 @@ export type Shop = {
   items: { name: string; price: string }[]; // 무엇을 파는지 (가격은 대강의 예시)
   stay: string; // 머무는 시간
   tip: string;
+  /** 분위기를 보여 주는 사진. 저작권 걱정 없는 CC0 · 퍼블릭 도메인 사진만 씁니다 (docs/photo-credits.md) */
+  photo?: ShopPhoto;
 };
 
-export const SHOPS = shopSamples as Shop[];
+export type ShopPhoto = {
+  src: string; // public/ 아래 경로, 예: /shops/shop-01.jpg
+  alt: string;
+  credit: string; // 찍은 사람
+  license: string; // CC0 또는 퍼블릭 도메인
+  source_url: string; // 원본 페이지
+};
 
 /** 왼쪽 레일(종류). "전체" 는 거르지 않음입니다. */
-export const SHOP_CATEGORIES: ("전체" | ShopCategory)[] = ["전체", "소품샵", "기념품샵", "공방", "책방·문구"];
+export const SHOP_CATEGORIES: ("전체" | ShopCategory)[] = ["전체", "소품샵", "기념품샵", "공방", "책방·문구", "전시"];
 /** 두 번째 목록(지역) */
 export const SHOP_AREAS = ["전체 지역", "제주시", "애월·한림", "구좌·성산", "서귀포·중문"];
 /** 분위기 칩과 한 줄 설명 */

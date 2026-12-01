@@ -1,5 +1,6 @@
-// 가게 카드: 위쪽은 분위기 색 판 위에 "진열대"처럼 파는 물건 이름표를 쌓아 두고,
-// 아래쪽은 이름 · 종류 · 지역 · 한 줄 소개 · 분위기 낱말. 사진 대신 색과 물건으로 느낌을 전합니다.
+// 가게 카드: 위쪽은 분위기 사진(없으면 분위기 색 판) 위에 "진열대"처럼 파는 물건 이름표를 쌓아 두고,
+// 아래쪽은 이름 · 종류 · 지역 · 한 줄 소개 · 분위기 낱말. 사진으로 느낌을, 이름표로 파는 것을 전합니다.
+import Image from "next/image";
 import type { Shop } from "@/lib/shops";
 import { CATEGORY_ICON, MOOD_STYLE } from "./shopStyle";
 
@@ -13,10 +14,27 @@ export function ShopCard({ shop, onOpen }: { shop: Shop; onOpen: (id: string) =>
       onClick={() => onOpen(shop.id)}
       className="group flex h-full flex-col overflow-hidden rounded-hero bg-surface text-left shadow-sm ring-1 ring-line transition-shadow hover:shadow-md"
     >
-      <div className={`relative h-44 p-4 ${style.panel}`}>
-        <span className={`absolute -right-4 -top-4 flex size-28 items-center justify-center rounded-full bg-surface/50 ${style.ink}`}>
-          <Icon size={40} strokeWidth={1.6} aria-hidden="true" />
-        </span>
+      <div className={`relative h-44 overflow-hidden p-4 ${style.panel}`}>
+        {shop.photo ? (
+          <>
+            <Image
+              src={shop.photo.src}
+              alt={shop.photo.alt}
+              fill
+              sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+            {/* 사진 위 이름표가 잘 읽히도록 아래쪽을 살짝 어둡게 */}
+            <span className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" aria-hidden="true" />
+            <span className={`absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-surface/85 ${style.ink}`}>
+              <Icon size={18} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+          </>
+        ) : (
+          <span className={`absolute -right-4 -top-4 flex size-28 items-center justify-center rounded-full bg-surface/50 ${style.ink}`}>
+            <Icon size={40} strokeWidth={1.6} aria-hidden="true" />
+          </span>
+        )}
         <ul className="relative flex h-full flex-col justify-end gap-1.5" aria-label="파는 물건">
           {shop.items.slice(0, 3).map((item, index) => (
             <li
