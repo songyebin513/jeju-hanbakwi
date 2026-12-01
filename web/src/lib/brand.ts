@@ -23,3 +23,15 @@ export const SHOP_TEXT = {
   photoCredit: "사진",
   emptyHint: "분위기 칩을 하나 끄거나 다른 지역을 골라 보세요.",
 };
+
+// 머리띠의 구글 로그인 문구
+export const AUTH_TEXT = {
+  signIn: "구글로 로그인",
+  signOut: "로그아웃",
+  checking: "로그인 확인 중",
+  // 공개 키가 없으면 버튼 대신 이 문구를 작게 보여 줍니다 (화면이 죽지 않게)
+  notConfigured: "로그인 준비 중",
+  notConfiguredHint: "web/.env.local 에 NEXT_PUBLIC_SUPABASE_URL 과 NEXT_PUBLIC_SUPABASE_ANON_KEY 를 넣으면 로그인할 수 있어요.",
+  // 구글 로그인은 됐는데 우리 서버가 토큰을 확인하지 못했을 때
+  serverCheckFailed: "서버 확인 실패",
+};

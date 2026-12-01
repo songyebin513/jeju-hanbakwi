@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, errorMessage, getShops } from "./api";
+import { ApiError, errorMessage, getMe, getShops } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -24,5 +24,23 @@ describe("getShops", () => {
     const error = await getShops().catch((e) => e);
     expect(error.status).toBe(500);
     expect(error.message).toBe("DB 오류");
+  });
+});
+
+describe("getMe", () => {
+  it("토큰을 Authorization: Bearer 로 보낸다", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ id: "u1", email: "a@b.c" })));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await getMe("tok")).toEqual({ id: "u1", email: "a@b.c" });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/\/me$/);
+    expect(init.headers).toEqual({ Authorization: "Bearer tok" });
+  });
+
+  it("토큰이 틀리면 401 ApiError 와 서버 문구", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "로그인이 필요합니다." }), { status: 401 })));
+    const error = await getMe("bad").catch((e) => e);
+    expect(error.status).toBe(401);
+    expect(error.message).toBe("로그인이 필요합니다.");
   });
 });

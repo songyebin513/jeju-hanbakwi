@@ -20,11 +20,15 @@ export function errorMessage(error: unknown): string {
   return "알 수 없는 오류가 났어요. 잠시 뒤 다시 시도해 주세요.";
 }
 
+/** GET /me 의 응답: 서버가 토큰을 확인해 준 사용자 */
+export type Me = { id: string; email: string | null };
+
 // 모든 요청이 지나가는 한 곳. 오류 처리를 여기서 한 번만 합니다.
-async function request<T>(path: string): Promise<T> {
+// token 이 있으면 Authorization: Bearer 로 보냅니다(로그인이 필요한 주소).
+async function request<T>(path: string, token?: string): Promise<T> {
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`);
+    response = await fetch(`${API_URL}${path}`, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
   } catch {
     // 서버가 꺼져 있거나 주소가 틀리면 fetch 자체가 실패합니다.
     throw new ApiError(0, "서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.");
@@ -47,4 +51,9 @@ async function request<T>(path: string): Promise<T> {
 export async function getShops(): Promise<Shop[]> {
   const body = await request<{ items: Shop[]; total: number }>("/shops");
   return body.items;
+}
+
+/** 로그인한 나. token 은 구글 로그인 뒤 Supabase 가 준 access_token 입니다. 틀리거나 만료됐으면 401 ApiError. */
+export function getMe(token: string): Promise<Me> {
+  return request<Me>("/me", token);
 }
