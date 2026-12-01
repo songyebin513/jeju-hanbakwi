@@ -44,6 +44,8 @@ export const PLACE_TEXT = {
   count: (total: number) => `${total.toLocaleString("ko-KR")}곳`,
   shown: (shown: number, total: number) => `${total.toLocaleString("ko-KR")}곳 중 ${shown.toLocaleString("ko-KR")}곳을 보고 있어요`,
   openMap: "카카오맵에서 보기",
+  // 그림 판 구석의 작은 스티커: 사진이 아니라 종류 그림이라는 표시 (사진은 카카오맵에서)
+  noPhoto: "사진은 카카오맵에서",
   loading: "가게를 불러오는 중이에요...",
   errorTitle: "가게를 불러오지 못했어요",
   retry: "다시 시도",
