@@ -30,7 +30,7 @@ export default function HomePage() {
 
           <section className="space-y-3">
             <div className="flex items-baseline justify-between">
-              <h2 className="text-xl font-bold">{SHOP_TEXT.moodTitle}</h2>
+              <h2 className="text-xl font-black tracking-tight">{SHOP_TEXT.moodTitle}</h2>
               {shop.status === "ready" && <span className="text-sm text-muted">{shop.items.length}곳</span>}
             </div>
             <ShopMoodChips selected={shop.moods} onToggle={shop.toggleMood} />
@@ -49,7 +49,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={shop.retry}
-                className="mt-4 rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark"
+                className="mt-4 rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark"
               >
                 {SHOP_TEXT.retry}
               </button>
@@ -61,7 +61,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={shop.reset}
-                className="mt-4 rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark"
+                className="mt-4 rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark"
               >
                 조건 모두 지우기
               </button>

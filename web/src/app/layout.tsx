@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: BRAND.description,
 };
 
-export const viewport: Viewport = { themeColor: "#0B6BCB" };
+export const viewport: Viewport = { themeColor: "#C22921" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -21,11 +21,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen antialiased">
-        <header className="border-b border-line bg-surface">
-          <div className="mx-auto flex h-14 max-w-6xl items-center px-4">
-            <Link href="/" className="text-lg font-extrabold text-primary">
+        {/* 잡지 머리띠처럼 짙은 와인빛 띠 위에 크림색 글자 */}
+        <header className="bg-ink text-sand">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+            <Link href="/" className="text-lg font-black tracking-tight">
               {BRAND.name}
             </Link>
+            <span className="hidden font-serif text-sm italic text-sand/70 sm:block">{BRAND.tagline}</span>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>

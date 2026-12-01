@@ -17,7 +17,7 @@ export function ShopAreaList({ value, onChange }: Props) {
             aria-pressed={active}
             onClick={() => onChange(name)}
             className={`shrink-0 rounded-pill px-4 py-2 text-left text-sm font-semibold transition-colors lg:py-2.5 ${
-              active ? "bg-mood-sea text-mood-sea-ink" : "border border-line bg-surface text-ink hover:bg-tile lg:border-0 lg:bg-transparent"
+              active ? "bg-ink text-sand" : "border border-line bg-surface text-ink hover:bg-tile lg:border-0 lg:bg-transparent"
             }`}
           >
             {name}

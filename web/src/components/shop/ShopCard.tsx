@@ -40,7 +40,7 @@ export function ShopCard({ shop, onOpen }: { shop: Shop; onOpen: (id: string) =>
             <li
               key={item.name}
               // 이름표를 조금씩 비스듬히 놓아 진열대에 꽂힌 느낌을 줍니다
-              className={`w-fit rounded-lg bg-surface px-2.5 py-1 text-xs font-semibold shadow-sm transition-transform group-hover:translate-x-1 ${style.ink} ${
+              className={`w-fit rounded-sm bg-sticker px-2.5 py-1 text-xs font-bold text-sticker-ink shadow-sm transition-transform group-hover:translate-x-1 ${
                 index === 1 ? "ml-3 -rotate-1" : index === 2 ? "ml-1 rotate-1" : ""
               }`}
             >
@@ -54,7 +54,7 @@ export function ShopCard({ shop, onOpen }: { shop: Shop; onOpen: (id: string) =>
         <p className="text-xs font-semibold text-muted">
           {shop.category} · {shop.area}
         </p>
-        <h3 className="text-lg font-bold group-hover:text-primary">{shop.name}</h3>
+        <h3 className="text-lg font-black tracking-tight group-hover:text-primary">{shop.name}</h3>
         <p className="break-keep text-sm text-muted">{shop.one_liner}</p>
         <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
           {shop.keywords.map((word) => (

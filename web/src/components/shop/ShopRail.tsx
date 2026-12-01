@@ -21,7 +21,7 @@ export function ShopRail({ value, counts, onChange }: Props) {
           >
             <span
               className={`flex h-8 w-14 items-center justify-center rounded-pill transition-colors ${
-                active ? "bg-primary text-white" : "text-ink group-hover:bg-tile"
+                active ? "bg-primary text-sand" : "text-ink group-hover:bg-tile"
               }`}
             >
               <Icon size={18} aria-hidden="true" />
