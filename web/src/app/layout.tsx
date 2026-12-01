@@ -27,7 +27,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/" className="text-lg font-black tracking-tight">
               {BRAND.name}
             </Link>
-            <span className="hidden font-serif text-sm italic text-sand/70 sm:block">{BRAND.tagline}</span>
+            {/* 한글은 기울인 세리프가 어색해 보여, 본문과 같은 Pretendard 로 곧게 · 자간을 살짝 넓혀 깔끔하게 */}
+            <span className="hidden text-sm font-medium tracking-wide text-sand/75 sm:block">{BRAND.tagline}</span>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>
