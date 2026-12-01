@@ -85,10 +85,14 @@ class SupabaseRepo:
             return result.data, result.count or 0
         except APIError as error:
             # 마지막 쪽을 넘긴 쪽 번호면 DB 가 오류(PGRST103)를 냅니다. 오류 대신 빈 목록과 전체 개수를 돌려줍니다.
-            if error.code != "PGRST103":
-                raise
-            counted = self._places_query("id", category, area, q, head=True).execute()
-            return [], counted.count or 0
+            if error.code == "PGRST103":
+                counted = self._places_query("id", category, area, q, head=True).execute()
+                return [], counted.count or 0
+            # 검색어가 SQL 명령처럼 생기면(예: "'; drop table …") Supabase 앞단 방화벽이 DB 에 닿기 전에 403 으로 막습니다.
+            # DB 는 안전하고, 그런 이름의 가게도 없으니 "찾은 것 없음"으로 돌려줍니다.
+            if error.code == "403" and q:
+                return [], 0
+            raise
 
     def get_place(self, place_id: str):
         result = self.db.table("places").select(self.PLACE_COLUMNS).eq("id", place_id).limit(1).execute()

@@ -51,7 +51,7 @@ npx vercel deploy --prod
 2. `api` 폴더에서 `npx vercel deploy --prod`.
 3. 배포 주소의 `/places` 가 `"total": 549` 인지 봅니다.
 
-참고: SQL 명령처럼 생긴 검색어(`'; drop table …`)는 Supabase 앞단 방화벽(Cloudflare)이 막아서 배포 서버에서 500 이 납니다. DB 에는 닿지 않습니다.
+참고: SQL 명령처럼 생긴 검색어(`'; drop table …`)는 Supabase 앞단 방화벽(Cloudflare)이 DB 에 닿기 전에 403 으로 막습니다. 서버(`repo.list_places`)는 검색어가 있을 때의 403 을 "찾은 것 없음"(빈 목록)으로 돌려줍니다. 로컬 도커 DB 에는 이 방화벽이 없어서 배포 주소에서만 볼 수 있습니다.
 
 
 ## 준비물
