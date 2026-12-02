@@ -1,0 +1,57 @@
+# 제주 한 바퀴 — 앱 (Flutter)
+
+웹(`web/`)의 두 화면을 앱으로 옮긴 것입니다. 데이터는 웹과 똑같이 서버(`api/`)의 주소에서 받습니다.
+
+| 탭 | 웹 주소 | 하는 일 |
+|---|---|---|
+| 미리 보기 | `/` | 학습용 가상 가게 20곳의 분위기 · 파는 물건 · 머무는 시간 미리 보기 (`GET /shops`) |
+| 실제 가게 | `/places` | 카카오맵에서 모은 실제 가게 549곳 목록 (`GET /places`, 30곳씩 더 보기) |
+
+> main 가지의 샘플 앱에 있던 홈 · 탐색 · AI 플래너 · 기업 주제 · 내 여행 · 구글 로그인은 이 가지의 서버에 주소가 없어 넣지 않았습니다.
+
+## 실행 방법
+
+```bash
+flutter pub get
+cp env.example.json env.json        # Windows PowerShell 은 copy 를 쓰세요
+flutter run --dart-define-from-file=env.json                 # 안드로이드 에뮬레이터
+flutter run -d chrome --dart-define-from-file=env.json       # 크롬
+```
+
+## 설정 값 (`env.json`)
+
+- `API_URL`: 서버(FastAPI) 주소. 에뮬레이터는 `http://10.0.2.2:8000`, 크롬은 `http://localhost:8000` (크롬에서 `10.0.2.2` 를 적어 두면 알아서 `localhost` 로 바꿉니다).
+- `WEB_URL`: 웹(Next.js) 주소. **가게 사진 파일은 웹의 `public/` 에 있어서** 앱은 이 주소에서 사진을 받습니다. 웹이 꺼져 있으면 사진 자리에 분위기 색 판이 나옵니다.
+- 배포본으로 시험하려면 두 값을 Vercel 주소(서버 · 웹)로 바꾸면 됩니다.
+
+## 검사 명령
+
+```bash
+flutter analyze   # 정적 분석
+flutter test      # 단위·위젯 테스트
+```
+
+## 폴더 안내 (`lib/`)
+
+화면은 "그리기"만, 상태와 데이터 불러오기는 "컨트롤러"가 맡습니다. 웹과 짝을 맞춰 두었습니다.
+
+| 앱 | 하는 일 | 웹의 짝 |
+|---|---|---|
+| `screens/shops_screen.dart` · `screens/places_screen.dart` | 두 화면 (그리기만) | `app/page.tsx` · `app/places/page.tsx` |
+| `screens/home_shell.dart` | 짙은 머리띠 + 탭(좁은 화면은 아래, 넓은 화면은 왼쪽) | `app/layout.tsx` |
+| `controllers/` | 화면 상태(`ChangeNotifier`): 거르기 조건 · 불러오기 · 더 보기 · 늦게 온 응답 버리기 | `hooks/useShopBrowse.ts` · `hooks/usePlaces.ts` |
+| `shops.dart` · `places.dart` | 순수 함수: 거르기 · 분위기 칩 켜고 끄기 · 쿼리 만들기 · 이어 붙이기 · 주소 줄이기 | `lib/shops.ts` · `lib/places.ts` |
+| `widgets/` | 머리 판 · 칩 줄 · 가게 카드 · 시트 · 실제 가게 카드 · 사진과 출처 · 상태 상자 | `components/shop/*` · `components/place/*` |
+| `models/` | 서버 응답 모양 (Shop · Place · Photo) | `lib/shops.ts` · `lib/places.ts` 의 type |
+| `api/api_client.dart` | 서버와 통하는 **유일한 문**. 화면과 컨트롤러는 http 를 직접 부르지 않음 | `lib/api.ts` |
+| `brand.dart` · `theme.dart` · `config.dart` | 문구 / 색·모서리(웹 `globals.css` 와 같은 값) / 설정 값 읽기 | `lib/brand.ts` · `globals.css` |
+
+## 이걸 바꾸려면 어디를 고치나
+
+| 바꾸고 싶은 것 | 고칠 곳 |
+|---|---|
+| 서비스 이름, 화면 문구 | `lib/brand.dart` (웹 `brand.ts` 와 함께) |
+| 색 · 모서리 | `lib/theme.dart` 의 `AppColors` · `AppRadius` (웹 `globals.css` 와 같은 값으로) |
+| 종류 · 지역 · 분위기 선택지 | `lib/shops.dart` · `lib/places.dart` |
+| 분위기 · 종류마다의 색과 아이콘 | `lib/widgets/kind_style.dart` |
+| 새 서버 주소 쓰기 | ① `docs/api.md` ② `lib/models/` ③ `lib/api/api_client.dart` ④ 컨트롤러 ⑤ `test/api_client_test.dart` |
