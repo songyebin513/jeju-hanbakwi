@@ -14,19 +14,25 @@ class HomeShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wide = MediaQuery.sizeOf(context).width >= 768;
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 56,
         titleSpacing: 16,
-        title: const Text(Brand.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-        actions: [
-          if (wide)
-            Padding(
-              padding: const EdgeInsets.only(right: 16),
-              child: Text(Brand.tagline, style: TextStyle(fontSize: 13, color: AppColors.sand.withValues(alpha: 0.75))),
+        // 왼쪽은 서비스 이름, 오른쪽 위에는 다루는 가게 종류를 작게 (좁은 화면에서는 말줄임)
+        title: Row(
+          children: [
+            const Text(Brand.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                Brand.tagline,
+                textAlign: TextAlign.right,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 12, color: AppColors.sand.withValues(alpha: 0.75)),
+              ),
             ),
-        ],
+          ],
+        ),
       ),
       body: PlacesScreen(api: api, searchDelay: searchDelay),
     );

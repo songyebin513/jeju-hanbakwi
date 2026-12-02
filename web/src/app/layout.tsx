@@ -24,12 +24,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* 잡지 머리띠처럼 짙은 와인빛 띠 위에 크림색 글자 */}
         <header className="bg-ink text-sand">
           <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-            <Link href="/" className="text-lg font-black tracking-tight">
+            <Link href="/" className="shrink-0 text-lg font-black tracking-tight">
               {BRAND.name}
             </Link>
             {/* 한글은 기울인 세리프가 어색해 보여, 본문과 같은 Pretendard 로 곧게 · 자간을 살짝 넓혀 깔끔하게 */}
             {/* 구글 로그인은 켜지 않기로 해서 로그인 버튼 자리는 비워 둡니다 (components/AuthButton.tsx 는 나중을 위해 남김) */}
-            <span className="hidden text-sm font-medium tracking-wide text-sand/75 sm:block">{BRAND.tagline}</span>
+            <span className="truncate pl-3 text-xs font-medium tracking-wide text-sand/75 sm:text-sm">{BRAND.tagline}</span>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>
