@@ -1,7 +1,6 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
 import { placesQuery, type PlaceFilter, type PlacePage } from "./places";
-import type { Shop } from "./shops";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
@@ -46,12 +45,6 @@ async function request<T>(path: string, token?: string): Promise<T> {
     throw new ApiError(response.status, detail);
   }
   return (await response.json()) as T;
-}
-
-/** 소품샵 · 공방 · 전시 목록 전부. 거르기는 화면(lib/shops.ts)이 합니다. */
-export async function getShops(): Promise<Shop[]> {
-  const body = await request<{ items: Shop[]; total: number }>("/shops");
-  return body.items;
 }
 
 /** 카카오맵에서 모은 실제 가게. 549곳이라 서버가 거르고 쪽을 나눕니다. */

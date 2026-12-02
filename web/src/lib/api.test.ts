@@ -1,19 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, errorMessage, getMe, getPlaces, getShops } from "./api";
+import { ApiError, errorMessage, getMe, getPlaces } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("getShops", () => {
-  it("서버의 items 를 그대로 돌려준다", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [{ id: "shop-01" }], total: 1 })));
-    vi.stubGlobal("fetch", fetchMock);
-    expect(await getShops()).toEqual([{ id: "shop-01" }]);
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/shops$/);
-  });
+const ALL = { category: "전체", area: "전체 지역", q: "" };
 
-  it("서버가 꺼져 있으면 status 0 인 ApiError 를 던진다", async () => {
+describe("요청 오류 처리 (모든 요청이 지나가는 request)", () => {
+  it("서버가 꺼져 있으면 status 0 인 ApiError 와 안내 문구", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
-    const error = await getShops().catch((e) => e);
+    const error = await getPlaces(ALL, 1).catch((e) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect(error.status).toBe(0);
     expect(errorMessage(error)).toContain("서버에 연결할 수 없어요");
@@ -21,7 +16,7 @@ describe("getShops", () => {
 
   it("서버 오류는 detail 문구를 쓴다", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "DB 오류" }), { status: 500 })));
-    const error = await getShops().catch((e) => e);
+    const error = await getPlaces(ALL, 1).catch((e) => e);
     expect(error.status).toBe(500);
     expect(error.message).toBe("DB 오류");
   });
@@ -36,13 +31,6 @@ describe("getPlaces", () => {
     const url = new URL(fetchMock.mock.calls[0][0]);
     expect(url.pathname).toBe("/places");
     expect(Object.fromEntries(url.searchParams)).toEqual({ category: "소품샵", page: "2", size: "30" });
-  });
-
-  it("서버가 꺼져 있으면 status 0 인 ApiError", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
-    const error = await getPlaces({ category: "전체", area: "전체 지역", q: "" }, 1).catch((e) => e);
-    expect(error).toBeInstanceOf(ApiError);
-    expect(error.status).toBe(0);
   });
 });
 

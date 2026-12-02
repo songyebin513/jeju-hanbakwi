@@ -1,84 +1,114 @@
 "use client";
 
-// 첫 화면 = 소품샵 미리 보기: [종류 레일] [지역 목록] [머리 영역 → 분위기 칩 → 가게 카드 격자] → (누르면) 옆 시트
-// 화면은 조립만 하고, 상태·불러오기는 hooks/useShopBrowse, 서버 호출은 lib/api.ts, 계산은 lib/shops.ts 가 맡습니다.
-// 불러오는 중 · 오류(서버 꺼짐) · 결과 없음 상태를 모두 보여 줍니다.
-import { AlertCircle, Loader2 } from "lucide-react";
-import { ShopAreaList } from "@/components/shop/ShopAreaList";
-import { ShopCard } from "@/components/shop/ShopCard";
-import { ShopHero } from "@/components/shop/ShopHero";
-import { ShopMoodChips } from "@/components/shop/ShopMoodChips";
-import { ShopRail } from "@/components/shop/ShopRail";
-import { ShopSheet } from "@/components/shop/ShopSheet";
-import { useShopBrowse } from "@/hooks/useShopBrowse";
-import { SHOP_TEXT } from "@/lib/brand";
+// 첫 화면 = 실제 가게 목록: [머리 판(제목 · 출처 · 검색)] → [종류 칩] [지역 칩] → [개수] → [가게 카드 격자] → [더 보기] → (누르면) 옆 시트
+// 화면은 조립만 하고, 상태·불러오기는 hooks/usePlaces, 서버 호출은 lib/api.ts, 계산은 lib/places.ts 가 맡습니다.
+// 불러오는 중 · 오류(서버 꺼짐) · 결과 없음 · 더 불러오기 실패 상태를 모두 보여 줍니다.
+import { useCallback, useState } from "react";
+import { AlertCircle, Loader2, Search, X } from "lucide-react";
+import { PlaceCard } from "@/components/place/PlaceCard";
+import { PlaceChips } from "@/components/place/PlaceChips";
+import { PlaceSheet } from "@/components/place/PlaceSheet";
+import { usePlaces } from "@/hooks/usePlaces";
+import { PLACE_TEXT } from "@/lib/brand";
+import { PLACE_AREAS, PLACE_CATEGORIES, type Place } from "@/lib/places";
+
+const BUTTON = "rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark disabled:opacity-60";
 
 export default function HomePage() {
-  const shop = useShopBrowse();
+  const place = usePlaces();
+  // 카드를 누르면 그 가게를 시트로 엽니다. 닫기 함수는 시트의 Esc 처리(useEffect)가 매번 다시 걸리지 않게 고정합니다.
+  const [opened, setOpened] = useState<Place | null>(null);
+  const close = useCallback(() => setOpened(null), []);
 
   return (
-    <div className="flex flex-col gap-5 md:flex-row md:items-start md:gap-6">
-      <ShopRail value={shop.category} counts={shop.counts} onChange={shop.setCategory} />
+    <div className="space-y-8">
+      <section className="space-y-4 rounded-hero bg-primary p-6 text-sand md:p-10">
+        <span className="inline-block -rotate-1 rounded-sm bg-sticker px-2.5 py-1 text-xs font-black text-sticker-ink">
+          {PLACE_TEXT.sourceBadge}
+        </span>
+        <p className="font-serif text-2xl italic md:text-3xl">{PLACE_TEXT.kicker}</p>
+        <h1 className="break-keep text-3xl font-black leading-[1.05] tracking-tight md:text-5xl">{PLACE_TEXT.title}</h1>
+        <p className="max-w-2xl break-keep text-sand/85 md:text-lg">{PLACE_TEXT.description}</p>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
-        <div className="lg:w-44 lg:shrink-0">
-          <ShopAreaList value={shop.area} onChange={shop.setArea} />
-        </div>
+        <label className="flex h-14 max-w-xl items-center gap-3 rounded-pill bg-sand px-5 text-ink">
+          <Search size={20} className="text-muted" aria-hidden="true" />
+          <input
+            type="search"
+            value={place.q}
+            onChange={(event) => place.setQ(event.target.value)}
+            placeholder={PLACE_TEXT.searchPlaceholder}
+            aria-label="가게 이름 검색"
+            maxLength={50}
+            className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
+          />
+          {place.q && (
+            <button type="button" onClick={() => place.setQ("")} aria-label="검색어 지우기" className="text-muted hover:text-ink">
+              <X size={18} />
+            </button>
+          )}
+        </label>
+      </section>
 
-        <div className="min-w-0 flex-1 space-y-8">
-          <ShopHero q={shop.q} onQ={shop.setQ} />
+      <section className="space-y-4">
+        <PlaceChips label={PLACE_TEXT.categoryLabel} options={PLACE_CATEGORIES} value={place.category} onChange={place.setCategory} />
+        <PlaceChips label={PLACE_TEXT.areaLabel} options={PLACE_AREAS} value={place.area} onChange={place.setArea} />
+      </section>
 
-          <section className="space-y-3">
+      <section className="space-y-4" aria-live="polite">
+        {place.status === "loading" ? (
+          <p role="status" className="flex items-center justify-center gap-2 py-16 text-muted">
+            <Loader2 className="animate-spin" size={20} aria-hidden="true" />
+            {PLACE_TEXT.loading}
+          </p>
+        ) : place.status === "error" ? (
+          <div role="alert" className="rounded-hero border border-line bg-surface px-6 py-14 text-center">
+            <AlertCircle className="mx-auto text-primary" size={32} aria-hidden="true" />
+            <p className="mt-2 font-bold">{PLACE_TEXT.errorTitle}</p>
+            <p className="mt-1 text-sm text-muted">{place.error}</p>
+            <button type="button" onClick={place.retry} className={`mt-4 ${BUTTON}`}>
+              {PLACE_TEXT.retry}
+            </button>
+          </div>
+        ) : place.items.length === 0 ? (
+          <div className="rounded-hero border border-dashed border-line bg-surface px-6 py-14 text-center">
+            <p className="font-bold">{PLACE_TEXT.emptyTitle}</p>
+            <p className="mt-1 text-sm text-muted">{PLACE_TEXT.emptyHint}</p>
+            <button type="button" onClick={place.reset} className={`mt-4 ${BUTTON}`}>
+              {PLACE_TEXT.reset}
+            </button>
+          </div>
+        ) : (
+          <>
             <div className="flex items-baseline justify-between">
-              <h2 className="text-xl font-black tracking-tight">{SHOP_TEXT.moodTitle}</h2>
-              {shop.status === "ready" && <span className="text-sm text-muted">{shop.items.length}곳</span>}
+              <h2 className="text-xl font-black tracking-tight">{PLACE_TEXT.count(place.total)}</h2>
+              <span className="text-sm text-muted">{PLACE_TEXT.shown(place.items.length, place.total)}</span>
             </div>
-            <ShopMoodChips selected={shop.moods} onToggle={shop.toggleMood} />
-          </section>
 
-          {shop.status === "loading" ? (
-            <p role="status" className="flex items-center justify-center gap-2 py-16 text-muted">
-              <Loader2 className="animate-spin" size={20} aria-hidden="true" />
-              {SHOP_TEXT.loading}
-            </p>
-          ) : shop.status === "error" ? (
-            <div role="alert" className="rounded-hero border border-line bg-surface px-6 py-14 text-center">
-              <AlertCircle className="mx-auto text-primary" size={32} aria-hidden="true" />
-              <p className="mt-2 font-bold">{SHOP_TEXT.errorTitle}</p>
-              <p className="mt-1 text-sm text-muted">{shop.error}</p>
-              <button
-                type="button"
-                onClick={shop.retry}
-                className="mt-4 rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark"
-              >
-                {SHOP_TEXT.retry}
-              </button>
-            </div>
-          ) : shop.items.length === 0 ? (
-            <div className="rounded-hero border border-dashed border-line bg-surface px-6 py-14 text-center">
-              <p className="font-bold">{SHOP_TEXT.emptyTitle}</p>
-              <p className="mt-1 text-sm text-muted">{SHOP_TEXT.emptyHint}</p>
-              <button
-                type="button"
-                onClick={shop.reset}
-                className="mt-4 rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark"
-              >
-                조건 모두 지우기
-              </button>
-            </div>
-          ) : (
-            <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-              {shop.items.map((item) => (
-                <ShopCard key={item.id} shop={item} onOpen={shop.open} />
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {place.items.map((item) => (
+                <PlaceCard key={item.id} place={item} onOpen={setOpened} />
               ))}
             </div>
-          )}
 
-          <p className="text-center text-xs text-muted">{SHOP_TEXT.sampleNote}</p>
-        </div>
-      </div>
+            {place.hasMore && (
+              <div className="flex flex-col items-center gap-2 pt-2">
+                {place.moreError && (
+                  <p role="alert" className="text-sm text-primary">
+                    {PLACE_TEXT.moreError} — {place.moreError}
+                  </p>
+                )}
+                <button type="button" onClick={place.loadMore} disabled={place.loadingMore} className={BUTTON}>
+                  {place.loadingMore ? PLACE_TEXT.loadingMore : place.moreError ? PLACE_TEXT.retry : PLACE_TEXT.more}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
 
-      {shop.opened && <ShopSheet shop={shop.opened} onClose={shop.close} />}
+      <p className="text-center text-xs text-muted">{PLACE_TEXT.sourceNote}</p>
+
+      {opened && <PlaceSheet place={opened} onClose={close} />}
     </div>
   );
 }
