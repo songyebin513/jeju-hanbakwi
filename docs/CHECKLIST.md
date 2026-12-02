@@ -91,6 +91,10 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 - 에뮬레이터 확인은 배포 서버 · 배포 웹 주소를 넣은 디버그 APK 를 `adb install` 해서 눌러 보았습니다.
 - 2026-12-02 안드로이드 빌드 맞추기: Flutter 3.50 은 Gradle 9.3.1 이상이 필요해서 `flutter create` 새 틀과 같은 값으로 올림
   (Gradle 9.5.0 · AGP 9.3.1 · Kotlin 2.4.20 · Java 17). JDK 는 `flutter config --jdk-dir` 로 Temurin 17, NDK 28.2.13676358 설치.
+- ✅ 2026-12-02 배포 연결 확인: 로컬 `my-jeju` 에서 `env.json` 을 배포 주소(서버 `jeju-hanbakwi-api-eta.vercel.app` · 웹 `jeju-hanbakwi-web-nine.vercel.app`)로 두고
+  `flutter run -d emulator-5554 --dart-define-from-file=env.json` → 앱을 지우고 새로 설치. 미리 보기 20곳 · 사진(배포 웹),
+  실제 가게 549곳, "공방" 칩 → 171곳 (배포 서버 `GET /places?category=공방` 의 total 171 과 같음). 실행 로그에 오류 없음.
+  배포 서버 `/health` · `/shops` · `/places` 200 (이 가지의 서버에는 `/status` 주소가 없어 404).
 - ⏳ 한글 직접 입력 · 바깥 링크 열기는 에뮬레이터에서도 아직 눌러 보지 않았습니다.
 
 ## 사진과 예시 데이터 (2026-11-20)
