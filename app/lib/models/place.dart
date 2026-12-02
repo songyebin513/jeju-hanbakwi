@@ -1,4 +1,4 @@
-import 'shop.dart';
+import 'photo.dart';
 
 /// 카카오맵에서 모은 실제 가게 한 곳(docs/api.md 의 Place).
 class Place {

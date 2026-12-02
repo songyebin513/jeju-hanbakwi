@@ -25,10 +25,10 @@ void main() {
   group('photoUrl (가게 사진은 웹이 내줍니다)', () {
     test('웹 public/ 경로면 웹 주소를 앞에 붙인다', () {
       expect(
-        photoUrl('/shops/shop-01.jpg', webUrl: 'http://localhost:3000'),
-        'http://localhost:3000/shops/shop-01.jpg',
+        photoUrl('/place-photos/8229205.jpg', webUrl: 'http://localhost:3000'),
+        'http://localhost:3000/place-photos/8229205.jpg',
       );
-      expect(photoUrl('shops/shop-01.jpg', webUrl: 'http://localhost:3000'), 'http://localhost:3000/shops/shop-01.jpg');
+      expect(photoUrl('place-photos/8229205.jpg', webUrl: 'http://localhost:3000'), 'http://localhost:3000/place-photos/8229205.jpg');
     });
     test('이미 완성된 주소면 그대로 쓴다', () {
       expect(

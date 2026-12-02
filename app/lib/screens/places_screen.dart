@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../brand.dart';
 import '../controllers/places_controller.dart';
-import '../controllers/shop_browse_controller.dart' show LoadStatus;
+import '../controllers/load_status.dart';
 import '../places.dart';
 import '../theme.dart';
 import '../widgets/choice_chips.dart';

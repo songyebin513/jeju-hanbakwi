@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/controllers/places_controller.dart';
-import 'package:jeju_hanbakwi/controllers/shop_browse_controller.dart' show LoadStatus;
+import 'package:jeju_hanbakwi/controllers/load_status.dart';
 import 'package:jeju_hanbakwi/models/place.dart';
 
 import '../support.dart';

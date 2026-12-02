@@ -7,7 +7,6 @@ import 'package:http/http.dart' as http;
 
 import '../config.dart';
 import '../models/place.dart';
-import '../models/shop.dart';
 import '../places.dart';
 
 /// 서버가 돌려준 오류(또는 서버에 닿지 못한 상황)를 한국어 메시지로 담습니다.
@@ -31,12 +30,6 @@ class ApiClient {
   ApiClient({http.Client? client, String? baseUrl})
     : _client = client ?? http.Client(),
       baseUrl = baseUrl ?? Config.apiUrl;
-
-  /// 소품샵 · 공방 · 전시 목록 전부(20곳). 거르기는 앱(shops.dart)이 합니다.
-  Future<List<Shop>> getShops() async {
-    final json = await _get('/shops') as Map<String, dynamic>;
-    return [for (final e in (json['items'] as List? ?? const [])) Shop.fromJson(e as Map<String, dynamic>)];
-  }
 
   /// 카카오맵에서 모은 실제 가게. 549곳이라 서버가 거르고 쪽을 나눕니다.
   Future<PlacePage> getPlaces({

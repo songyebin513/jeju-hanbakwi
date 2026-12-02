@@ -6,7 +6,7 @@ import '../api/api_client.dart';
 import '../models/place.dart';
 import '../places.dart';
 import 'safe_notifier.dart';
-import 'shop_browse_controller.dart' show LoadStatus;
+import 'load_status.dart';
 
 /// 실제 가게 목록 화면의 상태: 종류 · 지역 · 검색어 · 받아 온 가게 · 불러오기 상태. (웹의 hooks/usePlaces.ts)
 /// 가게가 549곳이라 서버가 거르고 쪽을 나눕니다. 조건이 바뀌면 첫 쪽부터 다시 받고, "더 보기" 는 다음 쪽을 이어 붙입니다.

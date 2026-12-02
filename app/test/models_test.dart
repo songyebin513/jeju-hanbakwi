@@ -1,24 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/models/place.dart';
-import 'package:jeju_hanbakwi/models/shop.dart';
+import 'package:jeju_hanbakwi/models/photo.dart';
 
 import 'support.dart';
 
 void main() {
-  test('Shop.fromJson: 모든 칸과 사진을 읽는다', () {
-    final shop = Shop.fromJson(shopJson(photo: true));
-    expect(shop.name, '귤빛 상점');
-    expect(shop.oneLiner, isNotEmpty);
-    expect(shop.items.single.price, '1만~2만 원');
-    expect(shop.photo!.src, '/shops/shop-01.jpg');
-    expect(shop.photo!.sourceUrl, 'https://example.com/p');
+  test('Place.fromJson: 공개 사진과 출처 칸을 읽는다', () {
+    final place = Place.fromJson(placeJson(id: '8229205', name: '포도뮤지엄', category: '전시', photo: true));
+    expect(place.name, '포도뮤지엄');
+    expect(place.photo!.src, '/place-photos/8229205.jpg');
+    expect(place.photo!.license, 'CC BY-SA 4.0');
+    expect(place.photo!.sourceUrl, startsWith('https://commons.wikimedia.org/'));
   });
 
-  test('Shop.fromJson: 빠진 칸이 있어도 죽지 않고 빈 값이 된다', () {
-    final shop = Shop.fromJson({'id': 'x', 'name': '이름만'});
-    expect(shop.keywords, isEmpty);
-    expect(shop.items, isEmpty);
-    expect(shop.photo, isNull);
+  test('Place.fromJson: 빠진 칸이 있어도 죽지 않고 빈 값이 된다', () {
+    final place = Place.fromJson({'id': 'x', 'name': '이름만'});
+    expect(place.address, isEmpty);
+    expect(place.kakaoUrl, isEmpty);
+    expect(place.photo, isNull);
   });
 
   test('Photo: 없거나 src 가 비어 있으면 사진 없음으로 본다', () {

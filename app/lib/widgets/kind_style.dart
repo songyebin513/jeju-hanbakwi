@@ -7,18 +7,8 @@ typedef PanelColors = ({Color panel, Color ink});
 
 const _sea = (panel: AppColors.moodSea, ink: AppColors.moodSeaInk);
 const _tangerine = (panel: AppColors.moodTangerine, ink: AppColors.moodTangerineInk);
-const _stone = (panel: AppColors.moodStone, ink: AppColors.moodStoneInk);
 const _forest = (panel: AppColors.moodForest, ink: AppColors.moodForestInk);
 const _canola = (panel: AppColors.moodCanola, ink: AppColors.moodCanolaInk);
-
-/// 분위기 → 색. 모르는 분위기가 와도 화면이 죽지 않게 현무암 색을 씁니다. (웹의 shopStyle.ts)
-PanelColors moodColors(String mood) => switch (mood) {
-  '바다' => _sea,
-  '귤빛' => _tangerine,
-  '오름' => _forest,
-  '유채' => _canola,
-  _ => _stone,
-};
 
 /// 종류 → 아이콘
 IconData categoryIcon(String category) => switch (category) {
@@ -26,7 +16,6 @@ IconData categoryIcon(String category) => switch (category) {
   '소품샵' => Icons.shopping_bag_outlined,
   '기념품샵' => Icons.card_giftcard,
   '공방' => Icons.palette_outlined,
-  '책방·문구' => Icons.menu_book_outlined,
   '전시' => Icons.filter_frames_outlined,
   _ => Icons.storefront_outlined,
 };

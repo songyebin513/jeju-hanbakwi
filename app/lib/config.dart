@@ -46,7 +46,7 @@ String _resolveLocalUrl(String defined, {required bool isWeb, required int port}
 }
 
 /// 서버가 준 사진 `src` 를 앱에서 열 수 있는 주소로 바꿉니다.
-/// `/shops/shop-01.jpg` 처럼 웹의 public/ 아래 경로면 웹 주소를 앞에 붙이고, 이미 `http` 로 시작하면 그대로 씁니다.
+/// `/place-photos/8229205.jpg` 처럼 웹의 public/ 아래 경로면 웹 주소를 앞에 붙이고, 이미 `http` 로 시작하면 그대로 씁니다.
 String photoUrl(String src, {required String webUrl}) {
   if (src.startsWith('http://') || src.startsWith('https://')) return src;
   return '$webUrl${src.startsWith('/') ? '' : '/'}$src';

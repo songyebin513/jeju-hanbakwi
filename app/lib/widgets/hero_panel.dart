@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 
 /// 맨 위 큰 판: 스티커 표시 · 기울인 영문 장식 글씨 · 큰 제목 · 설명 · 검색창.
-/// 웹의 ShopHero 와 /places 머리 판처럼 빨간 판 위에 크림색 글자를 얹습니다(레트로 잡지 표지 느낌).
+/// 웹의 첫 화면 머리 판처럼 빨간 판 위에 크림색 글자를 얹습니다(레트로 잡지 표지 느낌).
 class HeroPanel extends StatefulWidget {
   const HeroPanel({
     super.key,

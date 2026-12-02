@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../config.dart';
-import '../models/shop.dart';
+import '../models/photo.dart';
 import '../open_link.dart';
 import '../theme.dart';
 
