@@ -49,6 +49,12 @@ export const PLACE_TEXT = {
   // 공개 사진 아래 출처 줄 ("사진: 찍은 사람 · 라이선스 · 원본")
   photoCredit: "사진",
   photoSource: "원본",
+  // 접었다 펴는 요약 칸 (웹 자료를 요약한 곳만)
+  detailsOpen: "분위기 · 파는 것 보기",
+  detailsItems: "주로 파는 것 · 볼거리",
+  detailsStay: "머무는 시간",
+  detailsTip: "알고 가면 좋아요",
+  detailsSummaryNote: (date: string) => `${date}에 웹 자료를 읽고 요약했어요. 가격·영업시간은 바뀔 수 있으니 가기 전에 확인하세요.`,
   loading: "가게를 불러오는 중이에요...",
   errorTitle: "가게를 불러오지 못했어요",
   retry: "다시 시도",

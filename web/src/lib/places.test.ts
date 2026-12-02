@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { appendPlaces, hasMorePlaces, PLACE_AREAS, placesQuery, shortAddress, type Place } from "./places";
+import { appendPlaces, hasMorePlaces, koreanDate, PLACE_AREAS, placesQuery, shortAddress, type Place } from "./places";
+
+describe("koreanDate", () => {
+  it("YYYY-MM-DD 를 한국어 날짜로 바꾸고, 모양이 다르면 그대로 둔다", () => {
+    expect(koreanDate("2026-12-01")).toBe("2026년 12월 1일");
+    expect(koreanDate("2026-12")).toBe("2026-12");
+  });
+});
 
 const place = (id: string): Place => ({
   id,

@@ -14,7 +14,26 @@ export type Place = {
   kakao_url: string;
   /** 자유 이용 라이선스를 확인한 공개 사진(위키미디어 공용 등). 대부분 null 이고, 그때는 종류별 그림 판을 그립니다. */
   photo?: ShopPhoto | null;
+  /** 웹 자료를 직접 읽고 요약한 분위기 · 파는 것 · 가격 (출처 포함). 자료가 없는 곳은 null. */
+  details?: PlaceDetails | null;
 };
+
+export type PlaceDetails = {
+  one_liner: string;
+  atmosphere: string;
+  items: { name: string; price: string }[]; // 가격은 출처에 나온 경우에만
+  stay: string;
+  tip: string;
+  note: string; // 출처가 오래됐거나 확인 못 한 점
+  checked_at: string; // 자료를 모은 날 (YYYY-MM-DD)
+  sources: { title: string; url: string; date: string }[];
+};
+
+/** "2026-12-01" → "2026년 12월 1일" (요약을 언제 모았는지 화면에 보여 줄 때) */
+export function koreanDate(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return match ? `${match[1]}년 ${Number(match[2])}월 ${Number(match[3])}일` : iso;
+}
 
 /** GET /places 의 응답 */
 export type PlacePage = { items: Place[]; total: number; page: number; size: number };

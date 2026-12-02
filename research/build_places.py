@@ -17,6 +17,20 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 RAW = ROOT / "research" / "kakao_raw.txt"
 PHOTOS = ROOT / "research" / "place_photos.json"  # 라이선스를 확인한 공개 사진 (fetch_place_photos.py 참고)
+DETAILS = ROOT / "research" / "place_details.json"  # 웹 자료를 읽고 요약한 분위기·파는 것·가격 (출처 포함)
+DETAIL_KEYS = ["one_liner", "atmosphere", "items", "stay", "tip", "note", "checked_at", "sources"]
+
+
+def read_details() -> dict:
+    """카카오 장소 번호 → details 칸 값. 출처가 하나도 없으면 넣지 않습니다(지어낸 내용 방지)."""
+    if not DETAILS.exists():
+        return {}
+    details = {}
+    for item in json.loads(DETAILS.read_text(encoding="utf-8")):
+        if not item["sources"] or not all(s["url"].startswith("https://") for s in item["sources"]):
+            raise SystemExit(f"{item['name']}: 출처가 없거나 주소가 이상합니다")
+        details[item["id"]] = {key: item[key] for key in DETAIL_KEYS}
+    return details
 
 
 def read_photos() -> dict:
@@ -112,31 +126,34 @@ def sql_text(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
-def sql_photo(photo) -> str:
-    return "null" if photo is None else sql_text(json.dumps(photo, ensure_ascii=False)) + "::jsonb"
+def sql_json(value) -> str:
+    return "null" if value is None else sql_text(json.dumps(value, ensure_ascii=False)) + "::jsonb"
 
 
-def write_sql(rows, photos):
-    unknown = set(photos) - {r["id"] for r in rows}
-    if unknown:
-        raise SystemExit(f"place_photos.json 에 목록에 없는 장소 번호가 있습니다: {sorted(unknown)}")
+def write_sql(rows, photos, details):
+    for name, extra in (("place_photos.json", photos), ("place_details.json", details)):
+        unknown = set(extra) - {r["id"] for r in rows}
+        if unknown:
+            raise SystemExit(f"{name} 에 목록에 없는 장소 번호가 있습니다: {sorted(unknown)}")
     values = [
         f"  ({sql_text(r['id'])}, {sql_text(r['이름'])}, {sql_text(r['분류'])}, {sql_text(r['지역'])}, "
-        f"{sql_text(r['카카오분류'])}, {sql_text(r['주소'])}, {sql_text(r['링크'])}, {sql_photo(photos.get(r['id']))})"
+        f"{sql_text(r['카카오분류'])}, {sql_text(r['주소'])}, {sql_text(r['링크'])}, "
+        f"{sql_json(photos.get(r['id']))}, {sql_json(details.get(r['id']))})"
         for r in rows
     ]
     sql = [
         f"-- seed_places.sql — 실제 가게 {len(rows)}곳 (카카오맵, 2026-12-01 수집)",
         "-- research/build_places.py 가 research/kakao_raw.txt 로 만든 파일입니다. 손으로 고치지 마세요.",
-        "-- Supabase SQL Editor 에서 004_places.sql · 005_place_photos.sql 다음에 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.",
+        "-- Supabase SQL Editor 에서 004_places.sql · 005_place_photos.sql · 006_place_details.sql 다음에 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.",
         f"-- 공개 사진(photo)이 있는 곳: {len(photos)}곳 (research/place_photos.json, 출처는 docs/photo-credits.md)",
+        f"-- 분위기·파는 것·가격 요약(details)이 있는 곳: {len(details)}곳 (research/place_details.json, 가게마다 출처 포함)",
         "",
-        "insert into public.places (id, name, category, area, kakao_category, address, kakao_url, photo) values",
+        "insert into public.places (id, name, category, area, kakao_category, address, kakao_url, photo, details) values",
         ",\n".join(values),
         "on conflict (id) do update set",
         "  name = excluded.name, category = excluded.category, area = excluded.area,",
         "  kakao_category = excluded.kakao_category, address = excluded.address, kakao_url = excluded.kakao_url,",
-        "  photo = excluded.photo, updated_at = now();",
+        "  photo = excluded.photo, details = excluded.details, updated_at = now();",
         "",
     ]
     (ROOT / "supabase" / "seed_places.sql").write_text("\n".join(sql), encoding="utf-8")
@@ -147,6 +164,7 @@ if __name__ == "__main__":
     write_csv(rows)
     write_md(rows)
     photos = read_photos()
-    write_sql(rows, photos)
-    print(f"{len(rows)}곳:", {g: sum(r['분류'] == g for r in rows) for g in ORDER}, f"· 사진 {len(photos)}곳")
+    details = read_details()
+    write_sql(rows, photos, details)
+    print(f"{len(rows)}곳:", {g: sum(r['분류'] == g for r in rows) for g in ORDER}, f"· 사진 {len(photos)}곳 · 요약 {len(details)}곳")
     print("지역:", sorted({r["지역"] for r in rows}))

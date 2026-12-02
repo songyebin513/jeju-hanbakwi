@@ -5,6 +5,7 @@ import Image from "next/image";
 import { ExternalLink, MapPin } from "lucide-react";
 import { PLACE_TEXT } from "@/lib/brand";
 import { shortAddress, type Place } from "@/lib/places";
+import { PlaceDetailsFold } from "./PlaceDetailsFold";
 import { PLACE_STYLE } from "./placeStyle";
 
 export function PlaceCard({ place }: { place: Place }) {
@@ -53,11 +54,14 @@ export function PlaceCard({ place }: { place: Place }) {
 
         <h3 className="break-keep text-lg font-black leading-snug tracking-tight">{place.name}</h3>
         {place.kakao_category && <p className="text-xs text-muted">{place.kakao_category}</p>}
+        {place.details?.one_liner && <p className="break-keep text-sm font-medium">{place.details.one_liner}</p>}
 
         <p className="flex items-start gap-1.5 break-keep text-sm">
           <MapPin size={15} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
           {shortAddress(place.address)}
         </p>
+
+        {place.details && <PlaceDetailsFold details={place.details} />}
 
         {place.kakao_url && (
           <a

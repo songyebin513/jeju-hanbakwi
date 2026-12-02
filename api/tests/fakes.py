@@ -74,6 +74,7 @@ def make_place(place_id: str, name: str, category: str, area: str) -> dict:
         "address": f"제주특별자치도 {area} 어딘가 1",
         "kakao_url": f"https://place.map.kakao.com/{place_id}",
         "photo": None,
+        "details": None,
     }
 
 
@@ -84,6 +85,11 @@ PLACES = [
     {
         **make_place("104", "작은미술관", "전시", "서귀포시 시내"),
         "photo": {"src": "/place-photos/104.jpg", "alt": "미술관 건물", "credit": "누군가", "license": "CC BY-SA 4.0", "source_url": "https://commons.wikimedia.org/wiki/File:x.jpg"},
+        "details": {
+            "one_liner": "작은 미술관", "atmosphere": "조용합니다.", "items": [{"name": "입장권 (성인)", "price": "2천 원 (2026년)"}],
+            "stay": "", "tip": "", "note": "", "checked_at": "2026-12-01",
+            "sources": [{"title": "관광정보", "url": "https://example.com/a", "date": "2026-11"}],
+        },
     },
 ]
 

@@ -70,6 +70,24 @@ class ShopList(BaseModel):
 
 # ---------- 실제 가게 목록 (카카오맵) ----------
 
+class PlaceSource(BaseModel):
+    title: str
+    url: str
+    date: str = ""  # 출처 글의 날짜 (YYYY-MM, 모르면 "")
+
+
+class PlaceDetails(BaseModel):
+    """웹 자료를 직접 읽고 요약한 분위기 · 파는 것 · 가격. 모르는 칸은 비어 있습니다(지어내지 않음)."""
+    one_liner: str = ""
+    atmosphere: str = ""
+    items: list[ShopItem] = []  # 가격은 출처에 나온 경우에만
+    stay: str = ""
+    tip: str = ""
+    note: str = ""  # 출처가 오래됐거나 확인하지 못한 점
+    checked_at: str = ""  # 우리가 자료를 모은 날 (YYYY-MM-DD)
+    sources: list[PlaceSource] = []
+
+
 class Place(BaseModel):
     id: str              # 카카오맵 장소 번호
     name: str
@@ -79,6 +97,7 @@ class Place(BaseModel):
     address: str = ""
     kakao_url: str = ""
     photo: ShopPhoto | None = None  # 라이선스를 확인한 공개 사진이 있는 곳만 (모양은 가게 사진과 같음)
+    details: PlaceDetails | None = None  # 출처가 있는 요약이 있는 곳만
 
 
 class PlaceList(BaseModel):

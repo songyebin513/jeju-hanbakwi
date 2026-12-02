@@ -206,3 +206,5 @@ python -m tools.check_live --api https://<서버 주소>
 `main` 브랜치에 푸시하면 Vercel 이 서버와 웹을 자동으로 다시 배포합니다.
 환경변수만 바꿨을 때는 Vercel 의 Deployments 에서 **Redeploy** 를 눌러야 반영됩니다.
 앱의 웹 빌드는 5단계의 두 명령을 다시 실행합니다.
+
+**실제 가게 요약(details) 더하기 (2026-12-02)** — 사진 때와 같이 **SQL 먼저**: Supabase SQL Editor 에서 `supabase/migrations/006_place_details.sql` → `supabase/seed_places.sql` 실행 → `api` 배포 → `web` 배포.

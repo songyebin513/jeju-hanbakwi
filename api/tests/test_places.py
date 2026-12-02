@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent.parent
-PLACE_FIELDS = {"id", "name", "category", "area", "kakao_category", "address", "kakao_url", "photo"}
+PLACE_FIELDS = {"id", "name", "category", "area", "kakao_category", "address", "kakao_url", "photo", "details"}
+DETAIL_FIELDS = {"one_liner", "atmosphere", "items", "stay", "tip", "note", "checked_at", "sources"}
 CATEGORIES = {"소품샵", "기념품샵", "공방", "전시"}
 
 
@@ -52,6 +53,29 @@ def test_place_photo_is_null_or_full_credit(client):
     assert set(items["104"]["photo"]) == {"src", "alt", "credit", "license", "source_url"}
 
 
+def test_place_details_is_null_or_with_sources(client):
+    items = {p["id"]: p for p in client.get("/places").json()["items"]}
+    assert items["101"]["details"] is None
+    details = items["104"]["details"]
+    assert set(details) == DETAIL_FIELDS
+    assert details["items"] == [{"name": "입장권 (성인)", "price": "2천 원 (2026년)"}]
+    assert set(details["sources"][0]) == {"title", "url", "date"}
+
+
+def test_seed_place_details_all_have_sources():
+    """요약이 있는 곳은 출처가 하나 이상 있고, 칸이 약속한 모양이어야 합니다(지어낸 요약 방지)."""
+    import json
+
+    sql = (ROOT / "supabase" / "seed_places.sql").read_text(encoding="utf-8")
+    found = [json.loads(m.replace("''", "'")) for m in re.findall(r"'(\{\"one_liner\"(?:[^']|'')*)'::jsonb", sql)]
+    assert len(found) == 17
+    for details in found:
+        assert set(details) == DETAIL_FIELDS
+        assert details["sources"] and all(s["url"].startswith("https://") for s in details["sources"])
+        assert details["checked_at"] == "2026-12-01"
+        assert all(set(item) == {"name", "price"} for item in details["items"])
+
+
 def test_place_detail_and_404(client):
     assert client.get("/places/103").json()["category"] == "공방"
     missing = client.get("/places/999")
@@ -62,7 +86,7 @@ def test_place_detail_and_404(client):
 def test_seed_places_is_clean():
     """seed_places.sql 의 가게는 id 가 겹치지 않고, 분류·지역·링크가 약속한 모양이어야 합니다."""
     sql = (ROOT / "supabase" / "seed_places.sql").read_text(encoding="utf-8")
-    rows = re.findall(r"^  \('(\d+)', '(?:[^']|'')*', '([^']+)', '([^']+)', '(?:[^']|'')*', '제주특별자치도 [^']*', 'https://place\.map\.kakao\.com/(\d+)', (?:null|'(?:[^']|'')*'::jsonb)\)", sql, flags=re.M)
+    rows = re.findall(r"^  \('(\d+)', '(?:[^']|'')*', '([^']+)', '([^']+)', '(?:[^']|'')*', '제주특별자치도 [^']*', 'https://place\.map\.kakao\.com/(\d+)', (?:null|'(?:[^']|'')*'::jsonb), (?:null|'(?:[^']|'')*'::jsonb)\)", sql, flags=re.M)
     assert len(rows) == 549
     assert len({r[0] for r in rows}) == 549
     for place_id, category, area, url_id in rows:
