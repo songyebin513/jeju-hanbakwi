@@ -88,6 +88,8 @@ export function usePlaces() {
       setQ("");
       setSearchQ("");
     },
+    // 지역 지도도 목록과 같은 조건(검색어는 입력이 멈춘 뒤의 값)으로 셉니다
+    searchQ,
     status,
     error,
     retry: loadFirst,

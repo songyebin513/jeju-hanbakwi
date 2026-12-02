@@ -1,11 +1,12 @@
 "use client";
 
-// 첫 화면 = 실제 가게 목록: [머리 판(제목 · 출처 · 검색)] → [종류 칩] [지역 칩] → [개수] → [가게 카드 격자] → [더 보기] → (누르면) 옆 시트
+// 첫 화면 = 실제 가게 목록: [머리 판(제목 · 출처 · 검색)] → [종류 칩] [지역 칩] → [지역 지도] → [개수] → [가게 카드 격자] → [더 보기] → (누르면) 옆 시트
 // 화면은 조립만 하고, 상태·불러오기는 hooks/usePlaces, 서버 호출은 lib/api.ts, 계산은 lib/places.ts 가 맡습니다.
 // 불러오는 중 · 오류(서버 꺼짐) · 결과 없음 · 더 불러오기 실패 상태를 모두 보여 줍니다.
 import { useCallback, useState } from "react";
 import { AlertCircle, Loader2, Search, X } from "lucide-react";
 import { PlaceCard } from "@/components/place/PlaceCard";
+import { PlaceAreaMap } from "@/components/place/PlaceAreaMap";
 import { PlaceChips } from "@/components/place/PlaceChips";
 import { PlaceSheet } from "@/components/place/PlaceSheet";
 import { usePlaces } from "@/hooks/usePlaces";
@@ -53,6 +54,9 @@ export default function HomePage() {
         <PlaceChips label={PLACE_TEXT.categoryLabel} options={PLACE_CATEGORIES} value={place.category} onChange={place.setCategory} />
         <PlaceChips label={PLACE_TEXT.areaLabel} options={PLACE_AREAS} value={place.area} onChange={place.setArea} />
       </section>
+
+      {/* 지역 아래 지도(개략도): 지역마다 가게 수, 누르면 지역 칩과 같이 그 지역으로 거릅니다 */}
+      <PlaceAreaMap category={place.category} q={place.searchQ} area={place.area} onSelect={place.setArea} />
 
       <section className="space-y-4" aria-live="polite">
         {place.status === "loading" ? (

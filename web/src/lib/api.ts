@@ -52,6 +52,16 @@ export function getPlaces(filter: PlaceFilter, page: number): Promise<PlacePage>
   return request<PlacePage>(`/places${placesQuery(filter, page)}`);
 }
 
+/** 지역 지도: 13개 지역의 가게 수(0곳 포함). 종류 · 이름 조건만 쓰고 지역은 거르지 않습니다. */
+export type AreaCount = { area: string; count: number };
+export async function getAreaCounts(category: string, q: string): Promise<{ items: AreaCount[]; total: number }> {
+  const params = new URLSearchParams();
+  if (category && category !== "전체") params.set("category", category);
+  if (q.trim()) params.set("q", q.trim());
+  const text = params.toString();
+  return request<{ items: AreaCount[]; total: number }>(`/places/areas${text ? `?${text}` : ""}`);
+}
+
 /** 로그인한 나. token 은 구글 로그인 뒤 Supabase 가 준 access_token 입니다. 틀리거나 만료됐으면 401 ApiError. */
 export function getMe(token: string): Promise<Me> {
   return request<Me>("/me", token);

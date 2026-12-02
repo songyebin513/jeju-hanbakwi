@@ -33,6 +33,12 @@ export const PLACE_TEXT = {
   detailsSummaryNote: (date: string) => `${date}에 웹 자료를 읽고 요약했어요. 가격·영업시간은 바뀔 수 있으니 가기 전에 확인하세요.`,
   // 요약 자료를 찾지 못한 가게의 시트
   noDetails: "아직 분위기 · 파는 것을 정리하지 못한 가게예요. 영업시간과 파는 물건은 카카오맵에서 확인해 주세요.",
+  // 지역 칩 아래 "제주 지역 지도" (가게 주소를 좌표로 바꾸지 않은 개략도)
+  areaMapTitle: "지역 지도",
+  areaMapNote: "지역마다 가게 수를 보여 주는 개략도예요. 실제 경계 · 거리와 달라요. 지역을 누르면 그 지역 가게만 보여요.",
+  areaMapLabel: (short: string, count: number, active: boolean) =>
+    `${short} ${count.toLocaleString("ko-KR")}곳${active ? " (선택됨, 다시 누르면 전체 지역)" : ""}`,
+  areaMapError: "지역별 가게 수를 불러오지 못했어요",
   loading: "가게를 불러오는 중이에요...",
   errorTitle: "가게를 불러오지 못했어요",
   retry: "다시 시도",

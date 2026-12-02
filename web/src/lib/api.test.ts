@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, errorMessage, getMe, getPlaces } from "./api";
+import { ApiError, errorMessage, getAreaCounts, getMe, getPlaces } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -31,6 +31,21 @@ describe("getPlaces", () => {
     const url = new URL(fetchMock.mock.calls[0][0]);
     expect(url.pathname).toBe("/places");
     expect(Object.fromEntries(url.searchParams)).toEqual({ category: "소품샵", page: "2", size: "30" });
+  });
+});
+
+describe("getAreaCounts (지역 지도)", () => {
+  it("종류 · 이름만 보내고('전체' · 빈 검색어는 빼고) 지역별 개수를 돌려준다", async () => {
+    const body = { items: [{ area: "제주시 애월읍", count: 3 }], total: 3 };
+    // 부를 때마다 새 응답을 만듭니다 (응답 본문은 한 번만 읽을 수 있음)
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(body)));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await getAreaCounts("전체", "  ")).toEqual(body);
+    expect(new URL(fetchMock.mock.calls[0][0]).search).toBe("");
+    await getAreaCounts("공방", " 귤 ");
+    const url = new URL(fetchMock.mock.calls[1][0]);
+    expect(url.pathname).toBe("/places/areas");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ category: "공방", q: "귤" });
   });
 });
 
