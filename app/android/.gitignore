@@ -12,3 +12,6 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# Gradle 이 만드는 빌드 보고서 (올리지 않음)
+/build/
