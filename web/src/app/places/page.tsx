@@ -1,19 +1,24 @@
 "use client";
 
-// 실제 가게 목록 화면: [머리 판(제목 · 출처 · 검색)] → [종류 칩] [지역 칩] → [개수] → [가게 카드 격자] → [더 보기]
+// 실제 가게 목록 화면: [머리 판(제목 · 출처 · 검색)] → [종류 칩] [지역 칩] → [개수] → [가게 카드 격자] → [더 보기] → (누르면) 옆 시트
 // 화면은 조립만 하고, 상태·불러오기는 hooks/usePlaces, 서버 호출은 lib/api.ts, 계산은 lib/places.ts 가 맡습니다.
 // 불러오는 중 · 오류(서버 꺼짐) · 결과 없음 · 더 불러오기 실패 상태를 모두 보여 줍니다.
+import { useCallback, useState } from "react";
 import { AlertCircle, Loader2, Search, X } from "lucide-react";
 import { PlaceCard } from "@/components/place/PlaceCard";
 import { PlaceChips } from "@/components/place/PlaceChips";
+import { PlaceSheet } from "@/components/place/PlaceSheet";
 import { usePlaces } from "@/hooks/usePlaces";
 import { PLACE_TEXT } from "@/lib/brand";
-import { PLACE_AREAS, PLACE_CATEGORIES } from "@/lib/places";
+import { PLACE_AREAS, PLACE_CATEGORIES, type Place } from "@/lib/places";
 
 const BUTTON = "rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark disabled:opacity-60";
 
 export default function PlacesPage() {
   const place = usePlaces();
+  // 카드를 누르면 그 가게를 시트로 엽니다. 닫기 함수는 시트의 Esc 처리(useEffect)가 매번 다시 걸리지 않게 고정합니다.
+  const [opened, setOpened] = useState<Place | null>(null);
+  const close = useCallback(() => setOpened(null), []);
 
   return (
     <div className="space-y-8">
@@ -81,7 +86,7 @@ export default function PlacesPage() {
 
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {place.items.map((item) => (
-                <PlaceCard key={item.id} place={item} />
+                <PlaceCard key={item.id} place={item} onOpen={setOpened} />
               ))}
             </div>
 
@@ -102,6 +107,8 @@ export default function PlacesPage() {
       </section>
 
       <p className="text-center text-xs text-muted">{PLACE_TEXT.sourceNote}</p>
+
+      {opened && <PlaceSheet place={opened} onClose={close} />}
     </div>
   );
 }

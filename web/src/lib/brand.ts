@@ -49,12 +49,14 @@ export const PLACE_TEXT = {
   // 공개 사진 아래 출처 줄 ("사진: 찍은 사람 · 라이선스 · 원본")
   photoCredit: "사진",
   photoSource: "원본",
-  // 접었다 펴는 요약 칸 (웹 자료를 요약한 곳만)
-  detailsOpen: "분위기 · 파는 것 보기",
-  detailsItems: "주로 파는 것 · 볼거리",
+  // 카드를 누르면 열리는 시트 (미리 보기 화면의 시트와 같은 제목)
+  detailsAtmosphere: "들어서면 이런 느낌",
+  detailsItems: "이런 걸 팔아요",
   detailsStay: "머무는 시간",
   detailsTip: "알고 가면 좋아요",
   detailsSummaryNote: (date: string) => `${date}에 웹 자료를 읽고 요약했어요. 가격·영업시간은 바뀔 수 있으니 가기 전에 확인하세요.`,
+  // 요약 자료를 찾지 못한 가게의 시트
+  noDetails: "아직 분위기 · 파는 것을 정리하지 못한 가게예요. 영업시간과 파는 물건은 카카오맵에서 확인해 주세요.",
   loading: "가게를 불러오는 중이에요...",
   errorTitle: "가게를 불러오지 못했어요",
   retry: "다시 시도",

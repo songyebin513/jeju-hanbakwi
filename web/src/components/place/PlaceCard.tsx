@@ -1,18 +1,23 @@
-// 실제 가게 한 곳: [사진 또는 종류별 그림 판] → 종류 · 지역 → 이름 → 카카오맵 업종 → 주소 → "카카오맵에서 보기" 링크.
-// 사진은 자유 이용 라이선스를 확인한 공개 사진만 쓰고(docs/photo-credits.md), 출처를 사진 바로 아래에 보여 줍니다.
+// 실제 가게 한 곳: [사진 또는 종류별 그림 판] → 종류 · 지역 → 이름 → 카카오맵 업종 → 한 줄 소개 → 주소.
+// 카드 전체가 버튼이고, 누르면 분위기 · 파는 것 · 가격 · 출처 · 카카오맵 링크가 담긴 시트(PlaceSheet)가 열립니다.
+// 사진은 자유 이용 라이선스를 확인한 공개 사진만 쓰고(docs/photo-credits.md), 출처를 사진 바로 아래에 보여 줍니다
+// (원본 링크는 버튼 안에 링크를 넣을 수 없어 시트에 둡니다).
 // 사진이 없으면 종류별 색 판 + 아이콘을 그립니다(카카오맵 사진은 저작권 때문에 가져오지 않음 — placeStyle.ts).
 import Image from "next/image";
-import { ExternalLink, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { PLACE_TEXT } from "@/lib/brand";
 import { shortAddress, type Place } from "@/lib/places";
-import { PlaceDetailsFold } from "./PlaceDetailsFold";
 import { PLACE_STYLE } from "./placeStyle";
 
-export function PlaceCard({ place }: { place: Place }) {
+export function PlaceCard({ place, onOpen }: { place: Place; onOpen: (place: Place) => void }) {
   const style = PLACE_STYLE[place.category] ?? PLACE_STYLE.소품샵; // 모르는 종류가 와도 화면이 죽지 않게
   const Icon = style.icon;
   return (
-    <article className="flex flex-col overflow-hidden rounded-card border border-line bg-surface">
+    <button
+      type="button"
+      onClick={() => onOpen(place)}
+      className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface text-left transition-shadow hover:shadow-md"
+    >
       {place.photo ? (
         <figure>
           <div className={`relative h-40 ${style.panel}`}>
@@ -24,12 +29,9 @@ export function PlaceCard({ place }: { place: Place }) {
               className="object-cover"
             />
           </div>
-          {/* 라이선스가 요구하는 표시: 찍은 사람 · 라이선스 · 원본 링크 */}
+          {/* 라이선스가 요구하는 표시: 찍은 사람 · 라이선스 (원본 링크는 시트에) */}
           <figcaption className="border-b border-line px-4 py-1.5 text-[11px] text-muted">
-            {PLACE_TEXT.photoCredit}: {place.photo.credit} · {place.photo.license} ·{" "}
-            <a href={place.photo.source_url} target="_blank" rel="noopener noreferrer" className="underline hover:text-primary">
-              {PLACE_TEXT.photoSource}
-            </a>
+            {PLACE_TEXT.photoCredit}: {place.photo.credit} · {place.photo.license}
           </figcaption>
         </figure>
       ) : (
@@ -52,7 +54,7 @@ export function PlaceCard({ place }: { place: Place }) {
           <span className="font-medium text-muted">{place.area}</span>
         </div>
 
-        <h3 className="break-keep text-lg font-black leading-snug tracking-tight">{place.name}</h3>
+        <h3 className="break-keep text-lg font-black leading-snug tracking-tight group-hover:text-primary">{place.name}</h3>
         {place.kakao_category && <p className="text-xs text-muted">{place.kakao_category}</p>}
         {place.details?.one_liner && <p className="break-keep text-sm font-medium">{place.details.one_liner}</p>}
 
@@ -60,22 +62,7 @@ export function PlaceCard({ place }: { place: Place }) {
           <MapPin size={15} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
           {shortAddress(place.address)}
         </p>
-
-        {place.details && <PlaceDetailsFold details={place.details} />}
-
-        {place.kakao_url && (
-          <a
-            href={place.kakao_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-auto inline-flex items-center gap-1 self-start pt-1 text-sm font-semibold text-secondary hover:underline"
-          >
-            {PLACE_TEXT.openMap}
-            <ExternalLink size={14} aria-hidden="true" />
-            <span className="sr-only">(새 창)</span>
-          </a>
-        )}
       </div>
-    </article>
+    </button>
   );
 }
