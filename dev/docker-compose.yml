@@ -20,9 +20,6 @@ services:
       - ./00_supabase_stub.sql:/docker-entrypoint-initdb.d/00_supabase_stub.sql:ro
       - ../supabase/migrations/001_init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
       - ../supabase/migrations/002_image_credit.sql:/docker-entrypoint-initdb.d/02_image_credit.sql:ro
-      # 소품샵 미리 보기: 테이블과 가상 가게 20곳 (DB 를 처음 만들 때만 실행됩니다)
-      - ../supabase/migrations/003_shops.sql:/docker-entrypoint-initdb.d/03_shops.sql:ro
-      - ../supabase/seed_shops.sql:/docker-entrypoint-initdb.d/04_seed_shops.sql:ro
       # 실제 가게 목록(카카오맵 549곳). 이미 만든 DB 에는 README 의 "places 넣기" 처럼 직접 실행합니다.
       - ../supabase/migrations/004_places.sql:/docker-entrypoint-initdb.d/05_places.sql:ro
       - ../supabase/migrations/005_place_photos.sql:/docker-entrypoint-initdb.d/06_place_photos.sql:ro

@@ -33,42 +33,21 @@ class Meta(BaseModel):
     categories: list[str]
 
 
-# ---------- 소품샵 · 기념품샵 · 공방 · 책방 · 전시 ----------
+# ---------- 실제 가게 목록 (카카오맵) ----------
 
-class ShopItem(BaseModel):
+class PlaceItem(BaseModel):
     name: str
-    price: str = ""  # 대강의 가격대 글자 (예: "1만~2만 원")
+    price: str = ""  # 대강의 가격 글자 (출처에 나온 경우에만, 예: "1만 5천 원 (2026년 기준)")
 
 
-class ShopPhoto(BaseModel):
-    src: str          # 웹의 public/ 아래 경로 (예: /shops/shop-01.jpg)
+class PlacePhoto(BaseModel):
+    """자유 이용 라이선스를 확인한 공개 사진 (docs/photo-credits.md)"""
+    src: str          # 웹의 public/ 아래 경로 (예: /place-photos/8229205.jpg)
     alt: str = ""
     credit: str = ""  # 찍은 사람
-    license: str = ""  # CC0 · 퍼블릭 도메인
+    license: str = ""  # CC BY-SA 4.0 등
     source_url: str = ""
 
-
-class Shop(BaseModel):
-    id: str
-    name: str
-    category: str
-    area: str
-    mood: str
-    one_liner: str = ""
-    atmosphere: str = ""
-    keywords: list[str] = []
-    items: list[ShopItem] = []
-    stay: str = ""
-    tip: str = ""
-    photo: ShopPhoto | None = None
-
-
-class ShopList(BaseModel):
-    items: list[Shop]
-    total: int
-
-
-# ---------- 실제 가게 목록 (카카오맵) ----------
 
 class PlaceSource(BaseModel):
     title: str
@@ -80,7 +59,7 @@ class PlaceDetails(BaseModel):
     """웹 자료를 직접 읽고 요약한 분위기 · 파는 것 · 가격. 모르는 칸은 비어 있습니다(지어내지 않음)."""
     one_liner: str = ""
     atmosphere: str = ""
-    items: list[ShopItem] = []  # 가격은 출처에 나온 경우에만
+    items: list[PlaceItem] = []  # 가격은 출처에 나온 경우에만
     stay: str = ""
     tip: str = ""
     note: str = ""  # 출처가 오래됐거나 확인하지 못한 점
@@ -96,7 +75,7 @@ class Place(BaseModel):
     kakao_category: str = ""
     address: str = ""
     kakao_url: str = ""
-    photo: ShopPhoto | None = None  # 라이선스를 확인한 공개 사진이 있는 곳만 (모양은 가게 사진과 같음)
+    photo: PlacePhoto | None = None  # 라이선스를 확인한 공개 사진이 있는 곳만
     details: PlaceDetails | None = None  # 출처가 있는 요약이 있는 곳만
 
 

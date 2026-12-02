@@ -1,6 +1,6 @@
 """실제 가게 목록 주소: 목록(거르기·쪽 나눔), 한 곳. 누구나 볼 수 있습니다.
 
-/shops 는 20곳이라 화면이 거르지만, 여기는 549곳이라 서버(repo.list_places)가 거릅니다.
+549곳이라 서버(repo.list_places)가 분류·지역·이름으로 거르고 쪽을 나눕니다.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query

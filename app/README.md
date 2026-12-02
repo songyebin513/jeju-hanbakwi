@@ -1,12 +1,12 @@
 # 제주 한 바퀴 — 앱 (Flutter)
 
-웹(`web/`)의 두 화면을 앱으로 옮긴 것입니다. 데이터는 웹과 똑같이 서버(`api/`)의 주소에서 받습니다.
+웹(`web/`)의 첫 화면(실제 가게 목록)을 앱으로 옮긴 것입니다. 데이터는 웹과 똑같이 서버(`api/`)의 주소에서 받습니다.
 
-| 탭 | 웹 주소 | 하는 일 |
+| 화면 | 웹 주소 | 하는 일 |
 |---|---|---|
-| 미리 보기 | `/` | 학습용 가상 가게 20곳의 분위기 · 파는 물건 · 머무는 시간 미리 보기 (`GET /shops`) |
-| 실제 가게 | `/places` | 카카오맵에서 모은 실제 가게 549곳 목록 (`GET /places`, 30곳씩 더 보기) |
+| 실제 가게 | `/` | 카카오맵에서 모은 실제 가게 549곳 목록 (`GET /places`, 30곳씩 더 보기) |
 
+> 2026-12-02: 지어낸 가게 20곳의 "미리 보기" 탭은 없앴습니다(화면이 하나라 아래 탭도 없음).
 > main 가지의 샘플 앱에 있던 홈 · 탐색 · AI 플래너 · 기업 주제 · 내 여행 · 구글 로그인은 이 가지의 서버에 주소가 없어 넣지 않았습니다.
 
 ## 처음 한 번 준비 (안드로이드)
@@ -67,12 +67,12 @@ flutter test      # 단위·위젯 테스트
 
 | 앱 | 하는 일 | 웹의 짝 |
 |---|---|---|
-| `screens/shops_screen.dart` · `screens/places_screen.dart` | 두 화면 (그리기만) | `app/page.tsx` · `app/places/page.tsx` |
+| `screens/places_screen.dart` | 실제 가게 목록 화면 (그리기만) | `app/page.tsx` |
 | `screens/home_shell.dart` | 짙은 머리띠 + 탭(좁은 화면은 아래, 넓은 화면은 왼쪽) | `app/layout.tsx` |
-| `controllers/` | 화면 상태(`ChangeNotifier`): 거르기 조건 · 불러오기 · 더 보기 · 늦게 온 응답 버리기 | `hooks/useShopBrowse.ts` · `hooks/usePlaces.ts` |
-| `shops.dart` · `places.dart` | 순수 함수: 거르기 · 분위기 칩 켜고 끄기 · 쿼리 만들기 · 이어 붙이기 · 주소 줄이기 | `lib/shops.ts` · `lib/places.ts` |
+| `controllers/` | 화면 상태(`ChangeNotifier`): 거르기 조건 · 불러오기 · 더 보기 · 늦게 온 응답 버리기 | `hooks/usePlaces.ts` |
+| `places.dart` | 순수 함수: 쿼리 만들기 · 이어 붙이기 · 주소 줄이기 | `lib/places.ts` |
 | `widgets/` | 머리 판 · 칩 줄 · 가게 카드 · 시트 · 실제 가게 카드 · 사진과 출처 · 상태 상자 | `components/shop/*` · `components/place/*` |
-| `models/` | 서버 응답 모양 (Shop · Place · Photo) | `lib/shops.ts` · `lib/places.ts` 의 type |
+| `models/` | 서버 응답 모양 (Place · Photo) | `lib/places.ts` 의 type |
 | `api/api_client.dart` | 서버와 통하는 **유일한 문**. 화면과 컨트롤러는 http 를 직접 부르지 않음 | `lib/api.ts` |
 | `brand.dart` · `theme.dart` · `config.dart` | 문구 / 색·모서리(웹 `globals.css` 와 같은 값) / 설정 값 읽기 | `lib/brand.ts` · `globals.css` |
 
@@ -82,6 +82,6 @@ flutter test      # 단위·위젯 테스트
 |---|---|
 | 서비스 이름, 화면 문구 | `lib/brand.dart` (웹 `brand.ts` 와 함께) |
 | 색 · 모서리 | `lib/theme.dart` 의 `AppColors` · `AppRadius` (웹 `globals.css` 와 같은 값으로) |
-| 종류 · 지역 · 분위기 선택지 | `lib/shops.dart` · `lib/places.dart` |
+| 종류 · 지역 선택지 | `lib/places.dart` |
 | 분위기 · 종류마다의 색과 아이콘 | `lib/widgets/kind_style.dart` |
 | 새 서버 주소 쓰기 | ① `docs/api.md` ② `lib/models/` ③ `lib/api/api_client.dart` ④ 컨트롤러 ⑤ `test/api_client_test.dart` |

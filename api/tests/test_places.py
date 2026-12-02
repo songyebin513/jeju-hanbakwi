@@ -68,11 +68,13 @@ def test_seed_place_details_all_have_sources():
 
     sql = (ROOT / "supabase" / "seed_places.sql").read_text(encoding="utf-8")
     found = [json.loads(m.replace("''", "'")) for m in re.findall(r"'(\{\"one_liner\"(?:[^']|'')*)'::jsonb", sql)]
-    assert len(found) == 17
+    # research/place_details.json 에 있는 곳 수와 같아야 합니다(1차 17곳 + 2차 391곳 = 408곳, 2026-12-02)
+    expected = json.loads((ROOT / "research" / "place_details.json").read_text(encoding="utf-8"))
+    assert len(found) == len(expected) > 0
     for details in found:
         assert set(details) == DETAIL_FIELDS
         assert details["sources"] and all(s["url"].startswith("https://") for s in details["sources"])
-        assert details["checked_at"] == "2026-12-01"
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", details["checked_at"]), details["checked_at"]
         assert all(set(item) == {"name", "price"} for item in details["items"])
 
 
@@ -114,4 +116,5 @@ def test_seed_places_matches_raw_file():
     raw = (ROOT / "research" / "kakao_raw.txt").read_text(encoding="utf-8")
     raw_count = sum(1 for line in raw.splitlines() if line and not line.startswith("#"))
     sql = (ROOT / "supabase" / "seed_places.sql").read_text(encoding="utf-8")
-    assert sql.count("https://place.map.kakao.com/") == raw_count
+    # 요약의 출처에도 카카오맵 주소가 들어가므로, 주소 대신 넣는 줄(  ('번호', ...) 수를 셉니다
+    assert len(re.findall(r"^  \('\d+', ", sql, flags=re.M)) == raw_count

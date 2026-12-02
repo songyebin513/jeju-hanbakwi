@@ -38,31 +38,6 @@ SPOTS = [
 ]
 
 
-def make_shop(shop_id: str, name: str, category: str, photo: bool = True) -> dict:
-    """필드는 schemas.Shop 과 같습니다."""
-    return {
-        "id": shop_id,
-        "name": name,
-        "category": category,
-        "area": "제주시",
-        "mood": "바다",
-        "one_liner": f"{name} 한 줄 소개",
-        "atmosphere": f"{name} 분위기",
-        "keywords": ["조용함"],
-        "items": [{"name": "엽서", "price": "2천 원 안팎"}],
-        "stay": "20분쯤",
-        "tip": "",
-        "photo": {"src": f"/shops/{shop_id}.jpg", "alt": name, "credit": "누군가", "license": "CC0", "source_url": "https://example.com"} if photo else None,
-    }
-
-
-SHOPS = [
-    make_shop("shop-01", "귤빛 상점", "소품샵"),
-    make_shop("shop-02", "작은 섬 그림방", "전시"),
-    make_shop("shop-03", "나무결 공방", "공방", photo=False),
-]
-
-
 def make_place(place_id: str, name: str, category: str, area: str) -> dict:
     """필드는 schemas.Place 와 같습니다."""
     return {
@@ -97,7 +72,6 @@ PLACES = [
 class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
-        self.shops = [dict(shop) for shop in SHOPS]
         self.places = [dict(place) for place in PLACES]
 
     def list_spots(self, page=1, size=20):
@@ -106,12 +80,6 @@ class FakeRepo:
 
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)
-
-    def list_shops(self):
-        return self.shops
-
-    def get_shop(self, shop_id):
-        return next((s for s in self.shops if s["id"] == shop_id), None)
 
     def list_places(self, category=None, area=None, q=None, page=1, size=50):
         found = [

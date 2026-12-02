@@ -208,3 +208,8 @@ python -m tools.check_live --api https://<서버 주소>
 앱의 웹 빌드는 5단계의 두 명령을 다시 실행합니다.
 
 **실제 가게 요약(details) 더하기 (2026-12-02)** — 사진 때와 같이 **SQL 먼저**: Supabase SQL Editor 에서 `supabase/migrations/006_place_details.sql` → `supabase/seed_places.sql` 실행 → `api` 배포 → `web` 배포.
+
+**지어낸 가게 20곳(미리 보기) 없애기 (2026-12-02)** — 화면이 먼저 `/shops` 를 그만 부르도록 순서를 지킵니다.
+
+1. `web` 배포(첫 화면 = 실제 가게) → 2. `api` 배포(`/shops` 없어짐) → 3. Supabase SQL Editor 에서 `supabase/migrations/007_drop_shops.sql` 실행(`shops` 테이블 지움, 되돌릴 수 없음).
+앱은 새로 빌드해 설치해야 미리 보기 탭이 사라집니다(이미 설치된 예전 앱은 미리 보기 탭에서 오류 상자를 보여 줍니다).

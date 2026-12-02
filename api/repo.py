@@ -6,8 +6,6 @@
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
   list_spots(page, size) → (목록, 전체 개수)
   get_spot(spot_id) → 한 곳 또는 None
-  list_shops() → 가게 목록 전부
-  get_shop(shop_id) → 가게 한 곳 또는 None
   list_places(category, area, q, page, size) → (목록, 전체 개수)
   get_place(place_id) → 실제 가게 한 곳 또는 None
 """
@@ -44,18 +42,6 @@ class SupabaseRepo:
         result = self.db.table("spots").select("*").eq("id", spot_id).limit(1).execute()
         return result.data[0] if result.data else None
 
-
-    # ---------- 소품샵 · 공방 · 전시 ----------
-    # 쓰는 칸만 고릅니다 (updated_at 같은 관리용 칸은 화면에 보내지 않음)
-    SHOP_COLUMNS = "id,name,category,area,mood,one_liner,atmosphere,keywords,items,stay,tip,photo"
-
-    def list_shops(self):
-        """가게를 id 순서로 전부 돌려줍니다. 20곳 정도라 쪽을 나누지 않습니다."""
-        return self.db.table("shops").select(self.SHOP_COLUMNS).order("id").execute().data
-
-    def get_shop(self, shop_id: str):
-        result = self.db.table("shops").select(self.SHOP_COLUMNS).eq("id", shop_id).limit(1).execute()
-        return result.data[0] if result.data else None
 
     # ---------- 실제 가게 목록 (카카오맵) ----------
     PLACE_COLUMNS = "id,name,category,area,kakao_category,address,kakao_url,photo,details"

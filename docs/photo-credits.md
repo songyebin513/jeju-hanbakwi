@@ -66,38 +66,11 @@
 | `S066.jpg` | 서귀포유채꽃축제 | Joycekim77 | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Canola_Flowers_Jeju_Island-_%EC%A0%9C%EC%A3%BC%EB%8F%84_%EC%9C%A0%EC%B1%84%EA%BD%83.jpg) |
 | `S067.jpg` | 제주레일바이크 | ProjectManhattan | CC BY-SA 3.0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Rail_Bike.jpg) |
 
-## 소품샵 미리 보기 사진 (웹 첫 화면)
+## 소품샵 미리 보기 사진 — 없앰 (2026-12-02)
 
-학습용 가상 가게 20곳의 **분위기를 보여 주는 사진**입니다. 실제 그 가게의 사진이 아닙니다.
+지어낸 가게 20곳의 미리 보기를 없애면서 `web/public/shops/` 의 CC0 · 퍼블릭 도메인 사진 20장도 지웠습니다. 사진 목록과 출처는 git 기록(이 문서의 2026-12-01 판)에 남아 있습니다.
 
-- 저작권 걱정이 없도록 **CC0 · 퍼블릭 도메인 사진만** 골랐습니다([Openverse](https://openverse.org)에서 라이선스를 CC0·PDM 으로 걸러 찾고, 원본 페이지를 함께 적음). 의무는 아니지만 찍은 사람을 밝혀 둡니다.
-- 파일은 `web/public/shops/` 에 있습니다(가로 960px 이하로 크기만 줄임). 가게 시트의 사진 아래에 찍은 사람 · 라이선스 · 원본 링크가 나옵니다.
-- 상표나 실제 가게 이름이 크게 보이는 사진, 얼굴이 드러나는 사진은 뺐습니다.
-
-| 파일 | 가게(가상) | 사진 내용 | 찍은 사람 | 라이선스 | 원본 |
-|---|---|---|---|---|---|
-| `shop-01.jpg` | 귤빛 상점 (소품샵) | 주황색 귤 한 알 | StockyPics | CC0 | [보기](https://www.flickr.com/photos/135371437@N04/21481432382) |
-| `shop-02.jpg` | 바당 소품집 (소품샵) | 손바닥 위 조개껍데기 | joncutrer | CC0 | [보기](https://www.flickr.com/photos/47121680@N00/51852034388) |
-| `shop-03.jpg` | 돌담 아래 공방 (공방) | 도예 작업장의 하얀 도자기 | Isaszas | CC0 | [보기](https://www.flickr.com/photos/87805257@N00/27377218815) |
-| `shop-04.jpg` | 숨비 기념품점 (기념품샵) | 해녀 조각상 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Statue_of_Haenyeo.jpg) |
-| `shop-05.jpg` | 오름 문방구 (책방·문구) | 책상 위 물감과 연필 | FreePhoto.cc | CC0 | [보기](https://www.flickr.com/photos/137455566@N08/25374799733) |
-| `shop-06.jpg` | 유채 들판 잡화점 (소품샵) | 노란 유채꽃 들판 | Bernard Spragg | 퍼블릭 도메인 | [보기](https://www.flickr.com/photos/88123769@N02/52387403783) |
-| `shop-07.jpg` | 현무암 그릇가게 (기념품샵) | 줄지어 선 돌하르방 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Dol_Hareubangs_in_Jeju_Stone_Park_01.jpg) |
-| `shop-08.jpg` | 테왁 책방 (책방·문구) | 책장이 가득한 책방 | D Coetzee | CC0 | [보기](https://www.flickr.com/photos/29507259@N02/5534122059) |
-| `shop-09.jpg` | 할망 손뜨개 (공방) | 알록달록한 털실 뭉치 | Bernard Spragg | CC0 | [보기](https://www.flickr.com/photos/88123769@N02/14996784845) |
-| `shop-10.jpg` | 섬 우체국 엽서가게 (책방·문구) | 나무 탁자 위 펼친 책과 마른 꽃 | Image Catalog | CC0 | [보기](https://www.flickr.com/photos/132795455@N08/19275195591) |
-| `shop-11.jpg` | 곶자왈 향기점 (소품샵) | 테라리움을 만드는 손 | Image Catalog | CC0 | [보기](https://www.flickr.com/photos/132795455@N08/21627675674) |
-| `shop-12.jpg` | 한라 기념품 마당 (기념품샵) | 알록달록한 직물 기념품 | Alexander Sh. | 퍼블릭 도메인 | [보기](https://www.flickr.com/photos/133177961@N05/18331743772) |
-| `shop-13.jpg` | 돌의 시간 전시실 (전시) | 제주돌문화공원의 현무암 맷돌 | Bernard Gagnon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Jeju_Stone_Park_03.jpg) |
-| `shop-14.jpg` | 작은 섬 그림방 (전시) | 그림과 조각이 걸린 작은 전시실 | exit78 | CC0 | [보기](https://www.flickr.com/photos/28826830@N00/54900879159) |
-| `shop-15.jpg` | 섬 공예 상설관 (전시) | 유리 진열장이 있는 전시실 | Daderot | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Ajmera_Gallery_interior_-_Royal_Ontario_Museum_-_DSC09556.JPG) |
-| `shop-16.jpg` | 바람 사진관 전시 (전시) | 바닷가 언덕의 마른 들꽃 | Image Catalog | CC0 | [보기](https://www.flickr.com/photos/132795455@N08/17981627776) |
-| `shop-17.jpg` | 나무결 공방 (공방) | 대패와 나무 부스러기 | Image Catalog | CC0 | [보기](https://www.flickr.com/photos/132795455@N08/19765718278) |
-| `shop-18.jpg` | 섬마을 손작업 상점 (소품샵) | 공예품이 가득한 가게 안 | Mx. Granger | CC0 | [보기](https://commons.wikimedia.org/wiki/File:North_Carolina_Crafts_Gallery_-_interior.jpg) |
-| `shop-19.jpg` | 초록 차밭 기념품점 (기념품샵) | 굽이진 녹차밭 | ky0nch3ng | CC0 | [보기](https://www.flickr.com/photos/148714304@N03/37099088935) |
-| `shop-20.jpg` | 바다유리 공방 (공방) | 바다 유리 거북이 목걸이 | brittucker | 퍼블릭 도메인 | [보기](https://www.flickr.com/photos/153990234@N07/42429154872) |
-
-## 실제 가게 목록 사진 (웹 `/places`, 2026-12-01)
+## 실제 가게 목록 사진 (웹 첫 화면 `/`, 2026-12-01)
 
 카카오맵에서 모은 실제 가게 549곳 중 **전시 공간부터** 공개 사진을 찾았습니다. 카카오맵의 장소 사진은 올린 사람에게 저작권이 있어 쓰지 않습니다.
 
