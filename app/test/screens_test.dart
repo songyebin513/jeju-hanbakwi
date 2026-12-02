@@ -71,6 +71,34 @@ void main() {
     expect(find.text(PlaceText.emptyTitle), findsOneWidget);
   });
 
+  testWidgets('실제 가게: 요약이 있는 카드는 한 줄 소개, 누르면 시트에 분위기 · 가격 · 출처가 나오고 닫힌다', (tester) async {
+    final withDetails = Place.fromJson(placeJson(id: '1682547680', name: '빛의 벙커', category: '전시', details: true));
+    await pumpApp(tester, FakeApi(places: [withDetails]));
+    expect(find.text('옛 통신 벙커 안을 명화 영상으로 채운 몰입형 전시'), findsOneWidget); // 카드의 한 줄 소개
+
+    await tester.tap(find.text('빛의 벙커'));
+    await tester.pumpAndSettle();
+    expect(find.text(PlaceText.detailsAtmosphere), findsOneWidget);
+    expect(find.text(PlaceText.detailsItems), findsOneWidget);
+    expect(find.text('1만 9천 원 (2026년 기준)'), findsOneWidget);
+    expect(find.text('1~2시간'), findsOneWidget);
+    expect(find.text(PlaceText.detailsSummaryNote('2026년 12월 1일')), findsOneWidget);
+    expect(find.text('빛의 벙커 (트립닷컴 블로그) (2026-05)'), findsOneWidget);
+
+    await tester.tap(find.byTooltip(PlaceText.close));
+    await tester.pumpAndSettle();
+    expect(find.text(PlaceText.detailsItems), findsNothing);
+  });
+
+  testWidgets('실제 가게: 요약이 없는 가게는 시트에 "아직 정리하지 못한 가게" 안내와 카카오맵 버튼', (tester) async {
+    await pumpApp(tester, FakeApi(places: [placeOf('9', '바이즘')]));
+    await tester.tap(find.text('바이즘'));
+    await tester.pumpAndSettle();
+    expect(find.text(PlaceText.noDetails), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, PlaceText.openMap), findsOneWidget);
+    expect(find.text(PlaceText.detailsItems), findsNothing);
+  });
+
   testWidgets('넓은 화면: 카드가 여러 열로 그려지고 왼쪽 메뉴가 없다', (tester) async {
     await pumpApp(tester, FakeApi(places: manyPlaces(6)), size: const Size(1280, 900));
     expect(find.byType(NavigationRail), findsNothing);

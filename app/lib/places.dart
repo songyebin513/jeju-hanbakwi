@@ -54,3 +54,10 @@ bool hasMorePlaces(int loaded, int total) => loaded < total;
 
 /// "제주특별자치도 " 는 모든 주소에 붙어 있어 화면에서는 뺍니다.
 String shortAddress(String address) => address.replaceFirst(RegExp(r'^제주특별자치도\s*'), '');
+
+/// "2026-12-01" → "2026년 12월 1일" (요약을 언제 모았는지 보여 줄 때). 모양이 다르면 그대로 둡니다. (웹의 koreanDate)
+String koreanDate(String iso) {
+  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(iso);
+  if (match == null) return iso;
+  return '${match[1]}년 ${int.parse(match[2]!)}월 ${int.parse(match[3]!)}일';
+}

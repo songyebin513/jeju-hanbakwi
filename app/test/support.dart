@@ -9,6 +9,7 @@ Map<String, dynamic> placeJson({
   String name = '섬조각',
   String category = '소품샵',
   bool photo = false,
+  bool details = false,
 }) => {
   'id': id,
   'name': name,
@@ -24,6 +25,23 @@ Map<String, dynamic> placeJson({
           'credit': '찍은 사람',
           'license': 'CC BY-SA 4.0',
           'source_url': 'https://commons.wikimedia.org/wiki/File:x.jpg',
+        }
+      : null,
+  'details': details
+      ? {
+          'one_liner': '옛 통신 벙커 안을 명화 영상으로 채운 몰입형 전시',
+          'atmosphere': '벽과 바닥 전체에 명화 영상이 비칩니다.',
+          'items': [
+            {'name': '입장권 (성인)', 'price': '1만 9천 원 (2026년 기준)'},
+            {'name': '반 고흐 전시', 'price': ''},
+          ],
+          'stay': '1~2시간',
+          'tip': '플래시를 끄고 찍어야 합니다.',
+          'note': '',
+          'checked_at': '2026-12-01',
+          'sources': [
+            {'title': '빛의 벙커 (트립닷컴 블로그)', 'url': 'https://kr.trip.com/blog/jejubunker', 'date': '2026-05'},
+          ],
         }
       : null,
 };

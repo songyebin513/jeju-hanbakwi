@@ -33,6 +33,15 @@ class PlaceText {
   static const String more = '더 보기';
   static const String moreError = '더 불러오지 못했어요';
   static const String linkError = '링크를 열지 못했어요';
+
+  // 카드를 누르면 열리는 시트 (웹의 PLACE_TEXT 와 같은 글)
+  static const String detailsAtmosphere = '들어서면 이런 느낌';
+  static const String detailsItems = '이런 걸 팔아요';
+  static const String detailsStay = '머무는 시간';
+  static const String detailsTip = '알고 가면 좋아요';
+  static String detailsSummaryNote(String date) => '$date에 웹 자료를 읽고 요약했어요. 가격·영업시간은 바뀔 수 있으니 가기 전에 확인하세요.';
+  static const String noDetails = '아직 분위기 · 파는 것을 정리하지 못한 가게예요. 영업시간과 파는 물건은 카카오맵에서 확인해 주세요.';
+  static const String close = '닫기';
 }
 
 /// 1234 → "1,234" (웹의 toLocaleString("ko-KR") 과 같은 모양)

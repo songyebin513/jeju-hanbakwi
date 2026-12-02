@@ -6,6 +6,11 @@ import 'support.dart';
 
 /// 웹의 lib/places.test.ts 와 같은 규칙을 앱에서도 지키는지 봅니다.
 void main() {
+  test('koreanDate: YYYY-MM-DD 를 한국어 날짜로, 모양이 다르면 그대로', () {
+    expect(koreanDate('2026-12-01'), '2026년 12월 1일');
+    expect(koreanDate('2026-12'), '2026-12');
+  });
+
   test('placesQuery: "전체" · 빈 검색어는 보내지 않는다', () {
     expect(placesQuery(category: '전체', area: '전체 지역', q: '  ', page: 1), {'page': '1', 'size': '30'});
   });

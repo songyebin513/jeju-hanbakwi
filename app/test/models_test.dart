@@ -13,11 +13,23 @@ void main() {
     expect(place.photo!.sourceUrl, startsWith('https://commons.wikimedia.org/'));
   });
 
+  test('Place.fromJson: 요약(details)의 칸과 가격 · 출처를 읽는다', () {
+    final place = Place.fromJson(placeJson(details: true));
+    final d = place.details!;
+    expect(d.oneLiner, contains('벙커'));
+    expect(d.items.first.price, '1만 9천 원 (2026년 기준)');
+    expect(d.items.last.price, isEmpty);
+    expect(d.checkedAt, '2026-12-01');
+    expect(d.sources.single.url, 'https://kr.trip.com/blog/jejubunker');
+    expect(d.sources.single.date, '2026-05');
+  });
+
   test('Place.fromJson: 빠진 칸이 있어도 죽지 않고 빈 값이 된다', () {
     final place = Place.fromJson({'id': 'x', 'name': '이름만'});
     expect(place.address, isEmpty);
     expect(place.kakaoUrl, isEmpty);
     expect(place.photo, isNull);
+    expect(place.details, isNull);
   });
 
   test('Photo: 없거나 src 가 비어 있으면 사진 없음으로 본다', () {
