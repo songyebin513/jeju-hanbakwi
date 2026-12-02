@@ -9,14 +9,44 @@
 
 > main 가지의 샘플 앱에 있던 홈 · 탐색 · AI 플래너 · 기업 주제 · 내 여행 · 구글 로그인은 이 가지의 서버에 주소가 없어 넣지 않았습니다.
 
+## 처음 한 번 준비 (안드로이드)
+
+Flutter 3.50 은 Gradle 9 를 쓰므로 **JDK 17** 이 필요합니다(Android Studio 에 든 JDK 25 는 맞지 않음).
+
+```powershell
+flutter config --jdk-dir="C:\경로\jdk-17"     # JDK 17 폴더 (예: Temurin 17)
+flutter doctor -v                             # "Java version ... 17" 인지 확인
+flutter emulators                             # 만들어 둔 에뮬레이터 이름 보기
+```
+
+처음 빌드할 때 NDK 가 없다는 오류가 나면 Android Studio 의 SDK Manager → SDK Tools 에서 NDK(Side by side) `28.2.13676358` 을 설치하세요.
+
 ## 실행 방법
 
-```bash
+```powershell
+cd app
 flutter pub get
-cp env.example.json env.json        # Windows PowerShell 은 copy 를 쓰세요
-flutter run --dart-define-from-file=env.json                 # 안드로이드 에뮬레이터
-flutter run -d chrome --dart-define-from-file=env.json       # 크롬
+copy env.example.json env.json                # 맥·리눅스는 cp
+
+# 1) 에뮬레이터 켜기 (켜질 때까지 30초~1분)
+flutter emulators --launch Medium_Phone_API_37.0
+flutter devices                               # emulator-5554 가 보이면 준비 끝
+
+# 2) 앱 실행 (서버 · 웹이 내 PC 에서 켜져 있어야 함: API 8000, 웹 3000)
+flutter run -d emulator-5554 --dart-define-from-file=env.json
+flutter run -d chrome --dart-define-from-file=env.json       # 크롬으로 볼 때
 ```
+
+내 PC 에 서버를 켜지 않고 **배포된 서버 · 웹**으로 보고 싶으면 `env.json` 의 두 값을 바꾸면 됩니다.
+
+```json
+{
+  "API_URL": "https://jeju-hanbakwi-api-eta.vercel.app",
+  "WEB_URL": "https://jeju-hanbakwi-web-nine.vercel.app"
+}
+```
+
+APK 파일만 만들 때: `flutter build apk --debug --dart-define-from-file=env.json` → `build/app/outputs/flutter-apk/app-debug.apk`
 
 ## 설정 값 (`env.json`)
 
