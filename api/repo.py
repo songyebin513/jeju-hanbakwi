@@ -8,6 +8,7 @@
   get_spot(spot_id) → 한 곳 또는 None
   list_places(category, area, q, page, size) → (목록, 전체 개수)
   get_place(place_id) → 실제 가게 한 곳 또는 None
+  list_place_areas(category, q) → 조건에 맞는 가게들의 area 목록 (지역 지도용)
 """
 
 from functools import lru_cache
@@ -79,6 +80,17 @@ class SupabaseRepo:
             if error.code == "403" and q:
                 return [], 0
             raise
+
+    def list_place_areas(self, category=None, q=None) -> list[str]:
+        """지역 지도용: 조건(종류 · 이름)에 맞는 가게의 area 만 모두(최대 549개) 가져옵니다. 세기는 services/place_areas."""
+        try:
+            result = self._places_query("area", category, None, q).execute()
+        except APIError as error:
+            # 검색어가 SQL 명령처럼 생기면 Supabase 앞단 방화벽이 403 으로 막습니다(list_places 와 같은 처리).
+            if error.code == "403" and q:
+                return []
+            raise
+        return [row["area"] for row in result.data]
 
     def get_place(self, place_id: str):
         result = self.db.table("places").select(self.PLACE_COLUMNS).eq("id", place_id).limit(1).execute()

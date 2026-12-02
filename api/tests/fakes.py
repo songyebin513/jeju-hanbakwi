@@ -92,5 +92,9 @@ class FakeRepo:
         start = (page - 1) * size
         return found[start : start + size], len(found)
 
+    def list_place_areas(self, category=None, q=None):
+        found, _ = self.list_places(category=category, q=q, page=1, size=10_000)
+        return [p["area"] for p in found]
+
     def get_place(self, place_id):
         return next((p for p in self.places if p["id"] == place_id), None)

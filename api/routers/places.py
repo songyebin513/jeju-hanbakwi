@@ -6,7 +6,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from repo import get_repo
-from schemas import Place, PlaceList
+from schemas import AreaCountList, Place, PlaceList
+from services.place_areas import area_counts
 
 router = APIRouter(tags=["실제 가게"])
 
@@ -22,6 +23,17 @@ def list_places(
 ):
     items, total = repo.list_places(category=category, area=area, q=q, page=page, size=size)
     return {"items": items, "total": total, "page": page, "size": size}
+
+
+# /places/{place_id} 보다 먼저 둡니다. 뒤에 두면 "areas" 가 가게 번호로 읽힙니다.
+@router.get("/places/areas", response_model=AreaCountList)
+def list_place_areas(
+    category: str | None = Query(None, description="소품샵 · 기념품샵 · 공방 · 전시"),
+    q: str | None = Query(None, max_length=50, description="이름에 들어간 글자"),
+    repo=Depends(get_repo),
+):
+    areas = repo.list_place_areas(category=category, q=q)
+    return {"items": area_counts(areas), "total": len(areas)}
 
 
 @router.get("/places/{place_id}", response_model=Place)

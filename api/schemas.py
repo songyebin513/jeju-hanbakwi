@@ -79,6 +79,17 @@ class Place(BaseModel):
     details: PlaceDetails | None = None  # 출처가 있는 요약이 있는 곳만
 
 
+class AreaCount(BaseModel):
+    area: str
+    count: int
+
+
+class AreaCountList(BaseModel):
+    """지역 지도: 13개 지역의 가게 수(0곳 포함)와 합계"""
+    items: list[AreaCount]
+    total: int
+
+
 class PlaceList(BaseModel):
     items: list[Place]
     total: int
