@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, errorMessage, getAreaCounts, getMe, getPlaces } from "./api";
+import { ApiError, errorMessage, getAreaCounts, getMe, getNearbyPlaces, getPlaces } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -64,5 +64,25 @@ describe("getMe", () => {
     const error = await getMe("bad").catch((e) => e);
     expect(error.status).toBe(401);
     expect(error.message).toBe("로그인이 필요합니다.");
+  });
+});
+
+describe("getNearbyPlaces (시트의 이 근처 다른 가게)", () => {
+  const place = { id: "101", name: "귤빛소품", category: "소품샵", area: "제주시 애월읍", kakao_category: "", address: "", kakao_url: "" } as const;
+
+  it("가게 좌표로 /places/nearby 를 부른다", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [], total: 0 })));
+    vi.stubGlobal("fetch", fetchMock);
+    await getNearbyPlaces({ ...place, lat: 33.46, lng: 126.31 });
+    const url = new URL(fetchMock.mock.calls[0][0]);
+    expect(url.pathname).toBe("/places/nearby");
+    expect(url.searchParams.get("exclude")).toBe("101");
+  });
+
+  it("좌표가 없으면 서버를 부르지 않고 빈 목록", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await getNearbyPlaces(place)).toEqual({ items: [], total: 0 });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

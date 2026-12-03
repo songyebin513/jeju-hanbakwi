@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { postChat } from "./api";
-import { CHAT_MAX_TEXT, CHAT_MAX_TURNS, chatPayload, cleanInput, type ChatTurn } from "./chat";
+import { CHAT_MAX_TEXT, CHAT_MAX_TURNS, chatPayload, cleanInput, nearLabel, type ChatTurn } from "./chat";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -57,5 +57,20 @@ describe("postChat", () => {
     const error = await postChat({ messages: [{ role: "user", text: "안녕" }] }).catch((e) => e);
     expect(error.status).toBe(503);
     expect(error.message).toBe("가게 목록을 불러오지 못했어요.");
+  });
+});
+
+describe("내 위치 · 기준점", () => {
+  const turns: ChatTurn[] = [{ role: "user", text: "근처 소품샵" }];
+
+  it("내 위치를 켰을 때만 location 을 붙인다", () => {
+    expect(chatPayload(turns)).toEqual({ messages: [{ role: "user", text: "근처 소품샵" }] });
+    expect(chatPayload(turns, null)).not.toHaveProperty("location");
+    expect(chatPayload(turns, { lat: 33.5, lng: 126.5 }).location).toEqual({ lat: 33.5, lng: 126.5 });
+  });
+
+  it("기준점 칩 글", () => {
+    expect(nearLabel({ name: "성산일출봉", kind: "landmark" })).toBe("성산일출봉 기준");
+    expect(nearLabel({ name: "내 위치", kind: "location" })).toBe("내 위치 기준");
   });
 });

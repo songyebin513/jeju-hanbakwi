@@ -6,7 +6,7 @@
 import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { PLACE_TEXT } from "@/lib/brand";
-import { shortAddress, type Place } from "@/lib/places";
+import { formatDistance, shortAddress, type Place } from "@/lib/places";
 import { PLACE_STYLE } from "./placeStyle";
 
 export function PlaceCard({ place, onOpen }: { place: Place; onOpen: (place: Place) => void }) {
@@ -52,6 +52,10 @@ export function PlaceCard({ place, onOpen }: { place: Place; onOpen: (place: Pla
             {place.category}
           </span>
           <span className="font-medium text-muted">{place.area}</span>
+          {/* 챗봇이 기준점(관광지 · 내 위치)에서 거리를 잰 경우에만 */}
+          {place.distance_km != null && (
+            <span className="ml-auto font-semibold text-primary">{formatDistance(place.distance_km)}</span>
+          )}
         </div>
 
         <h3 className="break-keep text-lg font-black leading-snug tracking-tight group-hover:text-primary">{place.name}</h3>

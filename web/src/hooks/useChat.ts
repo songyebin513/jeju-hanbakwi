@@ -4,32 +4,36 @@
 // 서버는 대화를 저장하지 않으므로 대화 전체를 여기서 들고 있다가 매번 보냅니다(새로 고침하면 처음부터).
 import { useCallback, useRef, useState } from "react";
 import { errorMessage, postChat } from "@/lib/api";
-import { chatPayload, cleanInput, type ChatTurn } from "@/lib/chat";
+import { chatPayload, cleanInput, type ChatLocation, type ChatTurn } from "@/lib/chat";
 
-export function useChat() {
+/** location: "내 위치"를 켰으면 그 좌표(없으면 null). 말을 보낼 때마다 함께 보냅니다. */
+export function useChat(location: ChatLocation | null = null) {
   const [turns, setTurns] = useState<ChatTurn[]>([]);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   // 답을 기다리는 동안 "처음부터"를 누르면 늦게 온 답을 버립니다.
   const latest = useRef(0);
 
-  const ask = useCallback(async (next: ChatTurn[]) => {
-    const id = ++latest.current;
-    setTurns(next);
-    setSending(true);
-    setError("");
-    try {
-      const body = await postChat(chatPayload(next));
-      if (id !== latest.current) return;
-      setTurns([...next, { role: "model", text: body.reply, places: body.places, mode: body.mode }]);
-    } catch (e) {
-      if (id !== latest.current) return;
-      // 보낸 말은 화면에 남기고 오류와 "다시 보내기"를 보여 줍니다.
-      setError(errorMessage(e));
-    } finally {
-      if (id === latest.current) setSending(false);
-    }
-  }, []);
+  const ask = useCallback(
+    async (next: ChatTurn[]) => {
+      const id = ++latest.current;
+      setTurns(next);
+      setSending(true);
+      setError("");
+      try {
+        const body = await postChat(chatPayload(next, location));
+        if (id !== latest.current) return;
+        setTurns([...next, { role: "model", text: body.reply, places: body.places, mode: body.mode, near: body.near }]);
+      } catch (e) {
+        if (id !== latest.current) return;
+        // 보낸 말은 화면에 남기고 오류와 "다시 보내기"를 보여 줍니다.
+        setError(errorMessage(e));
+      } finally {
+        if (id === latest.current) setSending(false);
+      }
+    },
+    [location],
+  );
 
   /** 새 말 보내기. 앞선 말이 실패했으면 그 말은 버리고 새 말로 바꿉니다. 보냈으면 true. */
   const send = useCallback(

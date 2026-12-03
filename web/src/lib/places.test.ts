@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendPlaces, hasMorePlaces, koreanDate, PLACE_AREAS, placesQuery, shortAddress, type Place } from "./places";
+import { appendPlaces, formatDistance, hasMorePlaces, koreanDate, nearbyQuery, PLACE_AREAS, placesQuery, shortAddress, type Place } from "./places";
 
 describe("koreanDate", () => {
   it("YYYY-MM-DD 를 한국어 날짜로 바꾸고, 모양이 다르면 그대로 둔다", () => {
@@ -61,5 +61,26 @@ describe("PLACE_AREAS", () => {
     expect(PLACE_AREAS[0]).toBe("전체 지역");
     expect(PLACE_AREAS).toHaveLength(14);
     expect(new Set(PLACE_AREAS).size).toBe(14);
+  });
+});
+
+describe("근처 가게 (formatDistance · nearbyQuery)", () => {
+  const base = { id: "101", name: "귤빛소품", category: "소품샵", area: "제주시 애월읍", kakao_category: "", address: "", kakao_url: "" } as const;
+
+  it("1km 아래는 m, 그 위는 km 로 보여 준다", () => {
+    expect(formatDistance(0.2)).toBe("200m");
+    expect(formatDistance(0)).toBe("0m");
+    expect(formatDistance(1)).toBe("1.0km");
+    expect(formatDistance(12.34)).toBe("12.3km");
+  });
+
+  it("좌표 · 자기 자신 제외 · 반경 · 개수를 쿼리로 만든다", () => {
+    const query = new URLSearchParams(nearbyQuery({ ...base, lat: 33.46, lng: 126.31 }).slice(1));
+    expect(Object.fromEntries(query)).toEqual({ lat: "33.46", lng: "126.31", exclude: "101", radius_km: "5", limit: "5" });
+  });
+
+  it("좌표가 없는 가게는 빈 글 (찾지 않음)", () => {
+    expect(nearbyQuery(base)).toBe("");
+    expect(nearbyQuery({ ...base, lat: null, lng: null })).toBe("");
   });
 });

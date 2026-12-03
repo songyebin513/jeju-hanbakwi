@@ -110,7 +110,7 @@ export default function HomePage() {
 
       <p className="text-center text-xs text-muted">{PLACE_TEXT.sourceNote}</p>
 
-      {opened && <PlaceSheet place={opened} onClose={close} />}
+      {opened && <PlaceSheet key={opened.id} place={opened} onClose={close} onOpenPlace={setOpened} />}
     </div>
   );
 }

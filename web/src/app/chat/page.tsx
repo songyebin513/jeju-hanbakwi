@@ -4,19 +4,21 @@
 // 화면은 조립만 하고, 대화 상태는 hooks/useChat, 서버 호출은 lib/api.ts, 본문 만들기는 lib/chat.ts 가 맡습니다.
 // 답을 기다리는 중 · 오류(서버 꺼짐 · DB 오류) · 추천 없음(되묻기) · 간단 추천(rule) 상태를 모두 보여 줍니다.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, Loader2, RotateCcw, Send } from "lucide-react";
+import { AlertCircle, Loader2, LocateFixed, MapPin, RotateCcw, Send } from "lucide-react";
 import { PlaceCard } from "@/components/place/PlaceCard";
 import { PlaceSheet } from "@/components/place/PlaceSheet";
 import { useChat } from "@/hooks/useChat";
+import { useMyLocation } from "@/hooks/useMyLocation";
 import { CHAT_TEXT } from "@/lib/brand";
-import { CHAT_MAX_TEXT } from "@/lib/chat";
+import { CHAT_MAX_TEXT, nearLabel } from "@/lib/chat";
 import type { Place } from "@/lib/places";
 
 const BUTTON = "rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark disabled:opacity-60";
 const BOT_BUBBLE = "max-w-[46rem] whitespace-pre-line break-keep rounded-card border border-line bg-surface px-4 py-3";
 
 export default function ChatPage() {
-  const chat = useChat();
+  const me = useMyLocation();
+  const chat = useChat(me.location);
   const [input, setInput] = useState("");
   const [opened, setOpened] = useState<Place | null>(null);
   const close = useCallback(() => setOpened(null), []);
@@ -69,6 +71,15 @@ export default function ChatPage() {
                     {CHAT_TEXT.ruleBadge}
                   </span>
                 )}
+                {turn.near && (
+                  <span
+                    title={CHAT_TEXT.distanceNote}
+                    className="mb-2 ml-1 inline-flex items-center gap-1 rounded-pill bg-tile px-2.5 py-0.5 text-xs font-bold text-primary"
+                  >
+                    <MapPin size={12} aria-hidden="true" />
+                    {nearLabel(turn.near)}
+                  </span>
+                )}
                 <p>{turn.text}</p>
               </div>
               {turn.places && turn.places.length > 0 && (
@@ -104,6 +115,32 @@ export default function ChatPage() {
         <div ref={bottom} className="scroll-mb-28" />
       </section>
 
+      {/* 내 위치 쓰기: 누를 때만 브라우저에 묻고, 켜져 있으면 말을 보낼 때 함께 보냅니다 */}
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <button
+          type="button"
+          onClick={me.status === "on" ? me.turnOff : me.turnOn}
+          disabled={me.status === "asking"}
+          aria-pressed={me.status === "on"}
+          className={`inline-flex items-center gap-1.5 rounded-pill border px-4 py-2 font-semibold disabled:opacity-60 ${
+            me.status === "on" ? "border-primary bg-primary text-sand" : "border-line bg-surface hover:bg-tile"
+          }`}
+        >
+          {me.status === "asking" ? (
+            <Loader2 className="animate-spin" size={16} aria-hidden="true" />
+          ) : (
+            <LocateFixed size={16} aria-hidden="true" />
+          )}
+          {me.status === "asking" ? CHAT_TEXT.locationAsking : me.status === "on" ? CHAT_TEXT.locationOn : CHAT_TEXT.locationOff}
+          {me.status === "on" && <span className="sr-only">({CHAT_TEXT.locationTurnOff})</span>}
+        </button>
+        {me.status === "error" ? (
+          <p role="alert" className="text-xs text-primary">{me.error}</p>
+        ) : (
+          <p className="text-xs text-muted">{CHAT_TEXT.locationHint}</p>
+        )}
+      </div>
+
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -132,7 +169,7 @@ export default function ChatPage() {
 
       <p className="text-center text-xs text-muted">{CHAT_TEXT.note}</p>
 
-      {opened && <PlaceSheet place={opened} onClose={close} />}
+      {opened && <PlaceSheet key={opened.id} place={opened} onClose={close} onOpenPlace={setOpened} />}
     </div>
   );
 }

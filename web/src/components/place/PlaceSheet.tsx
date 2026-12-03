@@ -10,11 +10,13 @@ import { useEffect } from "react";
 import { Clock, ExternalLink, Lightbulb, MapPin, X } from "lucide-react";
 import { PLACE_TEXT } from "@/lib/brand";
 import { koreanDate, shortAddress, type Place } from "@/lib/places";
+import { NearbyPlaces } from "./NearbyPlaces";
 import { PLACE_STYLE } from "./placeStyle";
 
-type Props = { place: Place; onClose: () => void };
+// onOpenPlace: "이 근처 다른 가게"를 눌렀을 때 그 가게로 시트를 바꿉니다.
+type Props = { place: Place; onClose: () => void; onOpenPlace: (place: Place) => void };
 
-export function PlaceSheet({ place, onClose }: Props) {
+export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
   // 시트가 떠 있는 동안 뒤 페이지 스크롤을 막고, Esc 로 닫히게 합니다
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -163,6 +165,8 @@ export function PlaceSheet({ place, onClose }: Props) {
               <span className="sr-only">(새 창)</span>
             </a>
           )}
+
+          <NearbyPlaces place={place} onOpen={onOpenPlace} />
         </div>
       </aside>
     </div>

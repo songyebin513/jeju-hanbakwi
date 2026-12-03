@@ -32,6 +32,14 @@ export const PLACE_TEXT = {
   detailsSummaryNote: (date: string) => `${date}에 웹 자료를 읽고 요약했어요. 가격·영업시간은 바뀔 수 있으니 가기 전에 확인하세요.`,
   // 요약 자료를 찾지 못한 가게의 시트
   noDetails: "아직 분위기 · 파는 것을 정리하지 못한 가게예요. 영업시간과 파는 물건은 카카오맵에서 확인해 주세요.",
+  // 시트 아래 "이 근처 다른 가게" (가게 주소를 브이월드로 바꾼 좌표 사이의 직선 거리)
+  nearbyTitle: "이 근처 다른 가게",
+  nearbyLoading: "가까운 가게를 찾는 중이에요...",
+  nearbyEmpty: "5km 안에 다른 가게가 없어요.",
+  nearbyNoCoords: "이 가게는 위치 정보가 없어 근처 가게를 찾을 수 없어요.",
+  nearbyError: "근처 가게를 불러오지 못했어요",
+  nearbyNote: "거리는 직선 거리예요. 걷거나 차로 가는 길은 더 길 수 있어요.",
+  coordsCredit: "위치: 브이월드(국토교통부) 주소 좌표",
   // 지역 칩 아래 "제주 지역 지도" (가게 주소를 좌표로 바꾸지 않은 개략도)
   areaMapTitle: "지역 지도",
   areaMapNote: "지역마다 가게 수를 보여 주는 개략도예요. 실제 경계 · 거리와 달라요. 지역을 누르면 그 지역 가게만 보여요.",
@@ -83,5 +91,15 @@ export const CHAT_TEXT = {
   errorTitle: "답을 받지 못했어요",
   resend: "다시 보내기",
   reset: "처음부터",
+  // "내 위치 쓰기": 켜면 관광지 이름 없이 "근처"라고만 해도 지금 있는 곳 기준으로 골라요
+  locationOff: "내 위치 쓰기",
+  locationAsking: "위치를 확인하는 중...",
+  locationOn: "내 위치 기준 켜짐",
+  locationTurnOff: "내 위치 끄기",
+  locationHint: "위치는 거리를 재는 데만 쓰고 저장하지 않아요. 제주 밖이면 쓰지 않아요.",
+  locationDenied: "위치 사용을 허용하지 않았어요. 브라우저 설정에서 허용하거나 가려는 곳 이름을 말해 주세요.",
+  locationFailed: "위치를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.",
+  locationUnsupported: "이 브라우저는 위치 확인을 지원하지 않아요.",
+  distanceNote: "거리는 직선 거리예요.",
   note: "추천은 카카오맵에서 모은 가게 549곳 안에서만 해요. 가격 · 영업시간은 바뀔 수 있으니 가기 전에 카카오맵에서 확인하세요.",
 };

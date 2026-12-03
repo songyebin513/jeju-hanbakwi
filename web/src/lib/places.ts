@@ -24,7 +24,37 @@ export type Place = {
   photo?: PlacePhoto | null;
   /** 웹 자료를 직접 읽고 요약한 분위기 · 파는 것 · 가격 (출처 포함). 자료가 없는 곳은 null. */
   details?: PlaceDetails | null;
+  /** 브이월드(국토교통부) 지오코더로 주소를 바꾼 건물 위치. 없으면 null. */
+  lat?: number | null;
+  lng?: number | null;
+  /** 근처 찾기 · 챗봇 기준점에서의 직선 거리(km, 소수 첫째 자리). 그 밖의 목록에는 없습니다. */
+  distance_km?: number | null;
 };
+
+/** GET /places/nearby 의 응답 (total: 반경 안 전체 수) */
+export type NearbyList = { items: Place[]; total: number };
+
+/** 시트의 "이 근처 다른 가게": 이 반경 안에서 가까운 순으로 이만큼 */
+export const NEARBY_RADIUS_KM = 5;
+export const NEARBY_LIMIT = 5;
+
+/** 가게 기준 근처 찾기 쿼리. 좌표가 없는 가게면 "" (찾지 않음) */
+export function nearbyQuery(place: Place, radiusKm = NEARBY_RADIUS_KM, limit = NEARBY_LIMIT): string {
+  if (place.lat == null || place.lng == null) return "";
+  const params = new URLSearchParams({
+    lat: String(place.lat),
+    lng: String(place.lng),
+    exclude: place.id,
+    radius_km: String(radiusKm),
+    limit: String(limit),
+  });
+  return `?${params.toString()}`;
+}
+
+/** 0.2 → "200m", 1.25 → "1.3km" (서버가 소수 첫째 자리로 줍니다) */
+export function formatDistance(km: number): string {
+  return km < 1 ? `${Math.round(km * 1000)}m` : `${km.toFixed(1)}km`;
+}
 
 export type PlaceDetails = {
   one_liner: string;
