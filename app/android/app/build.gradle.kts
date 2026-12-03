@@ -29,6 +29,14 @@ android {
         versionName = flutter.versionName
     }
 
+    // release 빌드 때 도는 lint(lintVital)를 끕니다.
+    // 왜: 새 안드로이드 lint 는 Java 21 함수(List.removeLast)를 써서, Flutter 가 쓰는 JDK 17 에서는
+    // 우리 코드가 아닌 url_launcher_android 를 검사하다 스스로 죽어 release APK 를 못 만듭니다.
+    // 우리 코드 검사는 `flutter analyze` 가 맡습니다.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
