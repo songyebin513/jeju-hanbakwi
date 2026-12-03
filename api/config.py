@@ -25,6 +25,8 @@ class Settings:
     # Gemini (챗봇). 키가 없으면 챗봇은 낱말 맞추기(규칙)로만 답합니다.
     gemini_api_key = _env("GEMINI_API_KEY")
     gemini_model = _env("GEMINI_MODEL", "gemini-3.8-flash")
+    # 기본 모델이 붐빌 때(503 · 429) 한 번 더 물어볼 가벼운 모델. 비우면 다시 묻지 않습니다.
+    gemini_fallback_model = _env("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]

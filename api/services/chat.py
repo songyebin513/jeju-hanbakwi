@@ -6,10 +6,13 @@
 AI 키가 없거나 AI 가 실패하면 규칙 방식(chat_rule)으로 고릅니다. 화면은 mode 로 둘을 구분합니다.
 """
 
+import logging
 from collections.abc import Callable
 
 from services import chat_rule
 from services.gemini import GeminiError
+
+logger = logging.getLogger(__name__)
 
 MAX_PLACES = 5
 ALL_PLACES = 1000  # 가게는 549곳. 한 번에 모두 읽습니다.
@@ -36,8 +39,9 @@ SYSTEM = """너는 '제주 한 바퀴'의 가게 추천 도우미야. 방문객�
 - 가격·영업시간은 목록에 적힌 것만 말하고, 없으면 "카카오맵에서 확인해 주세요"라고 해.
 - 소품샵·기념품샵·공방·전시가 아닌 것(식당, 숙소 등)을 물으면 이 서비스는 그런 가게만 안다고 알려 줘.
 - reply 는 한국어 존댓말로 3~6문장. 고른 가게마다 왜 맞는지 한 마디씩 붙여.
+- reply 에는 가게 번호를 쓰지 말고 이름만 써. (번호는 place_ids 에만)
 
-[가게 목록] 번호|이름|종류|지역|주소|소개|분위기|파는 것
+[가게 목록] 번호|이름|종류|지역|주소|소개|분위기|파는 것  (지역을 모를 때는 번호|이름|종류|지역|소개 만)
 """
 
 
@@ -45,8 +49,9 @@ class PlacesUnavailable(Exception):
     """가게 목록(DB)을 읽지 못했을 때. 주소(router)가 503 으로 바꿉니다."""
 
 
-def catalog_line(place: dict) -> str:
-    """가게 한 곳 → 목록 한 줄. 글자 수를 줄이려고 긴 칸은 자릅니다."""
+def catalog_line(place: dict, brief: bool = False) -> str:
+    """가게 한 곳 → 목록 한 줄. 글자 수를 줄이려고 긴 칸은 자릅니다.
+    brief: 549곳을 모두 보낼 때. 주소 · 분위기 · 파는 것을 빼서 무료 사용 한도(분당 글자 수)를 넘지 않게 합니다."""
     details = place.get("details") or {}
     items = ", ".join(item.get("name", "") for item in details.get("items", [])[:3])
     address = place.get("address", "").replace("제주특별자치도 ", "")
@@ -55,6 +60,8 @@ def catalog_line(place: dict) -> str:
         details.get("one_liner") or place.get("kakao_category", ""),
         details.get("atmosphere", "")[:40], items,
     ]
+    if brief:
+        fields = fields[:4] + fields[5:6]
     # 칸 구분자 | 와 줄바꿈이 내용에 섞이면 목록이 깨지므로 지웁니다.
     return "|".join(str(f).replace("|", " ").replace("\n", " ") for f in fields)
 
@@ -82,7 +89,7 @@ def chat(messages: list[dict], repo, ask_ai: Callable | None) -> dict:
             # 549곳을 모두 보내면 7만 자가 넘어 느리고 비쌉니다. 지역이 보이면 그 지역 가게만 보냅니다.
             area = chat_rule.said_area(messages)
             shown = [p for p in places if p["area"] == area] if area else places
-            system = SYSTEM + "\n".join(catalog_line(p) for p in shown)
+            system = SYSTEM + "\n".join(catalog_line(p, brief=not area) for p in shown)
             answer = ask_ai(system, messages, REPLY_SCHEMA)
             reply = str(answer.get("reply", "")).strip()
             ids = answer.get("place_ids") or []
@@ -90,7 +97,8 @@ def chat(messages: list[dict], repo, ask_ai: Callable | None) -> dict:
             # 번호를 줬는데 하나도 DB 에 없으면, 답 글에도 지어낸 가게가 들어 있을 수 있어 버립니다.
             if reply and (chosen or not ids):
                 return {"mode": "ai", "reply": reply, "places": chosen}
-        except (GeminiError, AttributeError, TypeError):
-            pass  # 아래 규칙 방식으로 넘어갑니다. (방문객에게는 mode 가 rule 로 보임)
+        except (GeminiError, AttributeError, TypeError) as error:
+            # 아래 규칙 방식으로 넘어갑니다(방문객에게는 mode 가 rule 로 보임). 왜 넘어갔는지는 서버 로그에만 남깁니다.
+            logger.warning("챗봇 AI 실패 → 규칙 방식: %s %s", type(error).__name__, error)
 
     return {"mode": "rule", **chat_rule.pick(messages, places)}

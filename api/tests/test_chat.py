@@ -104,6 +104,8 @@ def test_catalog_line_has_no_broken_separators():
     line = catalog_line(place)
     assert "\n" not in line and line.split("|")[1] == "가 게" and line.endswith("|향수")
     assert "제주특별자치도" not in line
+    # 전체를 보낼 때는 번호|이름|종류|지역|소개 만
+    assert catalog_line(place, brief=True) == "1|가 게|공방|제주시 시내|줄 바꿈"
 
 
 # ---------- 입력 확인 · 오류 ----------
@@ -140,6 +142,23 @@ def test_gemini_sends_key_in_header_and_reads_json(monkeypatch):
     assert answer == {"reply": "안녕하세요", "place_ids": ["1"]}
     assert sent["headers"]["x-goog-api-key"] == "test-key" and "test-key" not in sent["url"]
     assert sent["body"]["contents"] == [{"role": "user", "parts": [{"text": "안녕"}]}]
+
+
+def test_gemini_busy_model_falls_back_once(monkeypatch):
+    called = []
+
+    def fake_post(url, headers, json, timeout):
+        called.append(url.split("/models/")[1].split(":")[0])
+        if len(called) == 1:
+            return httpx.Response(503, json={"error": {"status": "UNAVAILABLE"}}, request=httpx.Request("POST", url))
+        text = '{"reply": "가벼운 모델 답", "place_ids": []}'
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}]}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(gemini.settings, "gemini_model", "big-model")
+    monkeypatch.setattr(gemini.settings, "gemini_fallback_model", "lite-model")
+    monkeypatch.setattr(gemini.httpx, "post", fake_post)
+    assert gemini.ask_json("지시", [{"role": "user", "text": "안녕"}], {})["reply"] == "가벼운 모델 답"
+    assert called == ["big-model", "lite-model"]
 
 
 def test_gemini_errors_become_gemini_error(monkeypatch):
