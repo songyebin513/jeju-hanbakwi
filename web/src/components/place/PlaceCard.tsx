@@ -36,10 +36,10 @@ export function PlaceCard({ place, onOpen }: { place: Place; onOpen: (place: Pla
         </figure>
       ) : (
         // 장식용 그림 판: 화면 읽기 프로그램은 건너뜁니다 (종류는 아래 글자로 읽힘)
-        <div aria-hidden="true" className={`relative flex h-24 items-center justify-between px-4 ${style.panel} ${style.ink}`}>
+        <div aria-hidden="true" className={`aura relative flex h-24 items-center justify-between px-4 ${style.panel} ${style.ink}`}>
           <span className="font-serif text-lg italic opacity-80">{style.word}</span>
           <Icon size={44} strokeWidth={1.5} className="-rotate-6" />
-          <span className="absolute bottom-2 left-4 rounded-sm bg-sticker px-1.5 py-0.5 text-[10px] font-black text-sticker-ink">
+          <span className="absolute bottom-2 left-4 rounded-sm bg-sand px-1.5 py-0.5 text-[10px] font-black text-ink">
             {PLACE_TEXT.noPhoto}
           </span>
         </div>

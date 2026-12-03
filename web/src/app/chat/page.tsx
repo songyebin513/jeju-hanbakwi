@@ -17,7 +17,7 @@ import { AUTH_TEXT, CHAT_TEXT } from "@/lib/brand";
 import { CHAT_MAX_TEXT, nearLabel, quotaLabel } from "@/lib/chat";
 import type { Place } from "@/lib/places";
 
-const BUTTON = "rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark disabled:opacity-60";
+const BUTTON = "rounded-pill bg-ink px-5 py-2.5 text-sm font-semibold text-sand hover:bg-ink/85 disabled:opacity-60";
 const BOT_BUBBLE = "max-w-[46rem] whitespace-pre-line break-keep rounded-card border border-line bg-surface px-4 py-3";
 
 export default function ChatPage() {
@@ -44,9 +44,10 @@ export default function ChatPage() {
 
   return (
     <div className="space-y-6">
-      <section className="space-y-2 rounded-hero bg-primary p-6 text-sand md:p-8">
-        <h1 className="break-keep text-3xl font-black tracking-tight md:text-5xl">{CHAT_TEXT.title}</h1>
-        <p className="max-w-2xl break-keep text-sand/85">{CHAT_TEXT.description}</p>
+      {/* 첫 화면과 같이 판 없이 큰 제목 + 아래 얇은 줄 */}
+      <section className="space-y-3 border-b border-line pb-5 pt-2">
+        <h1 className="break-keep font-display text-4xl font-medium tracking-[-0.02em] md:text-6xl">{CHAT_TEXT.title}</h1>
+        <p className="max-w-2xl break-keep text-muted">{CHAT_TEXT.description}</p>
       </section>
 
       <section className="space-y-4" aria-live="polite">

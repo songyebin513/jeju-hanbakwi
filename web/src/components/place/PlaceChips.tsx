@@ -20,7 +20,7 @@ export function PlaceChips({ label, options, value, onChange }: Props) {
               aria-pressed={active}
               onClick={() => onChange(option)}
               className={`shrink-0 rounded-pill px-4 py-2 text-sm font-semibold transition-colors ${
-                active ? "bg-ink text-sand" : "border border-line bg-surface text-ink hover:bg-tile"
+                active ? "bg-primary text-sand" : "border border-line bg-surface text-ink hover:bg-tile"
               }`}
             >
               {option}

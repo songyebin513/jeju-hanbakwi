@@ -57,7 +57,7 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
               <span
                 aria-hidden="true"
                 className={`flex items-center justify-center rounded-full border-2 border-surface text-[10px] font-black shadow transition-all sm:text-xs ${
-                  active ? "bg-ink text-sand" : count > 0 ? "bg-primary text-sand group-hover:bg-primary-dark" : "bg-surface/80 text-muted"
+                  active ? "bg-sticker text-sticker-ink" : count > 0 ? "bg-primary text-sand group-hover:bg-primary-dark" : "bg-surface/80 text-muted"
                 }`}
                 style={{ width: size, height: size }}
               >
@@ -66,7 +66,7 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
               <span
                 aria-hidden="true"
                 className={`mt-0.5 whitespace-nowrap rounded-sm px-1 text-[10px] font-bold leading-4 sm:text-xs ${
-                  active ? "bg-ink text-sand" : "bg-surface/85 text-ink"
+                  active ? "bg-sticker text-sticker-ink" : "bg-surface/85 text-ink"
                 }`}
               >
                 {spot.short}

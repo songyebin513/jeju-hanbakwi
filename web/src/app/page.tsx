@@ -13,7 +13,7 @@ import { usePlaces } from "@/hooks/usePlaces";
 import { PLACE_TEXT } from "@/lib/brand";
 import { PLACE_AREAS, PLACE_CATEGORIES, type Place } from "@/lib/places";
 
-const BUTTON = "rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark disabled:opacity-60";
+const BUTTON = "rounded-pill bg-ink px-5 py-2.5 text-sm font-semibold text-sand hover:bg-ink/85 disabled:opacity-60";
 
 export default function HomePage() {
   const place = usePlaces();
@@ -23,11 +23,20 @@ export default function HomePage() {
 
   return (
     <div className="space-y-8">
-      <section className="space-y-4 rounded-hero bg-primary p-6 text-sand md:p-10">
-        <h1 className="break-keep text-4xl font-black leading-[1.02] tracking-tight md:text-7xl">{PLACE_TEXT.title}</h1>
-        <p className="max-w-2xl break-keep text-sand/85 md:text-lg">{PLACE_TEXT.description}</p>
+      {/* 머리: 큰 오라 그림(글자 없는 장식) → 작은 대문자 출처 → 아주 큰 좁은 대문자 제목(마지막 단어만 기울인 세리프) → 줄 하나로 나눈 소개 | 검색 */}
+      <section>
+        <div aria-hidden="true" className="aura-hero h-64 md:h-[26rem]" />
+        <p className="mt-3 font-display text-sm uppercase">{PLACE_TEXT.sourceBadge}</p>
+        <h1 className="mt-1 break-keep font-display text-5xl uppercase leading-[0.92] tracking-[-0.02em] text-primary md:text-8xl">
+          {PLACE_TEXT.title.split(" ").slice(0, -1).join(" ")}{" "}
+          <span className="font-serif normal-case italic">{PLACE_TEXT.title.split(" ").slice(-1)}</span>
+        </h1>
 
-        <label className="flex h-14 max-w-xl items-center gap-3 rounded-pill bg-sand px-5 text-ink">
+        {/* 칸 안의 긴 줄이 칸을 밀어 화면 밖으로 넘치지 않게 [&>*]:min-w-0 */}
+        <div className="mt-6 grid gap-4 border-b border-line pb-5 md:grid-cols-3 [&>*]:min-w-0">
+          <p className="break-keep text-sm text-muted">{PLACE_TEXT.description}</p>
+
+          <label className="flex h-11 items-center gap-3 border-b border-ink text-ink md:col-span-2">
           <Search size={20} className="text-muted" aria-hidden="true" />
           <input
             type="search"
@@ -43,14 +52,18 @@ export default function HomePage() {
               <X size={18} />
             </button>
           )}
-        </label>
-        {/* 출처 표시: 머리 판 오른쪽 아래에 작은 흰 글씨 */}
-        <p className="text-right text-xs text-sand/90">{PLACE_TEXT.sourceBadge}</p>
+          </label>
+        </div>
       </section>
 
-      <section className="space-y-4">
-        <PlaceChips label={PLACE_TEXT.categoryLabel} options={PLACE_CATEGORIES} value={place.category} onChange={place.setCategory} />
-        <PlaceChips label={PLACE_TEXT.areaLabel} options={PLACE_AREAS} value={place.area} onChange={place.setArea} />
+      {/* 칩: 판 없이 종류 | 지역 두 칸, 아래 얇은 줄 */}
+      <section className="grid gap-5 border-b border-line pb-5 md:grid-cols-[1fr_2fr] [&>*]:min-w-0">
+        <div>
+          <PlaceChips label={PLACE_TEXT.categoryLabel} options={PLACE_CATEGORIES} value={place.category} onChange={place.setCategory} />
+        </div>
+        <div>
+          <PlaceChips label={PLACE_TEXT.areaLabel} options={PLACE_AREAS} value={place.area} onChange={place.setArea} />
+        </div>
       </section>
 
       {/* 지역 아래 지도(개략도): 지역마다 가게 수, 누르면 지역 칩과 같이 그 지역으로 거릅니다 */}
