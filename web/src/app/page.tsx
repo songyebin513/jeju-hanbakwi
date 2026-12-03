@@ -24,11 +24,7 @@ export default function HomePage() {
   return (
     <div className="space-y-8">
       <section className="space-y-4 rounded-hero bg-primary p-6 text-sand md:p-10">
-        <span className="inline-block -rotate-1 rounded-sm bg-sticker px-2.5 py-1 text-xs font-black text-sticker-ink">
-          {PLACE_TEXT.sourceBadge}
-        </span>
-        <p className="font-serif text-2xl italic md:text-3xl">{PLACE_TEXT.kicker}</p>
-        <h1 className="break-keep text-3xl font-black leading-[1.05] tracking-tight md:text-5xl">{PLACE_TEXT.title}</h1>
+        <h1 className="break-keep text-4xl font-black leading-[1.02] tracking-tight md:text-7xl">{PLACE_TEXT.title}</h1>
         <p className="max-w-2xl break-keep text-sand/85 md:text-lg">{PLACE_TEXT.description}</p>
 
         <label className="flex h-14 max-w-xl items-center gap-3 rounded-pill bg-sand px-5 text-ink">
@@ -48,6 +44,8 @@ export default function HomePage() {
             </button>
           )}
         </label>
+        {/* 출처 표시: 머리 판 오른쪽 아래에 작은 흰 글씨 */}
+        <p className="text-right text-xs text-sand/90">{PLACE_TEXT.sourceBadge}</p>
       </section>
 
       <section className="space-y-4">
