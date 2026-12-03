@@ -27,7 +27,7 @@ IconData categoryIcon(String category) => switch (category) {
     '기념품샵' => (_canola, 'souvenirs'),
     '공방' => (_forest, 'handmade'),
     '전시' => (_sea, 'gallery'),
-    _ => (_tangerine, 'small things'), // 소품샵, 그리고 모르는 종류
+    _ => (_tangerine, 'gift shop'), // 소품샵, 그리고 모르는 종류
   };
   return (panel: colors.panel, ink: colors.ink, word: word);
 }

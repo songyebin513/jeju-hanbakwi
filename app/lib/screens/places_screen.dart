@@ -75,7 +75,6 @@ class _PlacesScreenState extends State<PlacesScreen> {
                     children: [
                       HeroPanel(
                         badge: PlaceText.sourceBadge,
-                        kicker: PlaceText.kicker,
                         title: PlaceText.title,
                         description: PlaceText.description,
                         searchHint: PlaceText.searchPlaceholder,

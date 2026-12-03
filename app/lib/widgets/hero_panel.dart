@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// 맨 위 큰 판: 스티커 표시 · 기울인 영문 장식 글씨 · 큰 제목 · 설명 · 검색창.
+/// 맨 위 큰 판: 큰 제목 · 설명 · 검색창 · 오른쪽 아래 작은 출처 표시.
 /// 웹의 첫 화면 머리 판처럼 빨간 판 위에 크림색 글자를 얹습니다(레트로 잡지 표지 느낌).
 class HeroPanel extends StatefulWidget {
   const HeroPanel({
     super.key,
     required this.badge,
-    required this.kicker,
     required this.title,
     required this.description,
     required this.searchHint,
@@ -16,8 +15,7 @@ class HeroPanel extends StatefulWidget {
     required this.onQuery,
   });
 
-  final String badge;
-  final String kicker;
+  final String badge; // 출처 표시 (오른쪽 아래 작은 흰 글씨)
   final String title;
   final String description;
   final String searchHint;
@@ -49,21 +47,17 @@ class _HeroPanelState extends State<HeroPanel> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(wide ? 40 : 24),
-      decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppRadius.hero)),
+      decoration: BoxDecoration(
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(AppRadius.hero),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Sticker(text: widget.badge, angle: -0.02),
-          const SizedBox(height: 14),
-          Text(
-            widget.kicker,
-            style: serifKicker.copyWith(fontSize: wide ? 30 : 24, color: AppColors.sand),
-          ),
-          const SizedBox(height: 6),
           Text(
             widget.title,
             style: TextStyle(
-              fontSize: wide ? 44 : 28,
+              fontSize: wide ? 64 : 36,
               height: 1.1,
               fontWeight: FontWeight.w700,
               letterSpacing: -0.5,
@@ -73,7 +67,11 @@ class _HeroPanelState extends State<HeroPanel> {
           const SizedBox(height: 12),
           Text(
             widget.description,
-            style: TextStyle(fontSize: wide ? 17 : 15, height: 1.5, color: AppColors.sand.withValues(alpha: 0.85)),
+            style: TextStyle(
+              fontSize: wide ? 17 : 15,
+              height: 1.5,
+              color: AppColors.sand.withValues(alpha: 0.85),
+            ),
           ),
           const SizedBox(height: 18),
           ConstrainedBox(
@@ -105,6 +103,17 @@ class _HeroPanelState extends State<HeroPanel> {
               ),
             ),
           ),
+          const SizedBox(height: 14),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Text(
+              widget.badge,
+              style: TextStyle(
+                fontSize: 12,
+                color: AppColors.sand.withValues(alpha: 0.9),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -113,7 +122,12 @@ class _HeroPanelState extends State<HeroPanel> {
 
 /// 비스듬히 붙인 풀빛 이름표. [angle] 은 라디안(조금만: -0.05 ~ 0.05).
 class Sticker extends StatelessWidget {
-  const Sticker({super.key, required this.text, this.angle = 0, this.fontSize = 12});
+  const Sticker({
+    super.key,
+    required this.text,
+    this.angle = 0,
+    this.fontSize = 12,
+  });
   final String text;
   final double angle;
   final double fontSize;
@@ -124,10 +138,17 @@ class Sticker extends StatelessWidget {
       angle: angle,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(color: AppColors.sticker, borderRadius: BorderRadius.circular(2)),
+        decoration: BoxDecoration(
+          color: AppColors.sticker,
+          borderRadius: BorderRadius.circular(2),
+        ),
         child: Text(
           text,
-          style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w700, color: AppColors.stickerInk),
+          style: TextStyle(
+            fontSize: fontSize,
+            fontWeight: FontWeight.w700,
+            color: AppColors.stickerInk,
+          ),
         ),
       ),
     );

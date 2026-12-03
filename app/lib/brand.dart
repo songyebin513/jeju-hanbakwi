@@ -6,11 +6,10 @@ class Brand {
 
 /// 실제 가게 목록 화면의 문구
 class PlaceText {
-  static const String kicker = 'real shops of Jeju';
   // 메인 카피: "제주를 찾고, 내 분위기를 찾자" (영문 그대로 크게 씁니다)
   static const String title = 'FIND JEJU, FIND YOUR VIBE';
   static const String description =
-      '카카오맵에서 모은 제주의 소품샵 · 기념품샵 · 공방 · 전시 공간에서 내 취향에 맞는 곳을 찾아보세요. 종류와 지역으로 골라 보고, 영업시간과 길 찾기는 카카오맵에서 확인하세요.';
+      '소품샵부터 기념품샵, 공방, 전시까지 제주의 다양한 공간을 한눈에';
   // 실제 가게라는 것과 정보가 바뀔 수 있다는 것을 항상 보여 줍니다
   static const String sourceBadge = '카카오맵 · 2026년 12월 모음';
   static const String sourceNote =
