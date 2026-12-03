@@ -326,7 +326,16 @@ class _ChatScreenState extends State<ChatScreen> {
         border: Border.all(color: AppColors.line),
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
-      child: body,
+      child: auth.status == AuthStatus.signedOut && auth.openFailed
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                body,
+                const SizedBox(height: 8),
+                const Text(ChatText.loginOpenFailed, style: TextStyle(fontSize: 12, color: AppColors.primary)),
+              ],
+            )
+          : body,
     );
   }
 

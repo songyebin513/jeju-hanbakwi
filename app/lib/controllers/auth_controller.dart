@@ -58,7 +58,24 @@ class AuthController extends ChangeNotifier with SafeNotifier {
     notifyListeners();
   }
 
-  Future<void> signIn() async => gateway?.signIn();
+  /// 로그인 창을 열지 못했을 때 true. 화면이 안내 문구를 보여 줍니다(눌러도 아무 일 없는 것처럼 보이지 않게).
+  bool openFailed = false;
+
+  Future<void> signIn() async {
+    if (gateway == null) return;
+    openFailed = false;
+    notifyListeners();
+    bool opened;
+    try {
+      opened = await gateway!.signIn();
+    } catch (_) {
+      opened = false;
+    }
+    if (isDisposed) return;
+    openFailed = !opened;
+    notifyListeners();
+  }
+
   Future<void> signOut() async => gateway?.signOut();
 
   @override

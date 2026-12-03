@@ -169,6 +169,17 @@ void main() {
 }
 
 void loginTests() {
+  testWidgets('챗봇 로그인: 로그인 창(브라우저)을 열지 못하면 아무 일 없는 것처럼 두지 않고 안내한다', (tester) async {
+    final api = FakeApi();
+    final gateway = FakeAuthGateway()..opens = false;
+    await pumpApp(tester, api, auth: AuthController(api: api, gateway: gateway)..start());
+    await openChat(tester);
+    expect(find.text(ChatText.loginOpenFailed), findsNothing);
+    await tester.tap(find.text(ChatText.signIn));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.loginOpenFailed), findsOneWidget);
+  });
+
   testWidgets('챗봇 로그인: 로그인 전에는 입력칸 대신 안내, 예시는 눌리지 않고, 로그인 버튼은 구글 로그인을 부른다', (tester) async {
     final api = FakeApi();
     final gateway = FakeAuthGateway();

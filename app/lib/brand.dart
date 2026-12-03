@@ -102,6 +102,7 @@ class ChatText {
   static const String loginBody = '처음 3번은 무료예요. 그 뒤에는 본인 Gemini API 키를 넣으면 계속 쓸 수 있어요.';
   static const String signIn = '구글로 로그인';
   static const String signOut = '로그아웃';
+  static const String loginOpenFailed = '로그인 창을 열지 못했어요. 폰에 크롬 같은 브라우저가 있는지 확인하고 다시 눌러 주세요.';
   static const String loginChecking = '로그인을 확인하는 중이에요...';
   static const String loginDisabled = '로그인 설정이 없어 챗봇을 쓸 수 없어요.';
   static const String loginServerError = '서버가 로그인을 확인하지 못했어요. 서버가 켜져 있는지 확인하고 다시 로그인해 주세요.';

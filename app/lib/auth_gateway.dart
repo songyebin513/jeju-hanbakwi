@@ -10,7 +10,9 @@ import 'config.dart';
 abstract class AuthGateway {
   /// 로그인 토큰이 바뀔 때마다 알려 줍니다. 로그아웃이면 null. 구독하자마자 지금 값을 한 번 줍니다.
   Stream<String?> get tokens;
-  Future<void> signIn();
+
+  /// 로그인 화면(브라우저)을 열었으면 true. 열 수 없으면 false 또는 예외.
+  Future<bool> signIn();
   Future<void> signOut();
 }
 
@@ -24,15 +26,19 @@ class SupabaseAuthGateway implements AuthGateway {
   Stream<String?> get tokens => client.auth.onAuthStateChange.map((state) => state.session?.accessToken);
 
   @override
-  Future<void> signIn() async {
+  Future<bool> signIn() async {
     // 앱: 구글 로그인 뒤 jejuhanbakwi://login-callback 으로 앱에 돌아옵니다(AndroidManifest 의 intent-filter).
     // 웹 빌드: 지금 보던 주소로 돌아옵니다. 두 주소 모두 Supabase 의 Redirect URLs 에 있어야 합니다.
-    await client.auth.signInWithOAuth(
-      OAuthProvider.google,
-      redirectTo: kIsWeb ? Uri.base.origin : Config.authRedirect,
-      authScreenLaunchMode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
-    );
+    if (kIsWeb) return _open(LaunchMode.platformDefault, Uri.base.origin);
+    // 폰마다 "기본 브라우저"가 없거나 막혀 있으면 바깥 브라우저가 안 열립니다. 그때는 앱 안 탭으로 한 번 더 엽니다.
+    try {
+      if (await _open(LaunchMode.externalApplication, Config.authRedirect)) return true;
+    } catch (_) {}
+    return _open(LaunchMode.inAppBrowserView, Config.authRedirect);
   }
+
+  Future<bool> _open(LaunchMode mode, String redirect) =>
+      client.auth.signInWithOAuth(OAuthProvider.google, redirectTo: redirect, authScreenLaunchMode: mode);
 
   @override
   Future<void> signOut() => client.auth.signOut();

@@ -83,7 +83,12 @@ class FakeApi extends ApiClient {
   final chatCalls = <({List<ChatTurn> turns, ChatLocation? location, String token, String ownKey})>[];
 
   @override
-  Future<ChatReply> postChat(List<ChatTurn> turns, {ChatLocation? location, String token = '', String ownKey = ''}) async {
+  Future<ChatReply> postChat(
+    List<ChatTurn> turns, {
+    ChatLocation? location,
+    String token = '',
+    String ownKey = '',
+  }) async {
     chatCalls.add((turns: turns, location: location, token: token, ownKey: ownKey));
     if (chatGate != null) await chatGate!.future;
     if (failChat) throw offline;
@@ -154,6 +159,7 @@ class FakeAuthGateway implements AuthGateway {
   final String? initial;
   final _controller = StreamController<String?>.broadcast();
   int signInCalls = 0;
+  bool opens = true; // false 면 "브라우저를 못 엶"을 흉내 냅니다
 
   void emit(String? token) => _controller.add(token);
 
@@ -164,7 +170,10 @@ class FakeAuthGateway implements AuthGateway {
   }
 
   @override
-  Future<void> signIn() async => signInCalls++;
+  Future<bool> signIn() async {
+    signInCalls++;
+    return opens;
+  }
 
   @override
   Future<void> signOut() async => emit(null);
