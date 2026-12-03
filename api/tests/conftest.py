@@ -8,8 +8,10 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import main  # noqa: E402
+from auth import get_current_user  # noqa: E402
 from config import settings  # noqa: E402
 from repo import get_repo  # noqa: E402
+from schemas import User  # noqa: E402
 from tests.fakes import FakeRepo  # noqa: E402
 
 
@@ -31,3 +33,11 @@ def client(repo):
     main.app.dependency_overrides[get_repo] = lambda: repo
     yield TestClient(main.app)
     main.app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def logged_in():
+    """로그인한 사람(user-1)으로 부릅니다. 진짜 토큰 확인(Supabase) 대신 끼웁니다."""
+    main.app.dependency_overrides[get_current_user] = lambda: User(id="user-1", email="me@example.com")
+    yield
+    main.app.dependency_overrides.pop(get_current_user, None)

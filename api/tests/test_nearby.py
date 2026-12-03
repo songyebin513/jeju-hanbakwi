@@ -3,9 +3,12 @@
 import pytest
 
 import main
+from config import settings
 from deps import get_chat_ai
 from services import geo, landmarks
 from services.chat import reference_point
+
+pytestmark = pytest.mark.usefixtures("logged_in")  # 챗봇은 로그인이 필요합니다
 
 HANDAM = (33.462754, 126.310097)  # 한담해안산책로 (api/data/landmarks.json)
 
@@ -137,10 +140,11 @@ def test_chat_bad_location_is_422(client):
     assert post(client, "소품샵", {"lat": 100, "lng": 126.5}).status_code == 422
 
 
-def test_chat_ai_gets_nearby_catalog_with_distance(client):
+def test_chat_ai_gets_nearby_catalog_with_distance(client, monkeypatch):
     state = {}
+    monkeypatch.setattr(settings, "gemini_api_key", "server-key")
 
-    def ask_json(system, messages, schema):
+    def ask_json(system, messages, schema, api_key=None):
         state["system"] = system
         assert "33.52" not in system  # 위치 좌표는 AI 에 보내지 않음 (거리만)
         return {"reply": "바다상점이 약 0.1km 거리예요.", "place_ids": ["102", "101"]}

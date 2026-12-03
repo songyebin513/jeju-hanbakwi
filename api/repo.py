@@ -96,6 +96,20 @@ class SupabaseRepo:
         result = self.db.table("places").select(self.PLACE_COLUMNS).eq("id", place_id).limit(1).execute()
         return result.data[0] if result.data else None
 
+    # ---------- 챗봇 사용 기록 (chat_usage). 항상 user_id 조건을 붙입니다 ----------
+
+    def count_chat_usage(self, user_id: str, since: str | None = None, free_only: bool = False) -> int:
+        """이 사람의 사용 횟수. since: 이 시각(ISO) 이후만, free_only: 무료(서버 키)로 쓴 번만."""
+        query = self.db.table("chat_usage").select("id", count="exact", head=True).eq("user_id", user_id)
+        if free_only:
+            query = query.eq("free", True)
+        if since:
+            query = query.gte("created_at", since)
+        return query.execute().count or 0
+
+    def add_chat_usage(self, user_id: str, free: bool) -> None:
+        self.db.table("chat_usage").insert({"user_id": user_id, "free": free}).execute()
+
 
 def get_repo() -> SupabaseRepo:
     return SupabaseRepo(get_client())

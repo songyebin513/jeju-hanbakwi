@@ -142,6 +142,13 @@ class ChatReply(BaseModel):
     reply: str
     near: ChatNear | None = None  # 기준점이 있으면 places 에 distance_km 가 붙음
     places: list[NearbyPlace] = []  # DB 에 있는 가게만, 최대 5곳
+    free_left: int = 0  # 서버 키로 쓸 수 있는 남은 무료 횟수
+
+
+class ChatQuota(BaseModel):
+    """챗봇 무료 횟수 (GET /chat/quota)"""
+    free_limit: int
+    free_left: int
 
 
 class User(BaseModel):

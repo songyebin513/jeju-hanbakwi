@@ -4,24 +4,34 @@ import httpx
 import pytest
 
 import main
+from auth import get_current_user
+from config import settings
 from deps import get_chat_ai
 from services import chat_rule, gemini
 from services.chat import catalog_line
 from services.gemini import GeminiError
 
 
-def ask(client, *texts, roles=None):
+pytestmark = pytest.mark.usefixtures("logged_in")  # 챗봇은 로그인이 필요합니다
+
+
+def ask(client, *texts, roles=None, key=None):
     roles = roles or ["user" if i % 2 == 0 else "model" for i in range(len(texts))]
-    return client.post("/chat", json={"messages": [{"role": r, "text": t} for r, t in zip(roles, texts)]})
+    headers = {"X-Gemini-Key": key} if key else {}
+    body = {"messages": [{"role": r, "text": t} for r, t in zip(roles, texts)]}
+    return client.post("/chat", json=body, headers=headers)
 
 
 @pytest.fixture
-def fake_ai():
-    """Gemini 대신 끼우는 가짜. 받은 지시문을 기록하고, answer 에 넣어 둔 답을 돌려줍니다."""
-    state = {"answer": None, "error": None, "system": ""}
+def fake_ai(monkeypatch):
+    """Gemini 대신 끼우는 가짜. 받은 지시문 · 키를 기록하고, answer 에 넣어 둔 답을 돌려줍니다.
+    서버 키가 있는 것처럼 해 둡니다(없으면 AI 를 부르지 않으므로)."""
+    monkeypatch.setattr(settings, "gemini_api_key", "server-key")
+    state = {"answer": None, "error": None, "system": "", "keys": []}
 
-    def ask_json(system, messages, schema):
+    def ask_json(system, messages, schema, api_key=None):
         state["system"] = system
+        state["keys"].append(api_key)
         if state["error"]:
             raise state["error"]
         return state["answer"]
@@ -83,7 +93,7 @@ def test_ai_gets_only_the_area_catalog_when_area_is_said(client, fake_ai):
 def test_ai_mode_can_ask_back_without_places(client, fake_ai):
     fake_ai["answer"] = {"reply": "어떤 분위기를 좋아하세요?", "place_ids": []}
     body = ask(client, "추천해 줘").json()
-    assert body == {"mode": "ai", "reply": "어떤 분위기를 좋아하세요?", "near": None, "places": []}
+    assert body == {"mode": "ai", "reply": "어떤 분위기를 좋아하세요?", "near": None, "places": [], "free_left": 2}
 
 
 def test_ai_made_up_places_fall_back_to_rule(client, fake_ai):
@@ -170,5 +180,93 @@ def test_gemini_errors_become_gemini_error(monkeypatch):
         gemini.ask_json("지시", [{"role": "user", "text": "안녕"}], {})
 
 
-def test_no_key_means_no_ai():
-    assert get_chat_ai() is None
+def test_gemini_uses_own_key_and_keeps_status(monkeypatch):
+    sent = {}
+
+    def fake_post(url, headers, json, timeout):
+        sent.update(headers=headers)
+        return httpx.Response(400, json={"error": {"status": "INVALID_ARGUMENT"}}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(gemini.settings, "gemini_api_key", "server-key")
+    monkeypatch.setattr(gemini.httpx, "post", fake_post)
+    with pytest.raises(GeminiError) as caught:
+        gemini.ask_json("지시", [{"role": "user", "text": "안녕"}], {}, api_key="my-key")
+    assert sent["headers"]["x-goog-api-key"] == "my-key"  # 서버 키가 아니라 본인 키
+    assert caught.value.status == 400
+    assert "my-key" not in str(caught.value)  # 오류 문구에 키를 남기지 않음
+
+
+def test_get_chat_ai_is_gemini():
+    assert get_chat_ai() is gemini.ask_json
+
+
+# ---------- 로그인 · 사용량 제한 (services/chat_quota) ----------
+
+OLD = "2026-01-01T00:00:00+00:00"  # 1분 제한에 걸리지 않는 오래된 기록
+
+
+def test_chat_needs_login(client):
+    main.app.dependency_overrides.pop(get_current_user, None)
+    assert ask(client, "애월 소품").status_code == 401
+    assert client.get("/chat/quota").status_code == 401
+
+
+def test_quota_route_counts_only_my_free_chats(client, repo):
+    assert client.get("/chat/quota").json() == {"free_limit": 3, "free_left": 3}
+    repo.chat_usage += [
+        {"user_id": "user-1", "free": True, "created_at": OLD},
+        {"user_id": "user-1", "free": False, "created_at": OLD},
+        {"user_id": "someone-else", "free": True, "created_at": OLD},
+    ]
+    assert client.get("/chat/quota").json()["free_left"] == 2
+
+
+def test_no_server_key_means_rule_and_not_counted(client, repo):
+    body = ask(client, "애월에서 만들기 체험").json()
+    assert body["mode"] == "rule" and body["free_left"] == 3
+    assert [row["free"] for row in repo.chat_usage] == [False]
+
+
+def test_three_free_chats_then_403(client, fake_ai):
+    fake_ai["answer"] = {"reply": "어떤 분위기를 좋아하세요?", "place_ids": []}
+    assert [ask(client, "안녕").json()["free_left"] for _ in range(3)] == [2, 1, 0]
+    response = ask(client, "안녕")
+    assert response.status_code == 403 and "본인 Gemini API 키" in response.json()["detail"]
+    assert fake_ai["keys"] == [None, None, None]  # None = 서버 키(.env)로 물음, 4번째는 묻지 않음
+
+
+def test_own_key_after_free_is_used_up(client, repo, fake_ai):
+    repo.chat_usage += [{"user_id": "user-1", "free": True, "created_at": OLD} for _ in range(3)]
+    fake_ai["answer"] = {"reply": "귤밭공방을 추천해요.", "place_ids": ["103"]}
+    body = ask(client, "애월 만들기", key="  my-key  ").json()
+    assert body["mode"] == "ai" and body["free_left"] == 0
+    assert fake_ai["keys"] == ["my-key"]
+    assert repo.chat_usage[-1]["free"] is False  # 본인 키로 쓴 번은 무료에서 빼지 않음
+
+
+def test_ai_failure_does_not_use_free_chat(client, fake_ai):
+    fake_ai["error"] = GeminiError("HTTPStatusError 503", 503)
+    body = ask(client, "애월에서 만들기 체험").json()
+    assert body["mode"] == "rule" and body["free_left"] == 3
+
+
+def test_bad_own_key_is_400(client, fake_ai):
+    fake_ai["error"] = GeminiError("HTTPStatusError 400", 400)
+    response = ask(client, "애월 만들기", key="wrong-key")
+    assert response.status_code == 400 and "키" in response.json()["detail"]
+    assert ask(client, "애월 만들기", key="k" * 101).status_code == 400
+
+
+def test_own_key_over_its_limit_falls_back_to_rule(client, fake_ai):
+    fake_ai["error"] = GeminiError("HTTPStatusError 429", 429)  # 키는 맞지만 본인 한도 초과 → 규칙 방식
+    assert ask(client, "애월에서 만들기 체험", key="my-key").json()["mode"] == "rule"
+
+
+def test_more_than_five_a_minute_is_429(client, repo):
+    for _ in range(5):
+        assert ask(client, "애월 소품").status_code == 200
+    response = ask(client, "애월 소품")
+    assert response.status_code == 429 and "1분" in response.json()["detail"]
+    for row in repo.chat_usage:
+        row["created_at"] = OLD  # 1분이 지나면 다시 됩니다
+    assert ask(client, "애월 소품").status_code == 200
