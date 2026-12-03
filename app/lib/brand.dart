@@ -97,6 +97,25 @@ class ChatText {
   static const String distanceNote = '거리는 직선 거리예요.';
   static const String note =
       '추천은 카카오맵에서 모은 가게 549곳 안에서만 해요. 가격 · 영업시간은 바뀔 수 있으니 가기 전에 카카오맵에서 확인하세요.';
+  // 로그인 · 무료 3번 · 본인 키 (AI 요금과 마구잡이 호출을 막으려고)
+  static const String loginTitle = '로그인하면 챗봇을 쓸 수 있어요';
+  static const String loginBody = '처음 3번은 무료예요. 그 뒤에는 본인 Gemini API 키를 넣으면 계속 쓸 수 있어요.';
+  static const String signIn = '구글로 로그인';
+  static const String signOut = '로그아웃';
+  static const String loginChecking = '로그인을 확인하는 중이에요...';
+  static const String loginDisabled = '로그인 설정이 없어 챗봇을 쓸 수 없어요.';
+  static const String loginServerError = '서버가 로그인을 확인하지 못했어요. 서버가 켜져 있는지 확인하고 다시 로그인해 주세요.';
+  static const String keyButton = '내 API 키';
+  static const String keyTitle = '내 Gemini API 키';
+  static const String keyBody = '무료 3번을 다 쓴 뒤에는 본인 키로 물어요. 키는 이 기기에만 저장하고, 서버는 답을 받는 데만 쓰고 저장하지 않아요.';
+  static const String keyGetLink = 'Google AI Studio 에서 키 만들기';
+  static const String keyGetUrl = 'https://aistudio.google.com/apikey';
+  static const String keyPlaceholder = 'AIza 로 시작하는 키';
+  static const String keySave = '저장';
+  static const String keyRemove = '지우기';
+  static const String keySaved = '저장된 키';
+  static const String keyInvalid = '키 모양이 아니에요. 다시 확인해 주세요.';
+  static const String keyShared = '공용 기기에서는 다 쓴 뒤 지워 주세요.';
 }
 
 /// 1234 → "1,234" (웹의 toLocaleString("ko-KR") 과 같은 모양)

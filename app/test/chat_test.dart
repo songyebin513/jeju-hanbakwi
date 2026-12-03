@@ -12,6 +12,8 @@ import 'support.dart';
 
 /// 챗봇 · 근처 찾기의 순수 함수와 서버 호출 (웹의 lib/chat.test.ts · places.test.ts 와 같은 약속)
 void main() {
+  keyTests();
+
   group('챗봇 순수 함수', () {
     test('cleanInput: 앞뒤 빈칸을 지우고 500자로 자른다', () {
       expect(cleanInput('  애월 소품  '), '애월 소품');
@@ -108,6 +110,41 @@ void main() {
       expect(reply.places.single.distanceKm, 0.2);
     });
 
+    test('postChat: 토큰은 Authorization, 본인 키는 X-Gemini-Key 헤더로만 보낸다', () async {
+      late Map<String, String> headers;
+      late String raw;
+      late Uri url;
+      final api = apiWith((req) async {
+        headers = req.headers;
+        raw = utf8.decode(req.bodyBytes);
+        url = req.url;
+        return jsonResponse({'mode': 'ai', 'reply': '', 'places': [], 'free_left': 0});
+      });
+      final reply = await api.postChat(const [ChatTurn(role: 'user', text: '안녕')], token: 'tok', ownKey: 'AIzaMyKey');
+      expect(headers['Authorization'], 'Bearer tok');
+      expect(headers['X-Gemini-Key'], 'AIzaMyKey');
+      expect(raw.contains('AIzaMyKey') || url.toString().contains('AIzaMyKey'), isFalse);
+      expect(reply.freeLeft, 0);
+
+      await api.postChat(const [ChatTurn(role: 'user', text: '안녕')], token: 'tok');
+      expect(headers.containsKey('X-Gemini-Key'), isFalse); // 본인 키가 없으면 보내지 않음
+    });
+
+    test('getChatQuota · getMe: 토큰을 보내고 읽는다', () async {
+      final seen = <String>[];
+      final api = apiWith((req) async {
+        seen.add('${req.url.path} ${req.headers['Authorization']}');
+        return req.url.path == '/me'
+            ? jsonResponse({'id': 'u1', 'email': 'a@b.c'})
+            : jsonResponse({'free_limit': 3, 'free_left': 1});
+      });
+      final quota = await api.getChatQuota('tok');
+      final me = await api.getMe('tok');
+      expect(quota.freeLeft, 1);
+      expect(me.email, 'a@b.c');
+      expect(seen, ['/chat/quota Bearer tok', '/me Bearer tok']);
+    });
+
     test('postChat: 서버 오류(503)의 문구를 그대로 쓴다', () async {
       final api = apiWith((req) async => jsonResponse({'detail': '가게 목록을 불러오지 못했어요.'}, 503));
       await expectLater(
@@ -133,6 +170,28 @@ void main() {
       final none = await api.getNearbyPlaces(placeOf('1'));
       expect(none.items, isEmpty);
       expect(seen, hasLength(1));
+    });
+  });
+}
+
+void keyTests() {
+  group('본인 키 · 무료 횟수 글', () {
+    test('cleanKey: 빈칸 · 줄바꿈을 지우고, 100자를 넘으면 키가 아니다', () {
+      expect(cleanKey('  AIza abc\n '), 'AIzaabc');
+      expect(cleanKey('   '), '');
+      expect(cleanKey('k' * 101), '');
+    });
+
+    test('maskKey: 앞뒤 4자만 보인다', () {
+      expect(maskKey('AIzaSyABCDEFGH1234'), 'AIza…1234');
+      expect(maskKey('short'), '•••••');
+    });
+
+    test('quotaLabel: 본인 키 > 남은 무료 > 모름', () {
+      expect(quotaLabel(2, hasOwnKey: false), '무료 2번 남음');
+      expect(quotaLabel(0, hasOwnKey: false), '무료를 모두 썼어요');
+      expect(quotaLabel(0, hasOwnKey: true), '내 Gemini 키로 묻는 중');
+      expect(quotaLabel(null, hasOwnKey: false), '');
     });
   });
 }

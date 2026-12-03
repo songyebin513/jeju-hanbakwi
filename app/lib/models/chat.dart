@@ -40,12 +40,33 @@ class ChatReply {
   final String reply;
   final ChatNear? near;
   final List<Place> places;
-  const ChatReply({required this.mode, required this.reply, this.near, this.places = const []});
+  final int freeLeft; // 서버 키로 쓸 수 있는 남은 무료 횟수
+  const ChatReply({required this.mode, required this.reply, this.near, this.places = const [], this.freeLeft = 0});
 
   factory ChatReply.fromJson(Map<String, dynamic> json) => ChatReply(
     mode: (json['mode'] ?? 'rule') as String,
     reply: (json['reply'] ?? '') as String,
     near: ChatNear.fromJsonOrNull(json['near']),
     places: [for (final e in (json['places'] as List? ?? const [])) Place.fromJson(e as Map<String, dynamic>)],
+    freeLeft: (json['free_left'] as num? ?? 0).toInt(),
   );
+}
+
+/// GET /chat/quota: 챗봇 무료 횟수
+class ChatQuota {
+  final int freeLimit;
+  final int freeLeft;
+  const ChatQuota({required this.freeLimit, required this.freeLeft});
+
+  factory ChatQuota.fromJson(Map<String, dynamic> json) =>
+      ChatQuota(freeLimit: (json['free_limit'] as num? ?? 0).toInt(), freeLeft: (json['free_left'] as num? ?? 0).toInt());
+}
+
+/// GET /me: 서버가 토큰을 확인해 준 사용자
+class Me {
+  final String id;
+  final String? email;
+  const Me({required this.id, this.email});
+
+  factory Me.fromJson(Map<String, dynamic> json) => Me(id: (json['id'] ?? '') as String, email: json['email'] as String?);
 }

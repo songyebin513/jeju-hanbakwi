@@ -63,24 +63,39 @@ class ApiClient {
     return NearbyList.fromJson(await _get('/places/nearby', query: query) as Map<String, dynamic>);
   }
 
-  /// 가게 추천 챗봇. 대화 전체(+ 켰으면 내 위치)를 보내면 답 글과 DB 에 있는 가게 0~5곳이 옵니다.
+  /// 가게 추천 챗봇(로그인 필요). 대화 전체(+ 켰으면 내 위치)를 보내면 답 글과 DB 에 있는 가게 0~5곳이 옵니다.
   /// 서버는 대화도 위치도 저장하지 않습니다. (POST /chat)
-  Future<ChatReply> postChat(List<ChatTurn> turns, {ChatLocation? location}) async {
+  /// [ownKey]: 무료 3번을 다 쓴 뒤 쓰는 본인 Gemini 키. 있을 때만 X-Gemini-Key 헤더로 보냅니다.
+  /// 오류: 401 로그인 필요, 403 무료를 다 씀(본인 키 필요), 400 본인 키가 틀림, 429 너무 자주 보냄.
+  Future<ChatReply> postChat(List<ChatTurn> turns, {ChatLocation? location, String token = '', String ownKey = ''}) async {
     final body = jsonEncode(chatPayload(turns, location));
-    return ChatReply.fromJson(await _post('/chat', body) as Map<String, dynamic>);
+    final headers = {..._auth(token), if (ownKey.isNotEmpty) 'X-Gemini-Key': ownKey};
+    return ChatReply.fromJson(await _post('/chat', body, headers: headers) as Map<String, dynamic>);
   }
+
+  /// 챗봇 무료 횟수가 몇 번 남았는지(로그인 필요). (GET /chat/quota)
+  Future<ChatQuota> getChatQuota(String token) async {
+    return ChatQuota.fromJson(await _get('/chat/quota', headers: _auth(token)) as Map<String, dynamic>);
+  }
+
+  /// 로그인한 나. 틀리거나 만료된 토큰이면 401 ApiException. (GET /me)
+  Future<Me> getMe(String token) async {
+    return Me.fromJson(await _get('/me', headers: _auth(token)) as Map<String, dynamic>);
+  }
+
+  Map<String, String> _auth(String token) => token.isEmpty ? const {} : {'Authorization': 'Bearer $token'};
 
   // ---- 공통 처리 ----
 
-  Future<dynamic> _get(String path, {Map<String, String>? query}) {
+  Future<dynamic> _get(String path, {Map<String, String>? query, Map<String, String> headers = const {}}) {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: (query == null || query.isEmpty) ? null : query);
-    return _send(() => _client.get(uri, headers: {'Accept': 'application/json'}));
+    return _send(() => _client.get(uri, headers: {'Accept': 'application/json', ...headers}));
   }
 
-  Future<dynamic> _post(String path, String body) {
+  Future<dynamic> _post(String path, String body, {Map<String, String> headers = const {}}) {
     final uri = Uri.parse('$baseUrl$path');
-    const headers = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8'};
-    return _send(() => _client.post(uri, headers: headers, body: body));
+    final all = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8', ...headers};
+    return _send(() => _client.post(uri, headers: all, body: body));
   }
 
   /// 모든 요청이 지나가는 한 곳. 오류 처리를 여기서 한 번만 합니다.

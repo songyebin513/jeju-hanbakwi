@@ -38,6 +38,10 @@ dependencies:
   # 카카오맵 · 사진 원본 링크를 바깥 브라우저(또는 카카오맵 앱)로 여는 데 씁니다.
   url_launcher: ^6.3.2
   geolocator: ^14.0.2
+  # 구글 로그인(챗봇은 로그인이 필요). Supabase 는 로그인에만 쓰고 데이터는 서버(api)로 받습니다.
+  supabase_flutter: ^2.18.3
+  # 챗봇 본인 Gemini 키를 이 기기에만 저장합니다.
+  shared_preferences: ^2.5.5
 
 dev_dependencies:
   flutter_test:

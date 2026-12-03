@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/auth_gateway.dart';
+import 'package:jeju_hanbakwi/controllers/auth_controller.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/place.dart';
 
@@ -72,18 +74,38 @@ class FakeApi extends ApiClient {
     return NearbyList(items: nearby, total: nearby.length);
   }
 
-  // 챗봇: 보낸 대화 · 위치를 기록하고 reply 를 돌려줍니다. chatGate 를 넣으면 테스트가 풀어 줄 때까지 기다립니다.
-  ChatReply reply = const ChatReply(mode: 'ai', reply: '추천해 드릴게요.');
+  // 챗봇: 보낸 대화 · 위치 · 토큰 · 본인 키를 기록하고 reply 를 돌려줍니다. chatGate 를 넣으면 테스트가 풀어 줄 때까지 기다립니다.
+  // chatError 를 넣으면 그 오류를 던집니다(403 무료 끝, 400 틀린 키 등).
+  ChatReply reply = const ChatReply(mode: 'ai', reply: '추천해 드릴게요.', freeLeft: 2);
   bool failChat = false;
+  ApiException? chatError;
   Completer<void>? chatGate;
-  final chatCalls = <({List<ChatTurn> turns, ChatLocation? location})>[];
+  final chatCalls = <({List<ChatTurn> turns, ChatLocation? location, String token, String ownKey})>[];
 
   @override
-  Future<ChatReply> postChat(List<ChatTurn> turns, {ChatLocation? location}) async {
-    chatCalls.add((turns: turns, location: location));
+  Future<ChatReply> postChat(List<ChatTurn> turns, {ChatLocation? location, String token = '', String ownKey = ''}) async {
+    chatCalls.add((turns: turns, location: location, token: token, ownKey: ownKey));
     if (chatGate != null) await chatGate!.future;
     if (failChat) throw offline;
+    if (chatError != null) throw chatError!;
     return reply;
+  }
+
+  // 무료 횟수 · 로그인 확인
+  ChatQuota quota = const ChatQuota(freeLimit: 3, freeLeft: 3);
+  final quotaCalls = <String>[];
+  bool failMe = false;
+
+  @override
+  Future<ChatQuota> getChatQuota(String token) async {
+    quotaCalls.add(token);
+    return quota;
+  }
+
+  @override
+  Future<Me> getMe(String token) async {
+    if (failMe) throw offline;
+    return Me(id: 'user-1', email: 'me@example.com');
   }
 
   List<Place> places; // 서버에 있는 실제 가게 전부(조건과 상관없이 쪽만 나눠 돌려줌)
@@ -125,3 +147,29 @@ class FakeApi extends ApiClient {
     return PlacePage(items: slice, total: places.length, page: page, size: size);
   }
 }
+
+/// 구글 대신 끼우는 가짜 로그인 문. emit 으로 토큰(로그인) · null(로그아웃)을 흘려보냅니다.
+class FakeAuthGateway implements AuthGateway {
+  FakeAuthGateway([this.initial]);
+  final String? initial;
+  final _controller = StreamController<String?>.broadcast();
+  int signInCalls = 0;
+
+  void emit(String? token) => _controller.add(token);
+
+  @override
+  Stream<String?> get tokens async* {
+    yield initial; // 실제 문처럼 구독하자마자 지금 값을 한 번 줍니다
+    yield* _controller.stream;
+  }
+
+  @override
+  Future<void> signIn() async => signInCalls++;
+
+  @override
+  Future<void> signOut() async => emit(null);
+}
+
+/// 로그인한(token: tok) 인증 컨트롤러. start 까지 해 둡니다.
+AuthController signedInAuth(ApiClient api, [String token = 'tok']) =>
+    AuthController(api: api, gateway: FakeAuthGateway(token))..start();

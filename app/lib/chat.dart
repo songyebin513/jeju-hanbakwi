@@ -28,3 +28,25 @@ Map<String, dynamic> chatPayload(List<ChatTurn> turns, [ChatLocation? location])
 
 /// 기준점 칩 글: 관광지면 "성산일출봉 기준", 내 위치면 "내 위치 기준"
 String nearLabel(ChatNear near) => '${near.name} 기준';
+
+// 서버의 약속: 본인 키는 100자까지 (Gemini 키는 39자)
+const ownKeyMax = 100;
+
+/// 입력칸의 본인 키 → 저장할 키. 키 안에는 빈칸이 없으므로 모든 빈칸을 지웁니다. 너무 길면 "" (키가 아님)
+String cleanKey(String text) {
+  final key = text.replaceAll(RegExp(r'\s'), '');
+  return key.length > ownKeyMax ? '' : key;
+}
+
+/// 저장한 본인 키를 화면에 보여 줄 때: 앞 4자 + … + 뒤 4자. (화면을 보는 다른 사람이 키를 읽지 못하게)
+String maskKey(String key) {
+  if (key.length <= 8) return '•' * key.length;
+  return '${key.substring(0, 4)}…${key.substring(key.length - 4)}';
+}
+
+/// 입력칸 위 사용량 글. 본인 키가 있으면 그 키로, 없으면 남은 무료 횟수. 아직 모르면 ""
+String quotaLabel(int? freeLeft, {required bool hasOwnKey}) {
+  if (hasOwnKey) return '내 Gemini 키로 묻는 중';
+  if (freeLeft == null) return '';
+  return freeLeft > 0 ? '무료 $freeLeft번 남음' : '무료를 모두 썼어요';
+}

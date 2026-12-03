@@ -12,6 +12,14 @@ class Config {
 
   /// 웹(Next.js) 주소. 가게 사진 파일은 웹의 public/ 에 있어서 웹이 내줍니다(docs/api.md). 규칙은 [resolveWebUrl].
   static String get webUrl => resolveWebUrl(_webUrl, isWeb: kIsWeb);
+
+  /// 구글 로그인용 Supabase 주소와 공개 키(anon). 비밀 키가 아닙니다. 비어 있으면 로그인을 끕니다.
+  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static bool get loginConfigured => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+
+  /// 구글 로그인 뒤 앱으로 돌아올 주소. AndroidManifest 의 intent-filter 와 Supabase 의 Redirect URLs 에 같은 값을 넣습니다.
+  static const String authRedirect = 'jejuhanbakwi://login-callback';
 }
 
 /// 에뮬레이터 안에서 "내 PC" 를 가리키는 특별한 주소. 에뮬레이터 밖(크롬 등)에서는 닿지 않습니다.

@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'api/api_client.dart';
 import 'app.dart';
+import 'auth_gateway.dart';
+import 'config.dart';
+import 'controllers/auth_controller.dart';
+import 'key_store.dart';
 import 'location.dart';
 
 Future<void> main() async {
@@ -14,7 +19,22 @@ Future<void> main() async {
 
   // 서버 주소는 env.json 의 API_URL (config.dart)
   // 챗봇 "내 위치 쓰기"는 실제 위치 묻기(location.dart)를 씁니다.
-  runApp(JejuApp(api: ApiClient(), locate: locateOnce));
+  final api = ApiClient();
+
+  // 구글 로그인(챗봇용): env.json 에 SUPABASE_URL · SUPABASE_ANON_KEY 가 있을 때만 켭니다.
+  // 로그인 설정이 없어도 앱은 뜨고, 챗봇 화면만 "로그인 설정이 없어요"를 보여 줍니다.
+  AuthGateway? gateway;
+  if (Config.loginConfigured) {
+    try {
+      await Supabase.initialize(url: Config.supabaseUrl, anonKey: Config.supabaseAnonKey);
+      gateway = SupabaseAuthGateway(Supabase.instance.client);
+    } catch (_) {
+      gateway = null;
+    }
+  }
+  final auth = AuthController(api: api, gateway: gateway)..start();
+
+  runApp(JejuApp(api: api, locate: locateOnce, auth: auth, keys: PrefsKeyStore()));
 }
 
 Future<void> _loadFonts() async {

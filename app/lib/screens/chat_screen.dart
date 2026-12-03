@@ -3,11 +3,14 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../brand.dart';
 import '../chat.dart';
+import '../controllers/auth_controller.dart';
 import '../controllers/chat_controller.dart';
 import '../controllers/location_controller.dart';
+import '../key_store.dart';
 import '../models/chat.dart';
 import '../theme.dart';
 import '../widgets/hero_panel.dart';
+import '../widgets/own_key_panel.dart';
 import '../widgets/place_card.dart';
 import '../widgets/state_views.dart';
 
@@ -15,26 +18,44 @@ import '../widgets/state_views.dart';
 /// → [내 위치 쓰기] → [입력칸]. 화면은 그리기만 하고, 대화는 ChatController, 위치는 LocationController 가 맡습니다.
 /// 답을 기다리는 중 · 오류(서버 꺼짐) · 추천 없음(되묻기) · 간단 추천(rule) 상태를 모두 보여 줍니다.
 /// [locate] 가 없으면(테스트 등 위치를 넣지 않은 경우) "내 위치 쓰기" 버튼을 숨깁니다. 실제 앱은 main.dart 가 넣습니다.
+/// 챗봇은 로그인한 사람만 쓰고([auth]), 무료 3번 뒤에는 본인 Gemini 키([keys], 이 기기에 저장)로 묻습니다.
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.api, this.locate});
+  const ChatScreen({super.key, required this.api, required this.auth, this.locate, this.keys});
   final ApiClient api;
+  final AuthController auth;
   final Locate? locate;
+  final KeyStore? keys;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  late final ChatController chat = ChatController(api: widget.api);
+  late final ChatController chat = ChatController(api: widget.api, keys: widget.keys);
   late final LocationController? me = widget.locate == null ? null : LocationController(locate: widget.locate!);
   final input = TextEditingController();
   final scroll = ScrollController();
+  bool keyOpen = false; // "내 API 키" 버튼으로 연 키 칸
+
+  AuthController get auth => widget.auth;
+  bool get signedIn => auth.status == AuthStatus.signedIn;
 
   @override
   void initState() {
     super.initState();
     chat.addListener(_toBottom);
     me?.addListener(_followLocation);
+    auth.addListener(_followAuth);
+    chat.loadKey();
+    _followAuth();
+  }
+
+  // 로그인 토큰을 대화 컨트롤러에 넘기고, 새로 로그인했으면 남은 무료 횟수를 물어봅니다.
+  void _followAuth() {
+    final next = auth.token ?? '';
+    if (next == chat.token) return;
+    chat.token = next;
+    chat.loadQuota();
   }
 
   // 켜진 위치를 대화 컨트롤러에 넘겨 다음 말부터 함께 보냅니다.
@@ -53,6 +74,7 @@ class _ChatScreenState extends State<ChatScreen> {
   void dispose() {
     chat.removeListener(_toBottom);
     me?.removeListener(_followLocation);
+    auth.removeListener(_followAuth);
     chat.dispose();
     me?.dispose();
     input.dispose();
@@ -61,7 +83,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _submit(String text) {
-    if (chat.send(text)) input.clear();
+    if (signedIn && chat.send(text)) input.clear();
   }
 
   @override
@@ -74,7 +96,7 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             Expanded(
               child: ListenableBuilder(
-                listenable: chat,
+                listenable: Listenable.merge([chat, auth]),
                 builder: (context, _) => ListView(
                   controller: scroll,
                   padding: const EdgeInsets.all(16),
@@ -116,7 +138,7 @@ class _ChatScreenState extends State<ChatScreen> {
             runSpacing: 8,
             children: [
               for (final example in ChatText.examples)
-                ActionChip(label: Text(example), onPressed: () => _submit(example)),
+                ActionChip(label: Text(example), onPressed: signedIn ? () => _submit(example) : null),
             ],
           ),
         ],
@@ -150,6 +172,11 @@ class _ChatScreenState extends State<ChatScreen> {
               ],
             ),
           ),
+        ],
+        // 무료를 다 썼거나 키가 틀렸으면(또는 "내 API 키"를 누르면) 키 칸을 엽니다
+        if (signedIn && (keyOpen || chat.needKey)) ...[
+          const SizedBox(height: 12),
+          OwnKeyPanel(savedKey: chat.ownKey, onSave: chat.saveKey),
         ],
         const SizedBox(height: 16),
         const Text(ChatText.note, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
@@ -245,37 +272,137 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           if (me != null) ListenableBuilder(listenable: me!, builder: (context, _) => _locationRow(me!)),
           ListenableBuilder(
-            listenable: Listenable.merge([chat, input]),
-            builder: (context, _) => Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: input,
-                    maxLength: chatMaxText,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: _submit,
-                    decoration: const InputDecoration(
-                      hintText: ChatText.placeholder,
-                      labelText: ChatText.inputLabel,
-                      floatingLabelBehavior: FloatingLabelBehavior.never,
-                      counterText: '',
-                      isDense: true,
-                    ),
-                  ),
-                ),
-                if (chat.turns.isNotEmpty)
-                  IconButton(tooltip: ChatText.reset, onPressed: chat.reset, icon: const Icon(Icons.restart_alt)),
-                const SizedBox(width: 4),
-                FilledButton.icon(
-                  onPressed: chat.sending || input.text.trim().isEmpty ? null : () => _submit(input.text),
-                  icon: const Icon(Icons.send, size: 16),
-                  label: const Text(ChatText.send),
-                ),
-              ],
-            ),
+            listenable: Listenable.merge([chat, auth, input]),
+            builder: (context, _) => signedIn ? _inputRow() : _loginCard(),
           ),
         ],
       ),
+    );
+  }
+
+  // 로그인 전 · 확인 중 · 설정 없음 · 서버 확인 실패: 입력칸 대신 안내
+  Widget _loginCard() {
+    final Widget body;
+    switch (auth.status) {
+      case AuthStatus.checking:
+        body = const Row(
+          children: [
+            SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+            SizedBox(width: 8),
+            Text(ChatText.loginChecking, style: TextStyle(color: AppColors.muted)),
+          ],
+        );
+      case AuthStatus.signedOut:
+        body = Row(
+          children: [
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(ChatText.loginTitle, style: TextStyle(fontWeight: FontWeight.w700)),
+                  SizedBox(height: 2),
+                  Text(ChatText.loginBody, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            FilledButton.icon(
+              onPressed: auth.signIn,
+              icon: const Icon(Icons.login, size: 16),
+              label: const Text(ChatText.signIn),
+            ),
+          ],
+        );
+      default:
+        body = Text(
+          auth.status == AuthStatus.disabled ? ChatText.loginDisabled : ChatText.loginServerError,
+          style: const TextStyle(fontSize: 13),
+        );
+    }
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.line),
+        borderRadius: BorderRadius.circular(AppRadius.card),
+      ),
+      child: body,
+    );
+  }
+
+  Widget _inputRow() {
+    final quota = quotaLabel(chat.freeLeft, hasOwnKey: chat.ownKey.isNotEmpty);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // 남은 무료 횟수 · 본인 키 사용 중 + 키 칸 열고 닫기 + 로그아웃
+        // 칩이 남는 폭을 모두 쓰고, 그래도 좁으면 말줄임으로 줄어듭니다(버튼은 오른쪽 끝에 그대로).
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            if (quota.isEmpty) const SizedBox.shrink(),
+            if (quota.isNotEmpty)
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  decoration: BoxDecoration(color: AppColors.tile, borderRadius: BorderRadius.circular(AppRadius.pill)),
+                  child: Text(
+                    quota,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.primary),
+                  ),
+                ),
+              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextButton.icon(
+                  onPressed: () => setState(() => keyOpen = !keyOpen),
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  icon: const Icon(Icons.key, size: 14),
+                  label: const Text(ChatText.keyButton),
+                ),
+                // 폰 폭에서 칩 글이 잘리지 않게 로그아웃은 아이콘으로 (이름은 툴팁 · 읽어 주기)
+                IconButton(
+                  onPressed: auth.signOut,
+                  tooltip: ChatText.signOut,
+                  visualDensity: VisualDensity.compact,
+                  icon: const Icon(Icons.logout, size: 18),
+                ),
+              ],
+            ),
+          ],
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: input,
+                maxLength: chatMaxText,
+                textInputAction: TextInputAction.send,
+                onSubmitted: _submit,
+                decoration: const InputDecoration(
+                  hintText: ChatText.placeholder,
+                  labelText: ChatText.inputLabel,
+                  floatingLabelBehavior: FloatingLabelBehavior.never,
+                  counterText: '',
+                  isDense: true,
+                ),
+              ),
+            ),
+            if (chat.turns.isNotEmpty)
+              IconButton(tooltip: ChatText.reset, onPressed: chat.reset, icon: const Icon(Icons.restart_alt)),
+            const SizedBox(width: 4),
+            FilledButton.icon(
+              onPressed: chat.sending || input.text.trim().isEmpty ? null : () => _submit(input.text),
+              icon: const Icon(Icons.send, size: 16),
+              label: const Text(ChatText.send),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

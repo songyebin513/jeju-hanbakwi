@@ -1,19 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/controllers/auth_controller.dart';
 import 'package:jeju_hanbakwi/controllers/location_controller.dart';
+import 'package:jeju_hanbakwi/key_store.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/place.dart';
 
 import 'support.dart';
 
 /// 폰 폭으로 앱을 띄웁니다. locate 를 넣으면 챗봇에 "내 위치 쓰기" 버튼이 생깁니다.
-Future<void> pumpApp(WidgetTester tester, FakeApi api, {Locate? locate}) async {
+/// auth 를 넣지 않으면 로그인한 상태(토큰 tok)입니다. keys 는 본인 키를 두는 곳(기본: 비어 있는 메모리).
+Future<void> pumpApp(WidgetTester tester, FakeApi api, {Locate? locate, AuthController? auth, KeyStore? keys}) async {
   tester.view.physicalSize = const Size(400, 2400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(JejuApp(api: api, searchDelay: Duration.zero, locate: locate));
+  await tester.pumpWidget(
+    JejuApp(
+      api: api,
+      searchDelay: Duration.zero,
+      locate: locate,
+      auth: auth ?? signedInAuth(api),
+      keys: keys ?? MemoryKeyStore(),
+    ),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -23,6 +35,8 @@ Future<void> openChat(WidgetTester tester) async {
 }
 
 void main() {
+  loginTests();
+
   testWidgets('챗봇: 머리띠 버튼으로 열고, 예시 질문을 누르면 답 · 기준점 칩 · 거리 붙은 카드가 나온다', (tester) async {
     final api = FakeApi()
       ..reply = ChatReply(
@@ -151,5 +165,90 @@ void main() {
     await tester.tap(retry);
     await tester.pumpAndSettle();
     expect(find.text('300m'), findsOneWidget);
+  });
+}
+
+void loginTests() {
+  testWidgets('챗봇 로그인: 로그인 전에는 입력칸 대신 안내, 예시는 눌리지 않고, 로그인 버튼은 구글 로그인을 부른다', (tester) async {
+    final api = FakeApi();
+    final gateway = FakeAuthGateway();
+    await pumpApp(tester, api, auth: AuthController(api: api, gateway: gateway)..start());
+    await openChat(tester);
+    expect(find.text(ChatText.loginTitle), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    await tester.tap(find.text(ChatText.examples.first));
+    await tester.pumpAndSettle();
+    expect(api.chatCalls, isEmpty);
+
+    await tester.tap(find.text(ChatText.signIn));
+    expect(gateway.signInCalls, 1);
+
+    gateway.emit('new-token'); // 구글에서 돌아옴
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.loginTitle), findsNothing);
+    expect(find.text('무료 3번 남음'), findsOneWidget);
+    expect(api.quotaCalls, ['new-token']);
+  });
+
+  testWidgets('챗봇 로그인: 설정이 없으면 안내만', (tester) async {
+    await pumpApp(tester, FakeApi(), auth: AuthController(api: FakeApi()));
+    await openChat(tester);
+    expect(find.text(ChatText.loginDisabled), findsOneWidget);
+  });
+
+  testWidgets('챗봇 로그인: 서버가 토큰을 확인하지 못하면 안내만 (화면은 죽지 않음)', (tester) async {
+    final down = FakeApi()..failMe = true;
+    await pumpApp(tester, down, auth: signedInAuth(down));
+    await openChat(tester);
+    expect(find.text(ChatText.loginServerError), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('챗봇 로그인: 로그아웃 버튼을 누르면 다시 로그인 안내', (tester) async {
+    await pumpApp(tester, FakeApi());
+    await openChat(tester);
+    await tester.tap(find.byTooltip(ChatText.signOut));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.loginTitle), findsOneWidget);
+  });
+
+  testWidgets('챗봇 무료 3번: 답마다 남은 횟수, 다 쓰면(403) 키 칸이 열리고 키를 넣어 다시 보내면 본인 키로 묻는다', (tester) async {
+    final api = FakeApi()..reply = const ChatReply(mode: 'ai', reply: '추천해요.', freeLeft: 0);
+    final keys = MemoryKeyStore();
+    await pumpApp(tester, api, keys: keys);
+    await openChat(tester);
+    await tester.tap(find.text(ChatText.examples.first));
+    await tester.pumpAndSettle();
+    expect(api.chatCalls.single.token, 'tok');
+    expect(find.text('무료를 모두 썼어요'), findsOneWidget);
+
+    api.chatError = const ApiException('무료 3번을 모두 썼어요. 본인 Gemini API 키를 넣으면 계속 쓸 수 있어요.', statusCode: 403);
+    await tester.enterText(find.byType(TextField), '애월 소품');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, ChatText.send));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.keyTitle), findsWidgets); // 키 칸이 저절로 열림
+
+    final keyField = find.widgetWithText(TextField, ChatText.keyTitle);
+    await tester.enterText(keyField, ' AIzaSyTESTKEY1234 ');
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilledButton, ChatText.keySave));
+    await tester.pumpAndSettle();
+    expect(keys.value, 'AIzaSyTESTKEY1234');
+    expect(find.text('${ChatText.keySaved}: AIza…1234'), findsOneWidget);
+    expect(find.text('내 Gemini 키로 묻는 중'), findsOneWidget);
+
+    api.chatError = null;
+    await tester.tap(find.text(ChatText.resend));
+    await tester.pumpAndSettle();
+    expect(api.chatCalls.last.ownKey, 'AIzaSyTESTKEY1234');
+    expect(find.text(ChatText.keyTitle), findsNothing); // 성공하면 다시 닫힘
+
+    // 지우기: 내 API 키 버튼으로 열고 지우면 저장소도 비워짐
+    await tester.tap(find.text(ChatText.keyButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(ChatText.keyRemove));
+    await tester.pumpAndSettle();
+    expect(keys.value, '');
   });
 }

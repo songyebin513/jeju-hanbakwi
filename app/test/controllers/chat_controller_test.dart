@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/controllers/auth_controller.dart';
 import 'package:jeju_hanbakwi/controllers/chat_controller.dart';
+import 'package:jeju_hanbakwi/key_store.dart';
 import 'package:jeju_hanbakwi/controllers/load_status.dart';
 import 'package:jeju_hanbakwi/controllers/location_controller.dart';
 import 'package:jeju_hanbakwi/controllers/nearby_controller.dart';
@@ -12,6 +15,8 @@ import 'package:jeju_hanbakwi/models/place.dart';
 import '../support.dart';
 
 void main() {
+  quotaTests();
+
   group('ChatController', () {
     test('보내면 방문객 말 → 챗봇 답(가게 · 방식 · 기준점)이 쌓인다', () async {
       final api = FakeApi()
@@ -121,6 +126,91 @@ void main() {
       await c.reload();
       expect(c.status, LoadStatus.error);
       expect(c.error, isNotEmpty);
+    });
+  });
+}
+
+void quotaTests() {
+  group('ChatController 무료 횟수 · 본인 키', () {
+    test('토큰 · 본인 키를 함께 보내고, 답의 남은 횟수를 든다', () async {
+      final api = FakeApi();
+      final c = ChatController(api: api)
+        ..token = 'tok'
+        ..ownKey = 'my-key';
+      c.send('애월');
+      await pumpEventQueue();
+      expect(api.chatCalls.single.token, 'tok');
+      expect(api.chatCalls.single.ownKey, 'my-key');
+      expect(c.freeLeft, 2);
+    });
+
+    test('403 이면 키가 필요하고 남은 무료는 0, 400(틀린 키)도 키가 필요', () async {
+      final api = FakeApi()..chatError = const ApiException('무료 끝', statusCode: 403);
+      final c = ChatController(api: api);
+      c.send('애월');
+      await pumpEventQueue();
+      expect(c.needKey, isTrue);
+      expect(c.freeLeft, 0);
+      expect(c.error, '무료 끝');
+
+      api.chatError = const ApiException('키가 올바르지 않아요', statusCode: 400);
+      final d = ChatController(api: api);
+      d.send('애월');
+      await pumpEventQueue();
+      expect(d.needKey, isTrue);
+      expect(d.freeLeft, isNull);
+
+      api.chatError = const ApiException('너무 자주', statusCode: 429);
+      final e = ChatController(api: api);
+      e.send('애월');
+      await pumpEventQueue();
+      expect(e.needKey, isFalse); // 1분 제한은 키와 상관없음
+    });
+
+    test('loadQuota 는 토큰이 있을 때만, loadKey · saveKey 는 저장소를 쓴다', () async {
+      final api = FakeApi()..quota = const ChatQuota(freeLimit: 3, freeLeft: 1);
+      final keys = MemoryKeyStore('saved');
+      final c = ChatController(api: api, keys: keys);
+      await c.loadQuota();
+      expect(api.quotaCalls, isEmpty);
+      c.token = 'tok';
+      await c.loadQuota();
+      expect(c.freeLeft, 1);
+
+      await c.loadKey();
+      expect(c.ownKey, 'saved');
+      await c.saveKey('');
+      expect(keys.value, '');
+      expect(c.ownKey, '');
+    });
+  });
+
+  group('AuthController', () {
+    test('설정이 없으면 disabled', () {
+      expect(AuthController(api: FakeApi()).status, AuthStatus.disabled);
+    });
+
+    test('토큰이 오면 서버(/me)로 확인한 뒤 signedIn, 로그아웃하면 signedOut', () async {
+      final gateway = FakeAuthGateway('tok');
+      final auth = AuthController(api: FakeApi(), gateway: gateway);
+      expect(auth.status, AuthStatus.checking);
+      auth.start();
+      await pumpEventQueue();
+      expect(auth.status, AuthStatus.signedIn);
+      expect(auth.token, 'tok');
+      expect(auth.email, 'me@example.com');
+
+      await auth.signOut();
+      await pumpEventQueue();
+      expect(auth.status, AuthStatus.signedOut);
+      expect(auth.token, isNull);
+    });
+
+    test('서버가 토큰을 확인하지 못하면 serverError (토큰을 쓰지 않음)', () async {
+      final auth = AuthController(api: FakeApi()..failMe = true, gateway: FakeAuthGateway('tok'))..start();
+      await pumpEventQueue();
+      expect(auth.status, AuthStatus.serverError);
+      expect(auth.token, isNull);
     });
   });
 }
