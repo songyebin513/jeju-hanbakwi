@@ -36,6 +36,27 @@ void main() {
     expect(page.items.single.name, '섬조각');
   });
 
+  test('getAreaCounts: 종류 · 이름만 보내고("전체" · 빈 검색어 빼고) 지역별 수를 읽는다', () async {
+    final seen = <Uri>[];
+    final api = apiWith((req) async {
+      seen.add(req.url);
+      return jsonResponse({
+        'items': [
+          {'area': '제주시 애월읍', 'count': 81},
+        ],
+        'total': 81,
+      });
+    });
+    final counts = await api.getAreaCounts();
+    expect(seen.last.path, '/places/areas');
+    expect(seen.last.queryParameters, isEmpty);
+    expect(counts.single.area, '제주시 애월읍');
+    expect(counts.single.count, 81);
+
+    await api.getAreaCounts(category: '공방', q: ' 귤 ');
+    expect(seen.last.queryParameters, {'category': '공방', 'q': '귤'});
+  });
+
   test('서버 오류의 detail 을 한국어 메시지로 꺼낸다', () async {
     final api = apiWith((req) async => jsonResponse({'detail': '가게를 찾을 수 없어요'}, 404));
     await expectLater(

@@ -139,3 +139,13 @@ class PlacePage {
     );
   }
 }
+
+/// 지역 지도의 한 지역: 이름과 가게 수 (GET /places/areas 의 items 하나)
+class AreaCount {
+  final String area;
+  final int count;
+  const AreaCount({required this.area, required this.count});
+
+  factory AreaCount.fromJson(Map<String, dynamic> json) =>
+      AreaCount(area: (json['area'] ?? '') as String, count: (json['count'] as num?)?.toInt() ?? 0);
+}

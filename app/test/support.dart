@@ -50,11 +50,14 @@ Place placeOf(String id, [String? name]) => Place.fromJson(placeJson(id: id, nam
 
 /// 서버 없이 화면·컨트롤러를 시험하는 가짜 ApiClient. 어떤 조건으로 불렸는지 기록합니다.
 class FakeApi extends ApiClient {
-  FakeApi({this.places = const [], this.failPlaces = false})
+  FakeApi({this.places = const [], this.failPlaces = false, this.areaCounts = const [], this.failAreas = false})
     : super(baseUrl: 'http://fake');
 
   List<Place> places; // 서버에 있는 실제 가게 전부(조건과 상관없이 쪽만 나눠 돌려줌)
   bool failPlaces;
+  List<AreaCount> areaCounts; // 지역 지도에 돌려줄 지역별 수
+  bool failAreas;
+  final areaCalls = <({String category, String q})>[];
   final placeCalls = <({String category, String area, String q, int page})>[];
 
   /// gated 를 켜면 getPlaces 가 테스트가 풀어 줄 때까지 기다립니다(응답 순서 시험용).
@@ -62,6 +65,13 @@ class FakeApi extends ApiClient {
   final pending = <Completer<PlacePage>>[];
 
   static const offline = ApiException('서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.');
+
+  @override
+  Future<List<AreaCount>> getAreaCounts({String category = '전체', String q = ''}) async {
+    areaCalls.add((category: category, q: q));
+    if (failAreas) throw offline;
+    return areaCounts;
+  }
 
   @override
   Future<PlacePage> getPlaces({

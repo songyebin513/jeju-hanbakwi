@@ -43,6 +43,17 @@ class ApiClient {
     return PlacePage.fromJson(await _get('/places', query: query) as Map<String, dynamic>);
   }
 
+  /// 지역 지도: 13개 지역의 가게 수(0곳 포함). 종류 · 이름 조건만 쓰고 지역은 거르지 않습니다. (GET /places/areas)
+  Future<List<AreaCount>> getAreaCounts({String category = '전체', String q = ''}) async {
+    final word = q.trim();
+    final query = {
+      if (category.isNotEmpty && category != '전체') 'category': category,
+      if (word.isNotEmpty) 'q': word,
+    };
+    final json = await _get('/places/areas', query: query) as Map<String, dynamic>;
+    return [for (final e in (json['items'] as List? ?? const [])) AreaCount.fromJson(e as Map<String, dynamic>)];
+  }
+
   // ---- 공통 처리 ----
 
   Future<dynamic> _get(String path, {Map<String, String>? query}) async {

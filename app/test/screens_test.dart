@@ -99,9 +99,53 @@ void main() {
     expect(find.text(PlaceText.detailsItems), findsNothing);
   });
 
+  testWidgets('지역 지도: 지역별 수를 보여 주고, 지역을 누르면 그 지역으로 거르고 다시 누르면 전체 지역', (tester) async {
+    final api = FakeApi(
+      places: manyPlaces(3),
+      areaCounts: const [
+        AreaCount(area: '제주시 시내', count: 116),
+        AreaCount(area: '제주시 애월읍', count: 81),
+      ],
+    );
+    await pumpApp(tester, api);
+    expect(find.text(PlaceText.areaMapTitle), findsOneWidget);
+    expect(find.bySemanticsLabel(PlaceText.areaMapLabel('애월', 81, false)), findsOneWidget);
+    expect(find.text('116'), findsOneWidget); // 동그라미 안의 수
+
+    await tester.tap(find.text('애월'));
+    await tester.pumpAndSettle();
+    expect(api.placeCalls.last.area, '제주시 애월읍');
+    expect(find.bySemanticsLabel(PlaceText.areaMapLabel('애월', 81, true)), findsOneWidget);
+
+    await tester.tap(find.text('애월'));
+    await tester.pumpAndSettle();
+    expect(api.placeCalls.last.area, '전체 지역');
+  });
+
+  testWidgets('지역 지도: 종류 칩을 바꾸면 그 종류로 지역별 수를 다시 받는다', (tester) async {
+    final api = FakeApi(places: manyPlaces(3));
+    await pumpApp(tester, api);
+    await tester.tap(find.widgetWithText(ChoiceChip, '공방').last);
+    await tester.pumpAndSettle();
+    expect(api.areaCalls.last.category, '공방');
+  });
+
+  testWidgets('지역 지도: 서버가 꺼져 있어도 지도 칸에만 오류가 나고 목록은 그대로', (tester) async {
+    await pumpApp(tester, FakeApi(places: manyPlaces(3), failAreas: true));
+    expect(find.text(PlaceText.areaMapError), findsOneWidget);
+    expect(find.text(PlaceText.count(3)), findsOneWidget);
+  });
+
   testWidgets('넓은 화면: 카드가 여러 열로 그려지고 왼쪽 메뉴가 없다', (tester) async {
     await pumpApp(tester, FakeApi(places: manyPlaces(6)), size: const Size(1280, 900));
     expect(find.byType(NavigationRail), findsNothing);
+    // 지역 지도 아래에 있는 카드까지 내려 봅니다
+    final list = find.descendant(
+      of: find.byType(PlacesScreen),
+      matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down),
+    );
+    await tester.drag(list, const Offset(0, -700));
+    await tester.pumpAndSettle();
     final cards = find.byType(PlaceCard);
     expect(cards, findsWidgets);
     // 첫 두 카드가 한 줄(같은 높이)에 놓입니다

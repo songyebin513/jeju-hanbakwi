@@ -23,6 +23,9 @@ class PlacesController extends ChangeNotifier with SafeNotifier {
   String q = ''; // 입력창에 보이는 글자
   String _searchQ = ''; // 실제로 서버에 보내는 글자 (입력이 멈춘 뒤)
 
+  /// 지역 지도도 목록과 같은 검색어(입력이 멈춘 뒤의 값)로 셉니다.
+  String get searchQ => _searchQ;
+
   List<Place> items = [];
   int total = 0;
   int _page = 1;

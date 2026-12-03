@@ -43,6 +43,13 @@ class PlaceText {
   static String detailsSummaryNote(String date) => '$date에 웹 자료를 읽고 요약했어요. 가격·영업시간은 바뀔 수 있으니 가기 전에 확인하세요.';
   static const String noDetails = '아직 분위기 · 파는 것을 정리하지 못한 가게예요. 영업시간과 파는 물건은 카카오맵에서 확인해 주세요.';
   static const String close = '닫기';
+
+  // 지역 칩 아래 "제주 지역 지도" (가게 주소를 좌표로 바꾸지 않은 개략도) — 웹과 같은 글
+  static const String areaMapTitle = '지역 지도';
+  static const String areaMapNote = '지역마다 가게 수를 보여 주는 개략도예요. 실제 경계 · 거리와 달라요. 지역을 누르면 그 지역 가게만 보여요.';
+  static String areaMapLabel(String short, int count, bool active) =>
+      '$short ${thousands(count)}곳${active ? ' (선택됨, 다시 누르면 전체 지역)' : ''}';
+  static const String areaMapError = '지역별 가게 수를 불러오지 못했어요';
 }
 
 /// 1234 → "1,234" (웹의 toLocaleString("ko-KR") 과 같은 모양)

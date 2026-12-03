@@ -2,20 +2,26 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../brand.dart';
+import '../controllers/area_counts_controller.dart';
 import '../controllers/places_controller.dart';
 import '../controllers/load_status.dart';
 import '../places.dart';
 import '../theme.dart';
+import '../widgets/area_map.dart';
 import '../widgets/choice_chips.dart';
 import '../widgets/hero_panel.dart';
 import '../widgets/place_card.dart';
 import '../widgets/state_views.dart';
 
-/// 실제 가게 목록 화면: [머리 판(제목 · 출처 · 검색)] → [종류 칩] [지역 칩] → [개수] → [가게 카드] → [더 보기]
+/// 실제 가게 목록 화면: [머리 판(제목 · 출처 · 검색)] → [종류 칩] [지역 칩] → [지역 지도] → [개수] → [가게 카드] → [더 보기]
 /// 화면은 그리기만 하고, 상태·불러오기는 PlacesController, 서버 호출은 api_client, 계산은 places.dart 가 맡습니다.
 /// 불러오는 중 · 오류(서버 꺼짐) · 결과 없음 · 더 불러오기 실패 상태를 모두 보여 줍니다.
 class PlacesScreen extends StatefulWidget {
-  const PlacesScreen({super.key, required this.api, this.searchDelay = const Duration(milliseconds: 300)});
+  const PlacesScreen({
+    super.key,
+    required this.api,
+    this.searchDelay = const Duration(milliseconds: 300),
+  });
   final ApiClient api;
   final Duration searchDelay;
 
@@ -24,11 +30,30 @@ class PlacesScreen extends StatefulWidget {
 }
 
 class _PlacesScreenState extends State<PlacesScreen> {
-  late final PlacesController place = PlacesController(api: widget.api, searchDelay: widget.searchDelay)..reload();
+  late final PlacesController place = PlacesController(
+    api: widget.api,
+    searchDelay: widget.searchDelay,
+  )..reload();
+  late final AreaCountsController areaCounts = AreaCountsController(
+    api: widget.api,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    // 목록의 종류 · 검색어가 바뀌면 지역 지도도 다시 셉니다 (같으면 다시 부르지 않음)
+    _followPlace();
+    place.addListener(_followPlace);
+  }
+
+  void _followPlace() =>
+      areaCounts.follow(category: place.category, q: place.searchQ);
 
   @override
   void dispose() {
+    place.removeListener(_followPlace);
     place.dispose();
+    areaCounts.dispose();
     super.dispose();
   }
 
@@ -37,7 +62,8 @@ class _PlacesScreenState extends State<PlacesScreen> {
     return ListenableBuilder(
       listenable: place,
       builder: (context, _) {
-        final ready = place.status == LoadStatus.ready && place.items.isNotEmpty;
+        final ready =
+            place.status == LoadStatus.ready && place.items.isNotEmpty;
         return CustomScrollView(
           slivers: [
             SliverPadding(
@@ -71,8 +97,16 @@ class _PlacesScreenState extends State<PlacesScreen> {
                         value: place.area,
                         onChanged: place.setArea,
                       ),
+                      const SizedBox(height: 20),
+                      // 지역 아래 지도(개략도): 지역마다 가게 수, 누르면 지역 칩과 같이 그 지역으로 거릅니다
+                      AreaMap(
+                        counts: areaCounts,
+                        area: place.area,
+                        onSelect: place.setArea,
+                      ),
                       const SizedBox(height: 24),
-                      if (place.status == LoadStatus.loading) const LoadingView(message: PlaceText.loading),
+                      if (place.status == LoadStatus.loading)
+                        const LoadingView(message: PlaceText.loading),
                       if (place.status == LoadStatus.error)
                         MessageBox(
                           error: true,
@@ -81,7 +115,8 @@ class _PlacesScreenState extends State<PlacesScreen> {
                           actionLabel: PlaceText.retry,
                           onAction: place.reload,
                         ),
-                      if (place.status == LoadStatus.ready && place.items.isEmpty)
+                      if (place.status == LoadStatus.ready &&
+                          place.items.isEmpty)
                         MessageBox(
                           title: PlaceText.emptyTitle,
                           message: PlaceText.emptyHint,
@@ -98,11 +133,20 @@ class _PlacesScreenState extends State<PlacesScreen> {
                             children: [
                               Text(
                                 PlaceText.count(place.total),
-                                style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                               Text(
-                                PlaceText.shown(place.items.length, place.total),
-                                style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                                PlaceText.shown(
+                                  place.items.length,
+                                  place.total,
+                                ),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  color: AppColors.muted,
+                                ),
                               ),
                             ],
                           ),
@@ -120,7 +164,8 @@ class _PlacesScreenState extends State<PlacesScreen> {
                   itemBuilder: (context, i) => PlaceCard(place: place.items[i]),
                 ),
               ),
-            if (ready && place.hasMore) SliverToBoxAdapter(child: _MoreButton(place: place)),
+            if (ready && place.hasMore)
+              SliverToBoxAdapter(child: _MoreButton(place: place)),
             const SliverPadding(
               padding: EdgeInsets.fromLTRB(16, 24, 16, 32),
               sliver: SliverToBoxAdapter(
@@ -161,10 +206,18 @@ class _MoreButton extends StatelessWidget {
               ),
             ),
           place.loadingMore
-              ? const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2.5))
+              ? const SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                )
               : FilledButton(
                   onPressed: place.loadMore,
-                  child: Text(place.moreError.isNotEmpty ? PlaceText.retry : PlaceText.more),
+                  child: Text(
+                    place.moreError.isNotEmpty
+                        ? PlaceText.retry
+                        : PlaceText.more,
+                  ),
                 ),
         ],
       ),
