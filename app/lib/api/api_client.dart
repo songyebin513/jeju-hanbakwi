@@ -5,7 +5,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../chat.dart';
 import '../config.dart';
+import '../models/chat.dart';
 import '../models/place.dart';
 import '../places.dart';
 
@@ -54,14 +56,39 @@ class ApiClient {
     return [for (final e in (json['items'] as List? ?? const [])) AreaCount.fromJson(e as Map<String, dynamic>)];
   }
 
+  /// 이 가게에서 가까운 다른 가게(직선 거리 순). 좌표가 없는 가게면 서버를 부르지 않고 빈 목록. (GET /places/nearby)
+  Future<NearbyList> getNearbyPlaces(Place place) async {
+    final query = nearbyQuery(place);
+    if (query == null) return const NearbyList(items: [], total: 0);
+    return NearbyList.fromJson(await _get('/places/nearby', query: query) as Map<String, dynamic>);
+  }
+
+  /// 가게 추천 챗봇. 대화 전체(+ 켰으면 내 위치)를 보내면 답 글과 DB 에 있는 가게 0~5곳이 옵니다.
+  /// 서버는 대화도 위치도 저장하지 않습니다. (POST /chat)
+  Future<ChatReply> postChat(List<ChatTurn> turns, {ChatLocation? location}) async {
+    final body = jsonEncode(chatPayload(turns, location));
+    return ChatReply.fromJson(await _post('/chat', body) as Map<String, dynamic>);
+  }
+
   // ---- 공통 처리 ----
 
-  Future<dynamic> _get(String path, {Map<String, String>? query}) async {
+  Future<dynamic> _get(String path, {Map<String, String>? query}) {
     final uri = Uri.parse('$baseUrl$path').replace(queryParameters: (query == null || query.isEmpty) ? null : query);
+    return _send(() => _client.get(uri, headers: {'Accept': 'application/json'}));
+  }
 
+  Future<dynamic> _post(String path, String body) {
+    final uri = Uri.parse('$baseUrl$path');
+    const headers = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8'};
+    return _send(() => _client.post(uri, headers: headers, body: body));
+  }
+
+  /// 모든 요청이 지나가는 한 곳. 오류 처리를 여기서 한 번만 합니다.
+  Future<dynamic> _send(Future<http.Response> Function() call) async {
     final http.Response response;
     try {
-      response = await _client.get(uri, headers: {'Accept': 'application/json'}).timeout(const Duration(seconds: 30));
+      // 챗봇은 AI 가 바쁘면 한 번 더 물어 오래 걸릴 수 있어 넉넉히 기다립니다.
+      response = await call().timeout(const Duration(seconds: 45));
     } catch (_) {
       // 서버가 꺼져 있거나 주소가 틀린 경우. 앱이 죽지 않고 안내 문구를 보여 주게 합니다.
       throw const ApiException('서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.');

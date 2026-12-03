@@ -49,6 +49,54 @@ class PlaceText {
   static String areaMapLabel(String short, int count, bool active) =>
       '$short ${thousands(count)}곳${active ? ' (선택됨, 다시 누르면 전체 지역)' : ''}';
   static const String areaMapError = '지역별 가게 수를 불러오지 못했어요';
+
+  // 시트 아래 "이 근처 다른 가게" (가게 주소를 브이월드로 바꾼 좌표 사이의 직선 거리) — 웹과 같은 글
+  static const String nearbyTitle = '이 근처 다른 가게';
+  static const String nearbyLoading = '가까운 가게를 찾는 중이에요...';
+  static const String nearbyEmpty = '5km 안에 다른 가게가 없어요.';
+  static const String nearbyNoCoords = '이 가게는 위치 정보가 없어 근처 가게를 찾을 수 없어요.';
+  static const String nearbyError = '근처 가게를 불러오지 못했어요';
+  static const String nearbyNote = '거리는 직선 거리예요. 걷거나 차로 가는 길은 더 길 수 있어요.';
+  static const String coordsCredit = '위치: 브이월드(국토교통부) 주소 좌표';
+}
+
+/// 가게 추천 챗봇 화면의 문구 (웹의 CHAT_TEXT 와 같은 글)
+class ChatText {
+  static const String navLink = '챗봇에게 묻기';
+  static const String title = '어디 갈지 물어보세요';
+  static const String description =
+      '원하는 분위기, 사고 싶은 것, 만들어 보고 싶은 것, 보고 싶은 것, 가려는 곳을 말하면 그 근처의 실제 가게를 골라 드려요.';
+  static const String greeting =
+      '안녕하세요! 제주 소품샵 · 기념품샵 · 공방 · 전시를 골라 드리는 챗봇이에요. 어떤 하루를 보내고 싶으세요?';
+  // 처음 화면에서 눌러 바로 보낼 수 있는 예시 질문 (분위기 · 사기 · 만들기 · 보기 · 근처)
+  static const List<String> examples = [
+    '바다 느낌 나는 조용한 소품샵 추천해 주세요',
+    '부모님 선물로 살 제주 기념품 어디가 좋아요?',
+    '애월에서 향수나 도자기 만들기 체험하고 싶어요',
+    '비 오는 날 볼 만한 전시 알려 주세요',
+    '성산일출봉 가는데 근처에 들를 만한 곳 있어요?',
+  ];
+  static const String placeholder = '예: 협재해수욕장 근처에서 귤 소품 사고 싶어요';
+  static const String inputLabel = '챗봇에게 보낼 말';
+  static const String send = '보내기';
+  static const String sending = '가게를 고르는 중이에요...';
+  static const String ruleBadge = '간단 추천';
+  static const String ruleHint = 'AI 를 쓸 수 없어 낱말로만 고른 추천이에요.';
+  static const String errorTitle = '답을 받지 못했어요';
+  static const String resend = '다시 보내기';
+  static const String reset = '처음부터';
+  // "내 위치 쓰기": 켜면 관광지 이름 없이 "근처"라고만 해도 지금 있는 곳 기준으로 골라요
+  static const String locationOff = '내 위치 쓰기';
+  static const String locationAsking = '위치를 확인하는 중...';
+  static const String locationOn = '내 위치 기준 켜짐';
+  static const String locationTurnOff = '내 위치 끄기';
+  static const String locationHint = '위치는 거리를 재는 데만 쓰고 저장하지 않아요. 제주 밖이면 쓰지 않아요.';
+  static const String locationDenied = '위치 사용을 허용하지 않았어요. 설정에서 허용하거나 가려는 곳 이름을 말해 주세요.';
+  static const String locationFailed = '위치를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+  static const String locationUnsupported = '이 기기는 위치 확인을 지원하지 않아요.';
+  static const String distanceNote = '거리는 직선 거리예요.';
+  static const String note =
+      '추천은 카카오맵에서 모은 가게 549곳 안에서만 해요. 가격 · 영업시간은 바뀔 수 있으니 가기 전에 카카오맵에서 확인하세요.';
 }
 
 /// 1234 → "1,234" (웹의 toLocaleString("ko-KR") 과 같은 모양)

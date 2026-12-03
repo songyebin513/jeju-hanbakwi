@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:jeju_hanbakwi/api/api_client.dart';
+import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/place.dart';
 
 /// 테스트용 실제 가게 JSON (docs/api.md 의 Place 모양)
@@ -10,7 +11,13 @@ Map<String, dynamic> placeJson({
   String category = '소품샵',
   bool photo = false,
   bool details = false,
+  double? lat,
+  double? lng,
+  double? distanceKm,
 }) => {
+  'lat': lat,
+  'lng': lng,
+  if (distanceKm != null) 'distance_km': distanceKm,
   'id': id,
   'name': name,
   'category': category,
@@ -52,6 +59,32 @@ Place placeOf(String id, [String? name]) => Place.fromJson(placeJson(id: id, nam
 class FakeApi extends ApiClient {
   FakeApi({this.places = const [], this.failPlaces = false, this.areaCounts = const [], this.failAreas = false})
     : super(baseUrl: 'http://fake');
+
+  // 근처 가게: 어떤 가게 기준으로 불렸는지 기록하고 nearby 를 돌려줍니다.
+  List<Place> nearby = [];
+  bool failNearby = false;
+  final nearbyCalls = <String>[];
+
+  @override
+  Future<NearbyList> getNearbyPlaces(Place place) async {
+    nearbyCalls.add(place.id);
+    if (failNearby) throw offline;
+    return NearbyList(items: nearby, total: nearby.length);
+  }
+
+  // 챗봇: 보낸 대화 · 위치를 기록하고 reply 를 돌려줍니다. chatGate 를 넣으면 테스트가 풀어 줄 때까지 기다립니다.
+  ChatReply reply = const ChatReply(mode: 'ai', reply: '추천해 드릴게요.');
+  bool failChat = false;
+  Completer<void>? chatGate;
+  final chatCalls = <({List<ChatTurn> turns, ChatLocation? location})>[];
+
+  @override
+  Future<ChatReply> postChat(List<ChatTurn> turns, {ChatLocation? location}) async {
+    chatCalls.add((turns: turns, location: location));
+    if (chatGate != null) await chatGate!.future;
+    if (failChat) throw offline;
+    return reply;
+  }
 
   List<Place> places; // 서버에 있는 실제 가게 전부(조건과 상관없이 쪽만 나눠 돌려줌)
   bool failPlaces;

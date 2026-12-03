@@ -160,7 +160,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: CardGrid(
                   count: place.items.length,
-                  itemBuilder: (context, i) => PlaceCard(place: place.items[i]),
+                  itemBuilder: (context, i) => PlaceCard(place: place.items[i], api: widget.api),
                 ),
               ),
             if (ready && place.hasMore)

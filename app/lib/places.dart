@@ -61,3 +61,22 @@ String koreanDate(String iso) {
   if (match == null) return iso;
   return '${match[1]}년 ${int.parse(match[2]!)}월 ${int.parse(match[3]!)}일';
 }
+
+/// 시트의 "이 근처 다른 가게": 이 반경(km) 안에서 가까운 순으로 이만큼
+const nearbyRadiusKm = 5;
+const nearbyLimit = 5;
+
+/// 가게 기준 근처 찾기 쿼리. 좌표가 없는 가게면 null (찾지 않음)
+Map<String, String>? nearbyQuery(Place place, {num radiusKm = nearbyRadiusKm, int limit = nearbyLimit}) {
+  if (!place.hasCoords) return null;
+  return {
+    'lat': '${place.lat}',
+    'lng': '${place.lng}',
+    'exclude': place.id,
+    'radius_km': '$radiusKm',
+    'limit': '$limit',
+  };
+}
+
+/// 0.2 → "200m", 1.25 → "1.3km" (서버가 소수 첫째 자리로 줍니다. 웹의 formatDistance 와 같음)
+String formatDistance(double km) => km < 1 ? '${(km * 1000).round()}m' : '${km.toStringAsFixed(1)}km';

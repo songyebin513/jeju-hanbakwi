@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../api/api_client.dart';
 import '../brand.dart';
 import '../models/place.dart';
 import '../open_link.dart';
@@ -15,8 +16,9 @@ import 'place_sheet.dart';
 /// 사진은 자유 이용 라이선스를 확인한 공개 사진만 쓰고 출처를 바로 아래에 보여 줍니다.
 /// 사진이 없으면 종류별 색 판 + 아이콘을 그립니다(카카오맵 사진은 저작권 때문에 가져오지 않음).
 class PlaceCard extends StatelessWidget {
-  const PlaceCard({super.key, required this.place});
+  const PlaceCard({super.key, required this.place, required this.api});
   final Place place;
+  final ApiClient api; // 시트의 "이 근처 다른 가게"를 받아 오는 데 씁니다
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +29,7 @@ class PlaceCard extends StatelessWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => showPlaceSheet(context, place),
+        onTap: () => showPlaceSheet(context, place, api),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -130,6 +132,16 @@ class PlaceCard extends StatelessWidget {
                             color: AppColors.muted,
                           ),
                         ),
+                        // 챗봇이 기준점(관광지 · 내 위치)에서 거리를 잰 경우에만
+                        if (place.distanceKm != null)
+                          Text(
+                            formatDistance(place.distanceKm!),
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                            ),
+                          ),
                       ],
                     ),
                     const SizedBox(height: 8),

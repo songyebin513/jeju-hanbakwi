@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 
+import '../api/api_client.dart';
 import '../brand.dart';
 import '../models/place.dart';
 import '../open_link.dart';
 import '../places.dart';
 import '../theme.dart';
 import 'kind_style.dart';
+import 'nearby_places.dart';
 import 'photo_view.dart';
 
 /// 실제 가게 카드를 누르면 아래에서 올라오는 시트. (웹의 PlaceSheet)
 /// [머리 판: 종류 그림 · 종류 · 업종 · 이름 · 주소] → [공개 사진] → 들어서면 이런 느낌 → 이런 걸 팔아요(가격)
-/// → 머무는 시간 · 알고 가면 좋아요 → 요약 안내와 출처 → 카카오맵에서 보기
+/// → 머무는 시간 · 알고 가면 좋아요 → 요약 안내와 출처 → 카카오맵에서 보기 → 이 근처 다른 가게
 /// 실제 가게라 웹 자료를 요약한 것임을 항상 밝히고, 모은 날짜와 출처 링크를 함께 보여 줍니다.
-Future<void> showPlaceSheet(BuildContext context, Place place) {
+/// [api] 는 "이 근처 다른 가게"를 받아 오는 데 씁니다.
+Future<void> showPlaceSheet(BuildContext context, Place place, ApiClient api) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -27,16 +30,30 @@ Future<void> showPlaceSheet(BuildContext context, Place place) {
       initialChildSize: 0.85,
       minChildSize: 0.4,
       maxChildSize: 1,
-      builder: (context, scroll) =>
-          PlaceSheetBody(place: place, scroll: scroll),
+      builder: (context, scroll) => PlaceSheetBody(place: place, api: api, scroll: scroll),
     ),
   );
 }
 
-class PlaceSheetBody extends StatelessWidget {
-  const PlaceSheetBody({super.key, required this.place, this.scroll});
+/// 시트 내용. "이 근처 다른 가게"를 누르면 시트를 닫지 않고 그 가게로 바꾼 뒤 맨 위로 올립니다.
+class PlaceSheetBody extends StatefulWidget {
+  const PlaceSheetBody({super.key, required this.place, required this.api, this.scroll});
   final Place place;
+  final ApiClient api;
   final ScrollController? scroll;
+
+  @override
+  State<PlaceSheetBody> createState() => _PlaceSheetBodyState();
+}
+
+class _PlaceSheetBodyState extends State<PlaceSheetBody> {
+  late Place place = widget.place;
+
+  void _open(Place next) {
+    setState(() => place = next);
+    final scroll = widget.scroll;
+    if (scroll != null && scroll.hasClients) scroll.jumpTo(0);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +62,7 @@ class PlaceSheetBody extends StatelessWidget {
     final photo = place.photo;
 
     return ListView(
-      controller: scroll,
+      controller: widget.scroll,
       padding: EdgeInsets.zero,
       children: [
         // 머리: 종류 색 판 위에 아이콘 · 종류와 업종 · 이름 · 주소
@@ -180,6 +197,9 @@ class PlaceSheetBody extends StatelessWidget {
                   label: const Text(PlaceText.openMap),
                 ),
               ],
+              const SizedBox(height: 24),
+              // 가게가 바뀌면 key 가 바뀌어 근처 목록을 새로 받습니다
+              NearbyPlaces(key: ValueKey(place.id), place: place, api: widget.api, onOpen: _open),
             ],
           ),
         ),

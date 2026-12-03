@@ -12,6 +12,9 @@ class Place {
   final Photo? photo; // 대부분 null. 그때는 종류별 그림 판을 그립니다.
   final PlaceDetails?
   details; // 웹 자료를 읽고 요약한 분위기 · 파는 것 · 가격 (출처 포함). 자료가 없는 곳은 null.
+  final double? lat; // 브이월드(국토교통부) 지오코더로 주소를 바꾼 건물 위치. 없으면 null.
+  final double? lng;
+  final double? distanceKm; // 근처 찾기 · 챗봇 기준점에서의 직선 거리(km). 그 밖의 목록에는 없음.
 
   const Place({
     required this.id,
@@ -23,6 +26,9 @@ class Place {
     required this.kakaoUrl,
     this.photo,
     this.details,
+    this.lat,
+    this.lng,
+    this.distanceKm,
   });
 
   factory Place.fromJson(Map<String, dynamic> json) => Place(
@@ -35,7 +41,12 @@ class Place {
     kakaoUrl: (json['kakao_url'] ?? '') as String,
     photo: Photo.fromJsonOrNull(json['photo']),
     details: PlaceDetails.fromJsonOrNull(json['details']),
+    lat: (json['lat'] as num?)?.toDouble(),
+    lng: (json['lng'] as num?)?.toDouble(),
+    distanceKm: (json['distance_km'] as num?)?.toDouble(),
   );
+
+  bool get hasCoords => lat != null && lng != null;
 }
 
 /// 웹 자료를 직접 읽고 요약한 분위기 · 파는 것 · 가격(docs/api.md 의 Place.details).
@@ -148,4 +159,16 @@ class AreaCount {
 
   factory AreaCount.fromJson(Map<String, dynamic> json) =>
       AreaCount(area: (json['area'] ?? '') as String, count: (json['count'] as num?)?.toInt() ?? 0);
+}
+
+/// GET /places/nearby 의 응답 (total: 반경 안 전체 수)
+class NearbyList {
+  final List<Place> items;
+  final int total;
+  const NearbyList({required this.items, required this.total});
+
+  factory NearbyList.fromJson(Map<String, dynamic> json) {
+    final items = [for (final e in (json['items'] as List? ?? const [])) Place.fromJson(e as Map<String, dynamic>)];
+    return NearbyList(items: items, total: (json['total'] as num?)?.toInt() ?? items.length);
+  }
 }
