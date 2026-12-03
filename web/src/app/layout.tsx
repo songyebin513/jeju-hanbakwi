@@ -30,7 +30,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {/* 한글은 기울인 세리프가 어색해 보여, 본문과 같은 Pretendard 로 곧게 · 자간을 살짝 넓혀 깔끔하게 */}
             {/* 구글 로그인은 켜지 않기로 해서 로그인 버튼 자리는 비워 둡니다 (components/AuthButton.tsx 는 나중을 위해 남김) */}
             <div className="flex min-w-0 items-center gap-3 pl-3">
-              <span className="hidden truncate text-xs font-medium tracking-wide text-sand/75 sm:block sm:text-sm">{BRAND.tagline}</span>
+              {/* 소개 글도 첫 화면으로 가는 버튼. 챗봇 버튼과 짝이 되게 테두리만 있는 알약 모양으로 둡니다. */}
+              <Link
+                href="/"
+                className="hidden truncate rounded-pill border border-sand/40 px-4 py-1.5 text-xs font-medium tracking-wide text-sand/85 hover:border-sand hover:text-sand sm:block sm:text-sm"
+              >
+                {BRAND.tagline}
+              </Link>
               <Link href="/chat" className="shrink-0 rounded-pill bg-primary px-4 py-1.5 text-sm font-semibold text-sand hover:bg-primary-dark">
                 {CHAT_TEXT.navLink}
               </Link>
