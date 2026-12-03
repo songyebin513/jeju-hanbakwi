@@ -32,8 +32,8 @@ class AppColors {
 
 /// 잡지처럼 각진 판. 버튼·칩만 알약 모양으로 둡니다.
 class AppRadius {
-  static const double card = 6;
-  static const double hero = 8; // 큰 머리 판 · 시트처럼 넓은 판
+  static const double card = 0; // 웹과 같이 각진 카드
+  static const double hero = 0; // 머리 그림 · 시트처럼 넓은 판
   static const double pill = 999;
 }
 

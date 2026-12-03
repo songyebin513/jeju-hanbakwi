@@ -139,12 +139,12 @@ void main() {
   testWidgets('넓은 화면: 카드가 여러 열로 그려지고 왼쪽 메뉴가 없다', (tester) async {
     await pumpApp(tester, FakeApi(places: manyPlaces(6)), size: const Size(1280, 900));
     expect(find.byType(NavigationRail), findsNothing);
-    // 지역 지도 아래에 있는 카드까지 내려 봅니다
+    // 지역 지도 아래에 있는 카드까지 내려 봅니다 (머리 그림 · 큰 제목이 높아 넉넉히)
     final list = find.descendant(
       of: find.byType(PlacesScreen),
       matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down),
     );
-    await tester.drag(list, const Offset(0, -700));
+    await tester.drag(list, const Offset(0, -1400));
     await tester.pumpAndSettle();
     final cards = find.byType(PlaceCard);
     expect(cards, findsWidgets);
