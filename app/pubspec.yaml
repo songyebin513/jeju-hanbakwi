@@ -37,6 +37,7 @@ dependencies:
   http: ^1.6.0
   # 카카오맵 · 사진 원본 링크를 바깥 브라우저(또는 카카오맵 앱)로 여는 데 씁니다.
   url_launcher: ^6.3.2
+  geolocator: ^14.0.2
 
 dev_dependencies:
   flutter_test:

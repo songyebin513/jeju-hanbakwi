@@ -14,7 +14,7 @@ import '../widgets/state_views.dart';
 /// 가게 추천 챗봇 화면 (웹의 /chat): [머리 판] → [대화: 인사 → 예시 질문 → 방문객 말 · 챗봇 답 + 추천 가게 카드]
 /// → [내 위치 쓰기] → [입력칸]. 화면은 그리기만 하고, 대화는 ChatController, 위치는 LocationController 가 맡습니다.
 /// 답을 기다리는 중 · 오류(서버 꺼짐) · 추천 없음(되묻기) · 간단 추천(rule) 상태를 모두 보여 줍니다.
-/// [locate] 가 없으면(위치를 못 쓰는 환경) "내 위치 쓰기" 버튼을 숨깁니다.
+/// [locate] 가 없으면(테스트 등 위치를 넣지 않은 경우) "내 위치 쓰기" 버튼을 숨깁니다. 실제 앱은 main.dart 가 넣습니다.
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key, required this.api, this.locate});
   final ApiClient api;

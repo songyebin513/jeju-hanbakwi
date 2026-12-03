@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- 서버(API)와 통신하려면 인터넷 권한이 필요합니다. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- 챗봇 "내 위치 쓰기": 근처 가게 거리를 잴 때만, 방문객이 버튼을 눌렀을 때 묻습니다. 대략 위치(수백 m)면 충분해 정밀 위치는 묻지 않습니다. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="제주 한 바퀴"
         android:name="${applicationName}"
