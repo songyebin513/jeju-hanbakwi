@@ -14,20 +14,25 @@ export type AuthStatus = "disabled" | "checking" | "signedOut" | "signedIn" | "s
 export function useAuth() {
   const [status, setStatus] = useState<AuthStatus>(() => (supabase ? "checking" : "disabled"));
   const [me, setMe] = useState<Me | null>(null);
+  // 로그인이 필요한 주소(챗봇 등)에 보낼 토큰. 확인에 성공했을 때만 둡니다.
+  const [token, setToken] = useState<string | null>(null);
 
   // 세션이 바뀔 때마다 서버에 "이 토큰이 누구인지" 물어봅니다.
   const applySession = useCallback(async (session: Session | null) => {
     if (!session) {
       setMe(null);
+      setToken(null);
       setStatus("signedOut");
       return;
     }
     try {
       setMe(await getMe(session.access_token));
+      setToken(session.access_token);
       setStatus("signedIn");
     } catch {
       // 서버가 꺼져 있거나 토큰을 거절해도 화면은 죽지 않고 "서버 확인 실패" 와 로그아웃 버튼만 보여 줍니다
       setMe(null);
+      setToken(null);
       setStatus("serverError");
     }
   }, []);
@@ -54,5 +59,5 @@ export function useAuth() {
     await supabase.auth.signOut();
   }, []);
 
-  return { status, me, signIn, signOut };
+  return { status, me, token, signIn, signOut };
 }

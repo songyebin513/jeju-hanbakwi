@@ -1,6 +1,6 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
-import type { ChatReply, ChatRequest } from "./chat";
+import type { ChatQuota, ChatReply, ChatRequest } from "./chat";
 import { nearbyQuery, placesQuery, type NearbyList, type Place, type PlaceFilter, type PlacePage } from "./places";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -26,8 +26,9 @@ export type Me = { id: string; email: string | null };
 
 // 모든 요청이 지나가는 한 곳. 오류 처리를 여기서 한 번만 합니다.
 // token 이 있으면 Authorization: Bearer 로 보냅니다(로그인이 필요한 주소). body 가 있으면 JSON 으로 POST 합니다.
-async function request<T>(path: string, token?: string, body?: unknown): Promise<T> {
-  const headers: Record<string, string> = {};
+// extra: 더 붙일 헤더(챗봇의 본인 Gemini 키 등)
+async function request<T>(path: string, token?: string, body?: unknown, extra?: Record<string, string>): Promise<T> {
+  const headers: Record<string, string> = { ...extra };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const init: RequestInit | undefined =
@@ -80,7 +81,16 @@ export function getMe(token: string): Promise<Me> {
   return request<Me>("/me", token);
 }
 
-/** 가게 추천 챗봇. 대화 전체를 보내면 답 글과 DB 에 있는 가게 0~5곳이 옵니다(서버는 대화를 저장하지 않음). */
-export function postChat(payload: ChatRequest): Promise<ChatReply> {
-  return request<ChatReply>("/chat", undefined, payload);
+/**
+ * 가게 추천 챗봇(로그인 필요). 대화 전체를 보내면 답 글과 DB 에 있는 가게 0~5곳이 옵니다(서버는 대화를 저장하지 않음).
+ * ownKey: 무료 3번을 다 쓴 뒤 쓰는 방문객 본인 Gemini 키. 있을 때만 X-Gemini-Key 헤더로 보냅니다.
+ * 오류: 401 로그인 필요, 403 무료를 다 씀(본인 키 필요), 400 본인 키가 틀림, 429 너무 자주 보냄.
+ */
+export function postChat(payload: ChatRequest, token: string, ownKey = ""): Promise<ChatReply> {
+  return request<ChatReply>("/chat", token, payload, ownKey ? { "X-Gemini-Key": ownKey } : undefined);
+}
+
+/** 챗봇 무료 횟수가 몇 번 남았는지(로그인 필요). */
+export function getChatQuota(token: string): Promise<ChatQuota> {
+  return request<ChatQuota>("/chat/quota", token);
 }

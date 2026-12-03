@@ -3,14 +3,18 @@
 // 가게 추천 챗봇 화면: [머리 판(제목 · 설명)] → [대화: 인사 → 예시 질문 → 방문객 말 · 챗봇 답 + 추천 가게 카드] → [입력칸]
 // 화면은 조립만 하고, 대화 상태는 hooks/useChat, 서버 호출은 lib/api.ts, 본문 만들기는 lib/chat.ts 가 맡습니다.
 // 답을 기다리는 중 · 오류(서버 꺼짐 · DB 오류) · 추천 없음(되묻기) · 간단 추천(rule) 상태를 모두 보여 줍니다.
+// 챗봇은 로그인한 사람만 쓰고(무료 3번), 그 뒤에는 본인 Gemini 키(components/chat/OwnKeyPanel)로 묻습니다.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, Loader2, LocateFixed, MapPin, RotateCcw, Send } from "lucide-react";
+import { AlertCircle, KeyRound, Loader2, LocateFixed, LogIn, MapPin, RotateCcw, Send } from "lucide-react";
+import { OwnKeyPanel } from "@/components/chat/OwnKeyPanel";
 import { PlaceCard } from "@/components/place/PlaceCard";
 import { PlaceSheet } from "@/components/place/PlaceSheet";
+import { useAuth } from "@/hooks/useAuth";
 import { useChat } from "@/hooks/useChat";
 import { useMyLocation } from "@/hooks/useMyLocation";
-import { CHAT_TEXT } from "@/lib/brand";
-import { CHAT_MAX_TEXT, nearLabel } from "@/lib/chat";
+import { useOwnKey } from "@/hooks/useOwnKey";
+import { AUTH_TEXT, CHAT_TEXT } from "@/lib/brand";
+import { CHAT_MAX_TEXT, nearLabel, quotaLabel } from "@/lib/chat";
 import type { Place } from "@/lib/places";
 
 const BUTTON = "rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark disabled:opacity-60";
@@ -18,7 +22,12 @@ const BOT_BUBBLE = "max-w-[46rem] whitespace-pre-line break-keep rounded-card bo
 
 export default function ChatPage() {
   const me = useMyLocation();
-  const chat = useChat(me.location);
+  const auth = useAuth();
+  const ownKey = useOwnKey();
+  const chat = useChat(me.location, auth.token, ownKey.key);
+  const signedIn = auth.status === "signedIn";
+  const [keyOpen, setKeyOpen] = useState(false);
+  const quota = quotaLabel(chat.freeLeft, Boolean(ownKey.key));
   const [input, setInput] = useState("");
   const [opened, setOpened] = useState<Place | null>(null);
   const close = useCallback(() => setOpened(null), []);
@@ -30,7 +39,7 @@ export default function ChatPage() {
   }, [chat.turns.length, chat.sending, chat.error]);
 
   const submit = (text: string) => {
-    if (chat.send(text)) setInput("");
+    if (signedIn && chat.send(text)) setInput("");
   };
 
   return (
@@ -50,7 +59,8 @@ export default function ChatPage() {
                 key={example}
                 type="button"
                 onClick={() => submit(example)}
-                className="rounded-pill border border-line bg-surface px-4 py-2 text-left text-sm hover:bg-tile"
+                disabled={!signedIn}
+                className="rounded-pill border border-line bg-surface px-4 py-2 text-left text-sm hover:bg-tile disabled:opacity-60"
               >
                 {example}
               </button>
@@ -111,9 +121,37 @@ export default function ChatPage() {
             </button>
           </div>
         )}
+        {/* 무료를 다 썼거나 키가 틀렸으면(또는 "내 API 키"를 누르면) 키 칸을 엽니다 */}
+        {signedIn && (keyOpen || chat.needKey) && <OwnKeyPanel savedKey={ownKey.key} onSave={ownKey.save} />}
+
         {/* 아래에 붙은 입력칸이 마지막 말을 가리지 않게, 내려갈 때 입력칸 높이만큼 더 내려갑니다. */}
         <div ref={bottom} className="scroll-mb-28" />
       </section>
+
+      {/* 로그인 전 · 확인 중 · 설정 없음 · 서버 확인 실패: 입력칸 대신 안내 */}
+      {!signedIn && (
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-4">
+          {auth.status === "checking" ? (
+            <p className="flex items-center gap-2 text-muted">
+              <Loader2 className="animate-spin" size={18} aria-hidden="true" />
+              {CHAT_TEXT.loginChecking}
+            </p>
+          ) : auth.status === "signedOut" ? (
+            <>
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="font-bold">{CHAT_TEXT.loginTitle}</p>
+                <p className="break-keep text-sm text-muted">{CHAT_TEXT.loginBody}</p>
+              </div>
+              <button type="button" onClick={() => void auth.signIn()} className={`inline-flex items-center gap-1.5 ${BUTTON}`}>
+                <LogIn size={16} aria-hidden="true" />
+                {AUTH_TEXT.signIn}
+              </button>
+            </>
+          ) : (
+            <p className="text-sm">{auth.status === "disabled" ? CHAT_TEXT.loginDisabled : CHAT_TEXT.loginServerError}</p>
+          )}
+        </div>
+      )}
 
       {/* 내 위치 쓰기: 누를 때만 브라우저에 묻고, 켜져 있으면 말을 보낼 때 함께 보냅니다 */}
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -139,6 +177,21 @@ export default function ChatPage() {
         ) : (
           <p className="text-xs text-muted">{CHAT_TEXT.locationHint}</p>
         )}
+        {/* 남은 무료 횟수 · 본인 키 사용 중 + 키 칸 열고 닫기 */}
+        {signedIn && (
+          <div className="ml-auto flex items-center gap-2">
+            {quota && <span className="rounded-pill bg-tile px-3 py-1 text-xs font-bold text-primary">{quota}</span>}
+            <button
+              type="button"
+              onClick={() => setKeyOpen((open) => !open)}
+              aria-expanded={keyOpen || chat.needKey}
+              className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface px-3 py-1.5 text-xs font-semibold hover:bg-tile"
+            >
+              <KeyRound size={14} aria-hidden="true" />
+              {CHAT_TEXT.keyButton}
+            </button>
+          </div>
+        )}
       </div>
 
       <form
@@ -154,6 +207,7 @@ export default function ChatPage() {
           placeholder={CHAT_TEXT.placeholder}
           aria-label="챗봇에게 보낼 말"
           maxLength={CHAT_MAX_TEXT}
+          disabled={!signedIn}
           className="min-w-0 flex-1 bg-transparent px-3 outline-none placeholder:text-muted"
         />
         {chat.turns.length > 0 && (
@@ -161,7 +215,7 @@ export default function ChatPage() {
             <RotateCcw size={18} />
           </button>
         )}
-        <button type="submit" disabled={chat.sending || !input.trim()} className={`flex items-center gap-1.5 ${BUTTON}`}>
+        <button type="submit" disabled={!signedIn || chat.sending || !input.trim()} className={`flex items-center gap-1.5 ${BUTTON}`}>
           <Send size={16} aria-hidden="true" />
           {CHAT_TEXT.send}
         </button>

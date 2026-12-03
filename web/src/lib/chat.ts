@@ -13,7 +13,13 @@ export type ChatLocation = { lat: number; lng: number };
 export type ChatNear = { name: string; kind: "landmark" | "location" };
 
 export type ChatRequest = { messages: { role: ChatRole; text: string }[]; location?: ChatLocation };
-export type ChatReply = { mode: "ai" | "rule"; reply: string; near?: ChatNear | null; places: Place[] };
+/** free_left: 서버 키로 쓸 수 있는 남은 무료 횟수 */
+export type ChatReply = { mode: "ai" | "rule"; reply: string; near?: ChatNear | null; places: Place[]; free_left: number };
+/** GET /chat/quota */
+export type ChatQuota = { free_limit: number; free_left: number };
+
+// 서버의 약속: 본인 키는 100자까지 (Gemini 키는 39자)
+export const OWN_KEY_MAX = 100;
 
 // 서버의 약속: 말은 1~20개, 한 말은 1~500자
 export const CHAT_MAX_TURNS = 20;
@@ -38,4 +44,23 @@ export function chatPayload(turns: ChatTurn[], location?: ChatLocation | null): 
 /** 기준점 칩 글: 관광지면 "성산일출봉 기준", 내 위치면 "내 위치 기준" */
 export function nearLabel(near: ChatNear): string {
   return `${near.name} 기준`;
+}
+
+/** 입력칸의 본인 키 → 저장할 키. 키 안에는 빈칸이 없으므로 모든 빈칸을 지웁니다. 너무 길면 "" (키가 아님) */
+export function cleanKey(text: string): string {
+  const key = text.replace(/\s/g, "");
+  return key.length > OWN_KEY_MAX ? "" : key;
+}
+
+/** 저장한 본인 키를 화면에 보여 줄 때: 앞 4자 + … + 뒤 4자. (화면을 보는 다른 사람이 키를 읽지 못하게) */
+export function maskKey(key: string): string {
+  if (key.length <= 8) return "•".repeat(key.length);
+  return `${key.slice(0, 4)}…${key.slice(-4)}`;
+}
+
+/** 입력칸 아래 사용량 글. 본인 키가 있으면 그 키로, 없으면 남은 무료 횟수. 아직 모르면 "" */
+export function quotaLabel(freeLeft: number | null, hasOwnKey: boolean): string {
+  if (hasOwnKey) return "내 Gemini 키로 묻는 중";
+  if (freeLeft === null) return "";
+  return freeLeft > 0 ? `무료 ${freeLeft}번 남음` : "무료를 모두 썼어요";
 }
