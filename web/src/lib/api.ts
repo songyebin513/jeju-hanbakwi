@@ -1,5 +1,6 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
+import type { ChatReply, ChatRequest } from "./chat";
 import { placesQuery, type PlaceFilter, type PlacePage } from "./places";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -24,11 +25,16 @@ export function errorMessage(error: unknown): string {
 export type Me = { id: string; email: string | null };
 
 // 모든 요청이 지나가는 한 곳. 오류 처리를 여기서 한 번만 합니다.
-// token 이 있으면 Authorization: Bearer 로 보냅니다(로그인이 필요한 주소).
-async function request<T>(path: string, token?: string): Promise<T> {
+// token 이 있으면 Authorization: Bearer 로 보냅니다(로그인이 필요한 주소). body 가 있으면 JSON 으로 POST 합니다.
+async function request<T>(path: string, token?: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const init: RequestInit | undefined =
+    body !== undefined ? { method: "POST", headers, body: JSON.stringify(body) } : token ? { headers } : undefined;
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, token ? { headers: { Authorization: `Bearer ${token}` } } : undefined);
+    response = await fetch(`${API_URL}${path}`, init);
   } catch {
     // 서버가 꺼져 있거나 주소가 틀리면 fetch 자체가 실패합니다.
     throw new ApiError(0, "서버에 연결할 수 없어요. 서버가 켜져 있는지 확인해 주세요.");
@@ -65,4 +71,9 @@ export async function getAreaCounts(category: string, q: string): Promise<{ item
 /** 로그인한 나. token 은 구글 로그인 뒤 Supabase 가 준 access_token 입니다. 틀리거나 만료됐으면 401 ApiError. */
 export function getMe(token: string): Promise<Me> {
   return request<Me>("/me", token);
+}
+
+/** 가게 추천 챗봇. 대화 전체를 보내면 답 글과 DB 에 있는 가게 0~5곳이 옵니다(서버는 대화를 저장하지 않음). */
+export function postChat(payload: ChatRequest): Promise<ChatReply> {
+  return request<ChatReply>("/chat", undefined, payload);
 }

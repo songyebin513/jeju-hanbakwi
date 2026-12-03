@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Link from "next/link";
-import { BRAND } from "@/lib/brand";
+import { BRAND, CHAT_TEXT } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
@@ -29,7 +29,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             {/* 한글은 기울인 세리프가 어색해 보여, 본문과 같은 Pretendard 로 곧게 · 자간을 살짝 넓혀 깔끔하게 */}
             {/* 구글 로그인은 켜지 않기로 해서 로그인 버튼 자리는 비워 둡니다 (components/AuthButton.tsx 는 나중을 위해 남김) */}
-            <span className="truncate pl-3 text-xs font-medium tracking-wide text-sand/75 sm:text-sm">{BRAND.tagline}</span>
+            <div className="flex min-w-0 items-center gap-3 pl-3">
+              <span className="hidden truncate text-xs font-medium tracking-wide text-sand/75 sm:block sm:text-sm">{BRAND.tagline}</span>
+              <Link href="/chat" className="shrink-0 rounded-pill bg-primary px-4 py-1.5 text-sm font-semibold text-sand hover:bg-primary-dark">
+                {CHAT_TEXT.navLink}
+              </Link>
+            </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-6">{children}</main>

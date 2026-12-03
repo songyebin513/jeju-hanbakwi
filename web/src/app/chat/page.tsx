@@ -1,0 +1,138 @@
+"use client";
+
+// 가게 추천 챗봇 화면: [머리 판(제목 · 설명)] → [대화: 인사 → 예시 질문 → 방문객 말 · 챗봇 답 + 추천 가게 카드] → [입력칸]
+// 화면은 조립만 하고, 대화 상태는 hooks/useChat, 서버 호출은 lib/api.ts, 본문 만들기는 lib/chat.ts 가 맡습니다.
+// 답을 기다리는 중 · 오류(서버 꺼짐 · DB 오류) · 추천 없음(되묻기) · 간단 추천(rule) 상태를 모두 보여 줍니다.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AlertCircle, Loader2, RotateCcw, Send } from "lucide-react";
+import { PlaceCard } from "@/components/place/PlaceCard";
+import { PlaceSheet } from "@/components/place/PlaceSheet";
+import { useChat } from "@/hooks/useChat";
+import { CHAT_TEXT } from "@/lib/brand";
+import { CHAT_MAX_TEXT } from "@/lib/chat";
+import type { Place } from "@/lib/places";
+
+const BUTTON = "rounded-pill bg-primary px-5 py-2.5 text-sm font-semibold text-sand hover:bg-primary-dark disabled:opacity-60";
+const BOT_BUBBLE = "max-w-[46rem] whitespace-pre-line break-keep rounded-card border border-line bg-surface px-4 py-3";
+
+export default function ChatPage() {
+  const chat = useChat();
+  const [input, setInput] = useState("");
+  const [opened, setOpened] = useState<Place | null>(null);
+  const close = useCallback(() => setOpened(null), []);
+  const bottom = useRef<HTMLDivElement>(null);
+
+  // 말이 늘거나 답을 기다리기 시작하면 맨 아래(새 말)로 내립니다.
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [chat.turns.length, chat.sending, chat.error]);
+
+  const submit = (text: string) => {
+    if (chat.send(text)) setInput("");
+  };
+
+  return (
+    <div className="space-y-6">
+      <section className="space-y-2 rounded-hero bg-primary p-6 text-sand md:p-8">
+        <h1 className="break-keep text-3xl font-black tracking-tight md:text-5xl">{CHAT_TEXT.title}</h1>
+        <p className="max-w-2xl break-keep text-sand/85">{CHAT_TEXT.description}</p>
+      </section>
+
+      <section className="space-y-4" aria-live="polite">
+        <p className={BOT_BUBBLE}>{CHAT_TEXT.greeting}</p>
+
+        {chat.turns.length === 0 && (
+          <div className="flex flex-wrap gap-2">
+            {CHAT_TEXT.examples.map((example) => (
+              <button
+                key={example}
+                type="button"
+                onClick={() => submit(example)}
+                className="rounded-pill border border-line bg-surface px-4 py-2 text-left text-sm hover:bg-tile"
+              >
+                {example}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {chat.turns.map((turn, index) =>
+          turn.role === "user" ? (
+            <div key={index} className="flex justify-end">
+              <p className="max-w-[36rem] whitespace-pre-line break-keep rounded-card bg-ink px-4 py-3 text-sand">{turn.text}</p>
+            </div>
+          ) : (
+            <div key={index} className="space-y-3">
+              <div className={BOT_BUBBLE}>
+                {turn.mode === "rule" && (
+                  <span title={CHAT_TEXT.ruleHint} className="mb-2 inline-block rounded-pill bg-sticker px-2.5 py-0.5 text-xs font-bold text-sticker-ink">
+                    {CHAT_TEXT.ruleBadge}
+                  </span>
+                )}
+                <p>{turn.text}</p>
+              </div>
+              {turn.places && turn.places.length > 0 && (
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  {turn.places.map((place) => (
+                    <PlaceCard key={place.id} place={place} onOpen={setOpened} />
+                  ))}
+                </div>
+              )}
+            </div>
+          ),
+        )}
+
+        {chat.sending && (
+          <p role="status" className="flex items-center gap-2 text-muted">
+            <Loader2 className="animate-spin" size={18} aria-hidden="true" />
+            {CHAT_TEXT.sending}
+          </p>
+        )}
+
+        {chat.error && (
+          <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
+            <AlertCircle className="text-primary" size={20} aria-hidden="true" />
+            <p className="min-w-0 flex-1 text-sm">
+              <span className="font-bold">{CHAT_TEXT.errorTitle}</span> — {chat.error}
+            </p>
+            <button type="button" onClick={chat.retry} className={BUTTON}>
+              {CHAT_TEXT.resend}
+            </button>
+          </div>
+        )}
+        {/* 아래에 붙은 입력칸이 마지막 말을 가리지 않게, 내려갈 때 입력칸 높이만큼 더 내려갑니다. */}
+        <div ref={bottom} className="scroll-mb-28" />
+      </section>
+
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit(input);
+        }}
+        className="sticky bottom-3 flex items-center gap-2 rounded-pill border border-line bg-sand p-2 shadow-md"
+      >
+        <input
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+          placeholder={CHAT_TEXT.placeholder}
+          aria-label="챗봇에게 보낼 말"
+          maxLength={CHAT_MAX_TEXT}
+          className="min-w-0 flex-1 bg-transparent px-3 outline-none placeholder:text-muted"
+        />
+        {chat.turns.length > 0 && (
+          <button type="button" onClick={chat.reset} aria-label={CHAT_TEXT.reset} title={CHAT_TEXT.reset} className="p-2 text-muted hover:text-ink">
+            <RotateCcw size={18} />
+          </button>
+        )}
+        <button type="submit" disabled={chat.sending || !input.trim()} className={`flex items-center gap-1.5 ${BUTTON}`}>
+          <Send size={16} aria-hidden="true" />
+          {CHAT_TEXT.send}
+        </button>
+      </form>
+
+      <p className="text-center text-xs text-muted">{CHAT_TEXT.note}</p>
+
+      {opened && <PlaceSheet place={opened} onClose={close} />}
+    </div>
+  );
+}
