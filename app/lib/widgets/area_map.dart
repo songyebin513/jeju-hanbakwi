@@ -106,12 +106,15 @@ class AreaMap extends StatelessWidget {
     final width = 80.0 * scale;
     final left = at.left * size.width - width / 2;
     final top = at.top * size.height - diameter / 2;
+    // 웹처럼 고른 지역은 노랑, 가게가 있는 지역은 코랄
     final bubbleColor = active
-        ? AppColors.ink
+        ? AppColors.sticker
         : (count > 0
               ? AppColors.primary
               : AppColors.surface.withValues(alpha: 0.8));
-    final bubbleInk = active || count > 0 ? AppColors.sand : AppColors.muted;
+    final bubbleInk = active
+        ? AppColors.stickerInk
+        : (count > 0 ? AppColors.sand : AppColors.muted);
 
     return Positioned(
       left: left,
@@ -169,7 +172,7 @@ class AreaMap extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: active
-                      ? AppColors.ink
+                      ? AppColors.sticker
                       : AppColors.surface.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(3),
                 ),
@@ -179,7 +182,7 @@ class AreaMap extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11 * scale,
                     fontWeight: FontWeight.w700,
-                    color: active ? AppColors.sand : AppColors.ink,
+                    color: active ? AppColors.stickerInk : AppColors.ink,
                   ),
                 ),
               ),

@@ -1,33 +1,33 @@
 import 'package:flutter/material.dart';
 
 /// 디자인 토큰(docs/design.md). 웹의 globals.css 와 같은 값을 씁니다. 이 한 곳에서만 정의합니다.
-/// 레트로 잡지 느낌: 크림색 종이 + 토마토 빨강 + 짙은 와인빛 검정 + 풀빛 초록 스티커.
+/// 따뜻한 소품 가게 느낌: 크림 바탕 + 코랄 빨강 + 분홍 · 하늘 · 노랑 판 + 짙은 밤색 글자.
 class AppColors {
-  static const primary = Color(0xFFC22921); // 토마토 빨강: 주요 버튼, 선택된 칩, 머리 판
-  static const primaryDark = Color(0xFF9C1F18); // 버튼 눌림
-  static const secondary = Color(0xFF3F6B3A); // 풀빛 초록: 링크
-  static const ink = Color(0xFF23000B); // 본문 글자 (와인빛 검정)
-  static const muted = Color(0xFF6B5A4E); // 보조 글자 (따뜻한 회갈색)
-  static const line = Color(0xFFE6DCB0); // 테두리 (진한 크림)
-  static const sand = Color(0xFFFFFDDE); // 페이지 바탕 (크림색 종이)
-  static const surface = Color(0xFFFFFFF3); // 카드 바탕 (밝은 크림)
-  static const tile = Color(0xFFF5EFC6); // 옅은 크림 판
+  static const primary = Color(0xFFD9453B); // 코랄 빨강: 큰 제목, 주요 버튼, 선택된 칩
+  static const primaryDark = Color(0xFFB8342C); // 버튼 눌림 (짙은 코랄)
+  static const secondary = Color(0xFFD9453B); // 링크
+  static const ink = Color(0xFF3B2522); // 본문 글자 (짙은 밤색)
+  static const muted = Color(0xFF8A6F68); // 보조 글자 (따뜻한 회갈색)
+  static const line = Color(0xFFF0D6C4); // 테두리 (진한 크림)
+  static const sand = Color(0xFFFBF0E2); // 페이지 바탕 (크림)
+  static const surface = Color(0xFFFFF8EF); // 카드 바탕 (밝은 크림)
+  static const tile = Color(0xFFF6E4D2); // 칩·메뉴 호버 판
 
-  // 스티커: 사진·제목 위에 비스듬히 붙이는 풀빛 이름표
-  static const sticker = Color(0xFFA9BF5C);
-  static const stickerInk = Color(0xFF1D2A0A);
+  // 노랑 한 방울: 고른 지역 등 작은 강조
+  static const sticker = Color(0xFFFFD66E);
+  static const stickerInk = Color(0xFF3B2522);
 
-  // 분위기 색: 판(바탕)과 그 위 글자·아이콘 색을 한 쌍으로 둡니다.
-  static const moodSea = Color(0xFFD3E4DC);
-  static const moodSeaInk = Color(0xFF0F4C5C);
-  static const moodTangerine = Color(0xFFF8D2B6);
-  static const moodTangerineInk = Color(0xFF8A2E12);
-  static const moodStone = Color(0xFFE5DED0);
-  static const moodStoneInk = Color(0xFF3A2E2A);
-  static const moodForest = Color(0xFFD9E4B8);
-  static const moodForestInk = Color(0xFF2F4A1E);
-  static const moodCanola = Color(0xFFF6E89C);
-  static const moodCanolaInk = Color(0xFF5A4500);
+  // 종류별 판 색: 판(바탕)과 그 위 글자·아이콘 색을 한 쌍으로 둡니다.
+  static const moodSea = Color(0xFFA9CBE0); // 하늘
+  static const moodSeaInk = Color(0xFF3B2522);
+  static const moodTangerine = Color(0xFFF7B6C2); // 분홍
+  static const moodTangerineInk = Color(0xFF3B2522);
+  static const moodStone = Color(0xFFF7D9C4); // 살구 크림
+  static const moodStoneInk = Color(0xFF3B2522);
+  static const moodForest = Color(0xFFF2A98F); // 옅은 코랄
+  static const moodForestInk = Color(0xFF3B2522);
+  static const moodCanola = Color(0xFFFFD66E); // 노랑
+  static const moodCanolaInk = Color(0xFF3B2522);
 }
 
 /// 잡지처럼 각진 판. 버튼·칩만 알약 모양으로 둡니다.
@@ -62,8 +62,8 @@ ThemeData buildTheme() {
     fontFamily: 'Pretendard',
     // textTheme 은 따로 주지 않습니다. Typography.xxx 를 넣으면 Roboto 가 fontFamily 를 덮어써 한글 너비가 틀어집니다.
     appBarTheme: const AppBarTheme(
-      backgroundColor: AppColors.ink, // 웹의 잡지 머리띠처럼 짙은 와인빛 띠
-      foregroundColor: AppColors.sand,
+      backgroundColor: AppColors.sand, // 웹 머리띠처럼 바탕과 같은 크림 + 짙은 밤색 글자
+      foregroundColor: AppColors.ink,
       elevation: 0,
       scrolledUnderElevation: 0,
     ),
@@ -98,7 +98,7 @@ ThemeData buildTheme() {
     chipTheme: const ChipThemeData(
       shape: StadiumBorder(side: BorderSide(color: AppColors.line)),
       backgroundColor: AppColors.surface,
-      selectedColor: AppColors.ink,
+      selectedColor: AppColors.primary, // 웹처럼 고른 칩은 코랄
       // 칩 글자 스타일에는 글꼴과 크기를 꼭 함께 적습니다.
       // 색만 적으면 칩이 기본 글꼴로 너비를 재서, 웹 실행에서 한글이 잘려 보입니다.
       labelStyle: TextStyle(fontFamily: 'Pretendard', fontSize: 14, color: AppColors.ink),
