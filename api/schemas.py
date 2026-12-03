@@ -1,5 +1,7 @@
 """주고받는 자료의 모양. docs/api.md 와 같아야 합니다."""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -95,6 +97,25 @@ class PlaceList(BaseModel):
     total: int
     page: int
     size: int
+
+
+
+# ---------- 가게 추천 챗봇 (POST /chat) ----------
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "model"]  # user: 방문객, model: 챗봇
+    text: str = Field(min_length=1, max_length=500)
+
+
+class ChatRequest(BaseModel):
+    """대화 전체. 서버는 대화를 저장하지 않아 화면이 매번 모두 보냅니다."""
+    messages: list[ChatMessage] = Field(min_length=1, max_length=20)
+
+
+class ChatReply(BaseModel):
+    mode: Literal["ai", "rule"]  # rule: AI 키가 없거나 AI 가 실패해 낱말 맞추기로 고름
+    reply: str
+    places: list[Place] = []  # DB 에 있는 가게만, 최대 5곳
 
 
 class User(BaseModel):
