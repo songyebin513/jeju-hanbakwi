@@ -1,6 +1,6 @@
 /// 서비스 이름과 화면 문구를 한 곳에 모았습니다. 웹의 lib/brand.ts 와 같은 글을 씁니다.
 class Brand {
-  static const String name = '제주 한 바퀴';
+  static const String name = 'JEJU EDIT';
   static const String tagline = '제주 소품샵 · 기념품샵 · 공방 · 전시';
 }
 
@@ -65,7 +65,7 @@ class ChatText {
   static const String navLink = '챗봇에게 묻기';
   static const String title = '어디 갈지 물어보세요';
   static const String description =
-      '원하는 분위기, 사고 싶은 것, 만들어 보고 싶은 것, 보고 싶은 것, 가려는 곳을 말하면 그 근처의 실제 가게를 골라 드려요.';
+      '원하는 분위기, 사고 싶은 것, 만들어 보고 싶은 것, 보고 싶은 것, 가려는 곳을 말하면 그 근처의 추천지를 알려 드려요.';
   static const String greeting =
       '안녕하세요! 제주 소품샵 · 기념품샵 · 공방 · 전시를 골라 드리는 챗봇이에요. 어떤 하루를 보내고 싶으세요?';
   // 처음 화면에서 눌러 바로 보낼 수 있는 예시 질문 (분위기 · 사기 · 만들기 · 보기 · 근처)
