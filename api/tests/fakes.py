@@ -38,7 +38,8 @@ SPOTS = [
 ]
 
 
-def make_place(place_id: str, name: str, category: str, area: str) -> dict:
+def make_place(place_id: str, name: str, category: str, area: str, lat: float | None = None,
+               lng: float | None = None) -> dict:
     """필드는 schemas.Place 와 같습니다."""
     return {
         "id": place_id,
@@ -50,15 +51,19 @@ def make_place(place_id: str, name: str, category: str, area: str) -> dict:
         "kakao_url": f"https://place.map.kakao.com/{place_id}",
         "photo": None,
         "details": None,
+        "lat": lat,
+        "lng": lng,
     }
 
 
+# 좌표는 api/data/landmarks.json 의 관광지 가까이에 둡니다: 101·103 → 한담해안산책로(0.2km · 1.8km),
+# 102 → 세화해수욕장(0.5km), 104 → 이중섭거리(0.1km)
 PLACES = [
-    make_place("101", "귤빛소품", "소품샵", "제주시 애월읍"),
-    make_place("102", "바다상점", "소품샵", "제주시 구좌읍"),
-    make_place("103", "귤밭공방", "공방", "제주시 애월읍"),
+    make_place("101", "귤빛소품", "소품샵", "제주시 애월읍", 33.4640, 126.3115),
+    make_place("102", "바다상점", "소품샵", "제주시 구좌읍", 33.5250, 126.8550),
+    make_place("103", "귤밭공방", "공방", "제주시 애월읍", 33.4700, 126.3270),
     {
-        **make_place("104", "작은미술관", "전시", "서귀포시 시내"),
+        **make_place("104", "작은미술관", "전시", "서귀포시 시내", 33.2460, 126.5650),
         "photo": {"src": "/place-photos/104.jpg", "alt": "미술관 건물", "credit": "누군가", "license": "CC BY-SA 4.0", "source_url": "https://commons.wikimedia.org/wiki/File:x.jpg"},
         "details": {
             "one_liner": "작은 미술관", "atmosphere": "조용합니다.", "items": [{"name": "입장권 (성인)", "price": "2천 원 (2026년)"}],

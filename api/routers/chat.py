@@ -15,6 +15,7 @@ def post_chat(body: ChatRequest, repo=Depends(get_repo), ask_ai=Depends(get_chat
     if body.messages[-1].role != "user":
         raise HTTPException(status_code=422, detail="마지막 메시지는 방문객(user)의 말이어야 합니다.")
     try:
-        return chat([m.model_dump() for m in body.messages], repo, ask_ai)
+        location = body.location.model_dump() if body.location else None
+        return chat([m.model_dump() for m in body.messages], repo, ask_ai, location)
     except PlacesUnavailable:
         raise HTTPException(status_code=503, detail="가게 목록을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.")

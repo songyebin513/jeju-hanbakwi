@@ -5,6 +5,7 @@
   research/jeju-kakao-places.md   사람이 읽는 표 (별점·리뷰 수 포함)
   research/jeju-kakao-places.csv  엑셀로 여는 표 (별점·리뷰 수 포함)
   supabase/seed_places.sql        DB 에 넣는 SQL (별점·리뷰 수는 넣지 않음 — 004_places.sql 설명 참고)
+  supabase/migrations/008_place_coords.sql  이미 만든 DB 에 좌표 칸을 더하고 좌표만 채우는 SQL
 
 원본을 고치면(가게를 빼거나 더하면) 이 파일을 다시 실행하세요. 손으로 위 세 파일을 고치지 않습니다.
 """
@@ -18,6 +19,7 @@ ROOT = Path(__file__).parent.parent
 RAW = ROOT / "research" / "kakao_raw.txt"
 PHOTOS = ROOT / "research" / "place_photos.json"  # 라이선스를 확인한 공개 사진 (fetch_place_photos.py 참고)
 DETAILS = ROOT / "research" / "place_details.json"  # 웹 자료를 읽고 요약한 분위기·파는 것·가격 (출처 포함)
+COORDS = ROOT / "research" / "place_coords.json"  # 브이월드로 받은 좌표 (fetch_place_coords.py 참고)
 DETAIL_KEYS = ["one_liner", "atmosphere", "items", "stay", "tip", "note", "checked_at", "sources"]
 
 
@@ -31,6 +33,13 @@ def read_details() -> dict:
             raise SystemExit(f"{item['name']}: 출처가 없거나 주소가 이상합니다")
         details[item["id"]] = {key: item[key] for key in DETAIL_KEYS}
     return details
+
+
+def read_coords() -> dict:
+    """카카오 장소 번호 → (위도, 경도). 좌표가 없는 가게는 빠집니다(근처 추천에서 제외)."""
+    if not COORDS.exists():
+        return {}
+    return {c["id"]: (c["lat"], c["lng"]) for c in json.loads(COORDS.read_text(encoding="utf-8"))}
 
 
 def read_photos() -> dict:
@@ -130,33 +139,64 @@ def sql_json(value) -> str:
     return "null" if value is None else sql_text(json.dumps(value, ensure_ascii=False)) + "::jsonb"
 
 
-def write_sql(rows, photos, details):
-    for name, extra in (("place_photos.json", photos), ("place_details.json", details)):
+def sql_number(value) -> str:
+    return "null" if value is None else repr(float(value))
+
+
+def write_sql(rows, photos, details, coords):
+    for name, extra in (("place_photos.json", photos), ("place_details.json", details), ("place_coords.json", coords)):
         unknown = set(extra) - {r["id"] for r in rows}
         if unknown:
             raise SystemExit(f"{name} 에 목록에 없는 장소 번호가 있습니다: {sorted(unknown)}")
     values = [
         f"  ({sql_text(r['id'])}, {sql_text(r['이름'])}, {sql_text(r['분류'])}, {sql_text(r['지역'])}, "
         f"{sql_text(r['카카오분류'])}, {sql_text(r['주소'])}, {sql_text(r['링크'])}, "
-        f"{sql_json(photos.get(r['id']))}, {sql_json(details.get(r['id']))})"
+        f"{sql_json(photos.get(r['id']))}, {sql_json(details.get(r['id']))}, "
+        f"{sql_number(coords.get(r['id'], (None, None))[0])}, {sql_number(coords.get(r['id'], (None, None))[1])})"
         for r in rows
     ]
     sql = [
         f"-- seed_places.sql — 실제 가게 {len(rows)}곳 (카카오맵, 2026-12-01 수집)",
         "-- research/build_places.py 가 research/kakao_raw.txt 로 만든 파일입니다. 손으로 고치지 마세요.",
-        "-- Supabase SQL Editor 에서 004_places.sql · 005_place_photos.sql · 006_place_details.sql 다음에 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.",
+        "-- Supabase SQL Editor 에서 004_places.sql · 005_place_photos.sql · 006_place_details.sql · 008_place_coords.sql 다음에 실행합니다. 같은 id 는 덮어쓰므로 여러 번 실행해도 안전합니다.",
         f"-- 공개 사진(photo)이 있는 곳: {len(photos)}곳 (research/place_photos.json, 출처는 docs/photo-credits.md)",
         f"-- 분위기·파는 것·가격 요약(details)이 있는 곳: {len(details)}곳 (research/place_details.json, 가게마다 출처 포함)",
+        f"-- 좌표(lat, lng)가 있는 곳: {len(coords)}곳 (research/place_coords.json, 브이월드 지오코더)",
         "",
-        "insert into public.places (id, name, category, area, kakao_category, address, kakao_url, photo, details) values",
+        "insert into public.places (id, name, category, area, kakao_category, address, kakao_url, photo, details, lat, lng) values",
         ",\n".join(values),
         "on conflict (id) do update set",
         "  name = excluded.name, category = excluded.category, area = excluded.area,",
         "  kakao_category = excluded.kakao_category, address = excluded.address, kakao_url = excluded.kakao_url,",
-        "  photo = excluded.photo, details = excluded.details, updated_at = now();",
+        "  photo = excluded.photo, details = excluded.details, lat = excluded.lat, lng = excluded.lng, updated_at = now();",
         "",
     ]
     (ROOT / "supabase" / "seed_places.sql").write_text("\n".join(sql), encoding="utf-8")
+
+
+def write_coords_migration(coords):
+    """이미 가게가 들어 있는 DB(클라우드)는 이 파일 하나만 실행하면 칸을 더하고 좌표를 채웁니다."""
+    values = [f"  ({sql_text(pid)}, {sql_number(lat)}, {sql_number(lng)})" for pid, (lat, lng) in sorted(coords.items())]
+    sql = [
+        "-- 008_place_coords.sql — 실제 가게(places)에 좌표(위도 lat · 경도 lng) 칸을 더하고 채우기",
+        "-- Supabase 대시보드 > SQL Editor 에서 007 다음에 실행합니다. (여러 번 실행해도 안전)",
+        "-- research/build_places.py 가 research/place_coords.json 으로 만든 파일입니다. 손으로 고치지 마세요.",
+        "--",
+        "-- 좌표는 가게 도로명 주소를 브이월드(국토교통부) 지오코더로 바꾼 값입니다(2026-12-03, 건물 번호까지 일치 확인).",
+        "-- '근처 가게'(GET /places/nearby)와 챗봇의 거리 순 추천에 씁니다. 좌표가 없는 가게는 null 이고 근처 추천에서 빠집니다.",
+        "",
+        "alter table public.places add column if not exists lat double precision;",
+        "alter table public.places add column if not exists lng double precision;",
+        "",
+        f"-- 좌표 {len(coords)}곳",
+        "update public.places as p set lat = v.lat, lng = v.lng, updated_at = now()",
+        "from (values",
+        ",\n".join(values),
+        ") as v(id, lat, lng)",
+        "where p.id = v.id;",
+        "",
+    ]
+    (ROOT / "supabase" / "migrations" / "008_place_coords.sql").write_text("\n".join(sql), encoding="utf-8")
 
 
 if __name__ == "__main__":
@@ -165,6 +205,8 @@ if __name__ == "__main__":
     write_md(rows)
     photos = read_photos()
     details = read_details()
-    write_sql(rows, photos, details)
-    print(f"{len(rows)}곳:", {g: sum(r['분류'] == g for r in rows) for g in ORDER}, f"· 사진 {len(photos)}곳 · 요약 {len(details)}곳")
+    coords = read_coords()
+    write_sql(rows, photos, details, coords)
+    write_coords_migration(coords)
+    print(f"{len(rows)}곳:", {g: sum(r['분류'] == g for r in rows) for g in ORDER}, f"· 사진 {len(photos)}곳 · 요약 {len(details)}곳 · 좌표 {len(coords)}곳")
     print("지역:", sorted({r["지역"] for r in rows}))

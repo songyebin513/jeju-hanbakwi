@@ -63,13 +63,17 @@ def _place_text(place: dict) -> str:
     return " ".join([place["name"], details.get("one_liner", ""), details.get("atmosphere", ""), items])
 
 
-def pick(messages: list[dict], places: list[dict]) -> dict:
-    """대화와 전체 가게 → {"reply", "places"}. 마지막 말에 없는 지역 · 종류는 앞선 말에서 이어받습니다."""
+def pick(messages: list[dict], places: list[dict], near_places: list[dict] | None = None,
+         near_name: str | None = None) -> dict:
+    """대화와 전체 가게 → {"reply", "places"}. 마지막 말에 없는 지역 · 종류는 앞선 말에서 이어받습니다.
+    near_places: 기준점에서 가까운 순으로 거리가 붙은 가게(chat.py 가 계산). 있으면 지역 대신 이것으로 고릅니다."""
     said = [m["text"] for m in messages if m["role"] == "user"]
     last, earlier = said[-1], " ".join(said[:-1])
-    area = said_area(messages)
     categories = find_categories(last) or find_categories(earlier)
     words = mood_words(last)
+    if near_places is not None:
+        return _pick_near(near_places, near_name or "기준점", categories, words)
+    area = said_area(messages)
 
     candidates = [p for p in places if (not area or p["area"] == area) and (not categories or p["category"] in categories)]
     scored = []
@@ -92,4 +96,18 @@ def pick(messages: list[dict], places: list[dict]) -> dict:
 
     kind = " · ".join(categories) if categories else "가게"
     reply = f"{area or '제주'}의 {kind} {len(chosen)}곳을 골라 봤어요. 카드를 누르면 분위기와 파는 것을 볼 수 있어요."
+    return {"reply": reply, "places": chosen}
+
+
+def _pick_near(near_places: list[dict], near_name: str, categories: list[str], words: list[str]) -> dict:
+    """기준점 근처에서: 종류가 맞는 가게 중 분위기 낱말이 맞는 곳 → 가까운 곳 순."""
+    candidates = [p for p in near_places if not categories or p["category"] in categories]
+    scored = sorted(candidates, key=lambda p: (-sum(1 for w in words if w in _place_text(p)), p["distance_km"]))
+    chosen = scored[:MAX_PLACES]
+    where = "지금 계신 곳" if near_name == "내 위치" else near_name
+    if not chosen:
+        return {"reply": f"{where} 근처에서는 말씀하신 조건에 맞는 가게를 찾지 못했어요. 종류를 바꿔 물어봐 주세요.", "places": []}
+    kind = " · ".join(categories) if categories else "가게"
+    reply = (f"{where}에서 가까운 {kind} {len(chosen)}곳을 골라 봤어요. "
+             f"가장 가까운 곳은 {chosen[0]['name']}(약 {chosen[0]['distance_km']}km, 직선 거리)이에요.")
     return {"reply": reply, "places": chosen}

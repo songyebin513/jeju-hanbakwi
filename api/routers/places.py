@@ -6,7 +6,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from repo import get_repo
-from schemas import AreaCountList, Place, PlaceList
+from schemas import AreaCountList, NearbyList, Place, PlaceList
+from services.geo import nearby
 from services.place_areas import area_counts
 
 router = APIRouter(tags=["실제 가게"])
@@ -34,6 +35,22 @@ def list_place_areas(
 ):
     areas = repo.list_place_areas(category=category, q=q)
     return {"items": area_counts(areas), "total": len(areas)}
+
+
+# 이것도 /places/{place_id} 보다 먼저 둡니다.
+@router.get("/places/nearby", response_model=NearbyList)
+def list_nearby_places(
+    lat: float = Query(ge=-90, le=90, description="기준점 위도"),
+    lng: float = Query(ge=-180, le=180, description="기준점 경도"),
+    exclude: str | None = Query(None, description="뺄 가게 id (기준이 된 가게 자신)"),
+    category: str | None = Query(None, description="소품샵 · 기념품샵 · 공방 · 전시"),
+    radius_km: float = Query(5, ge=0.1, le=30),
+    limit: int = Query(5, ge=1, le=20),
+    repo=Depends(get_repo),
+):
+    places, _ = repo.list_places(page=1, size=1000)  # 549곳이라 모두 읽어 거리를 잽니다
+    items, total = nearby(places, lat, lng, radius_km, limit, exclude=exclude, category=category)
+    return {"items": items, "total": total}
 
 
 @router.get("/places/{place_id}", response_model=Place)

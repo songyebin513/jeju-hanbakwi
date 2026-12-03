@@ -83,7 +83,7 @@ def test_ai_gets_only_the_area_catalog_when_area_is_said(client, fake_ai):
 def test_ai_mode_can_ask_back_without_places(client, fake_ai):
     fake_ai["answer"] = {"reply": "어떤 분위기를 좋아하세요?", "place_ids": []}
     body = ask(client, "추천해 줘").json()
-    assert body == {"mode": "ai", "reply": "어떤 분위기를 좋아하세요?", "places": []}
+    assert body == {"mode": "ai", "reply": "어떤 분위기를 좋아하세요?", "near": None, "places": []}
 
 
 def test_ai_made_up_places_fall_back_to_rule(client, fake_ai):

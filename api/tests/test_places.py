@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).parent.parent.parent
-PLACE_FIELDS = {"id", "name", "category", "area", "kakao_category", "address", "kakao_url", "photo", "details"}
+PLACE_FIELDS = {"id", "name", "category", "area", "kakao_category", "address", "kakao_url", "photo", "details", "lat", "lng"}
 DETAIL_FIELDS = {"one_liner", "atmosphere", "items", "stay", "tip", "note", "checked_at", "sources"}
 CATEGORIES = {"소품샵", "기념품샵", "공방", "전시"}
 
@@ -88,7 +88,7 @@ def test_place_detail_and_404(client):
 def test_seed_places_is_clean():
     """seed_places.sql 의 가게는 id 가 겹치지 않고, 분류·지역·링크가 약속한 모양이어야 합니다."""
     sql = (ROOT / "supabase" / "seed_places.sql").read_text(encoding="utf-8")
-    rows = re.findall(r"^  \('(\d+)', '(?:[^']|'')*', '([^']+)', '([^']+)', '(?:[^']|'')*', '제주특별자치도 [^']*', 'https://place\.map\.kakao\.com/(\d+)', (?:null|'(?:[^']|'')*'::jsonb), (?:null|'(?:[^']|'')*'::jsonb)\)", sql, flags=re.M)
+    rows = re.findall(r"^  \('(\d+)', '(?:[^']|'')*', '([^']+)', '([^']+)', '(?:[^']|'')*', '제주특별자치도 [^']*', 'https://place\.map\.kakao\.com/(\d+)', (?:null|'(?:[^']|'')*'::jsonb), (?:null|'(?:[^']|'')*'::jsonb), (?:null|33\.\d+), (?:null|12[67]\.\d+)\)", sql, flags=re.M)
     assert len(rows) == 549
     assert len({r[0] for r in rows}) == 549
     for place_id, category, area, url_id in rows:

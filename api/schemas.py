@@ -79,6 +79,18 @@ class Place(BaseModel):
     kakao_url: str = ""
     photo: PlacePhoto | None = None  # 라이선스를 확인한 공개 사진이 있는 곳만
     details: PlaceDetails | None = None  # 출처가 있는 요약이 있는 곳만
+    lat: float | None = None  # 위도 (브이월드 지오코더, 없으면 근처 추천에서 빠짐)
+    lng: float | None = None  # 경도
+
+
+class NearbyPlace(Place):
+    distance_km: float | None = None  # 기준점에서 직선 거리 (기준점이 없으면 None)
+
+
+class NearbyList(BaseModel):
+    """GET /places/nearby: 가까운 순 가게와 반경 안 전체 수"""
+    items: list[NearbyPlace]
+    total: int
 
 
 class AreaCount(BaseModel):
@@ -107,15 +119,29 @@ class ChatMessage(BaseModel):
     text: str = Field(min_length=1, max_length=500)
 
 
+class ChatLocation(BaseModel):
+    """방문객이 "내 위치 쓰기"를 켰을 때의 지금 위치. 저장 · 기록하지 않습니다."""
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+
+
 class ChatRequest(BaseModel):
     """대화 전체. 서버는 대화를 저장하지 않아 화면이 매번 모두 보냅니다."""
     messages: list[ChatMessage] = Field(min_length=1, max_length=20)
+    location: ChatLocation | None = None
+
+
+class ChatNear(BaseModel):
+    """거리를 잰 기준점"""
+    name: str  # 관광지 이름 또는 "내 위치"
+    kind: Literal["landmark", "location"]
 
 
 class ChatReply(BaseModel):
     mode: Literal["ai", "rule"]  # rule: AI 키가 없거나 AI 가 실패해 낱말 맞추기로 고름
     reply: str
-    places: list[Place] = []  # DB 에 있는 가게만, 최대 5곳
+    near: ChatNear | None = None  # 기준점이 있으면 places 에 distance_km 가 붙음
+    places: list[NearbyPlace] = []  # DB 에 있는 가게만, 최대 5곳
 
 
 class User(BaseModel):
