@@ -128,63 +128,88 @@ class AreaMap extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: ready ? () => onSelect(active ? '전체 지역' : spot.area) : null,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
             children: [
-              Container(
-                width: diameter,
-                height: diameter,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: bubbleColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.surface, width: 2),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x33000000),
-                      blurRadius: 3,
-                      offset: Offset(0, 1),
+              // 우도 섬: 동그라미 · 이름표를 함께 감싸도록 동그라미 중심에서 조금 아래에 맞춥니다 (웹과 같은 크기)
+              if (spot.area == udoArea)
+                Positioned(
+                  left: (width - (diameter + 30 * scale)) / 2,
+                  top: diameter / 2 + 9 * scale - (diameter + 36 * scale) / 2,
+                  width: diameter + 30 * scale,
+                  height: diameter + 36 * scale,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.moodForest,
+                      shape: BoxShape.rectangle,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: AppColors.moodForestInk,
+                        width: 1.5,
+                      ),
                     ),
-                  ],
-                ),
-                child: ready && count > 0
-                    ? FittedBox(
-                        child: Padding(
-                          padding: const EdgeInsets.all(3),
-                          child: Text(
-                            '$count',
-                            style: TextStyle(
-                              fontSize: 11 * scale + 1,
-                              fontWeight: FontWeight.w700,
-                              color: bubbleInk,
-                            ),
-                          ),
-                        ),
-                      )
-                    : null,
-              ),
-              const SizedBox(height: 2),
-              // 이름표는 글자 폭만큼만 (alignment 를 주면 버튼 폭 전체로 늘어나 옆 지역을 가립니다)
-              Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 4,
-                  vertical: 1 * scale,
-                ),
-                decoration: BoxDecoration(
-                  color: active
-                      ? AppColors.sticker
-                      : AppColors.surface.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(3),
-                ),
-                child: Text(
-                  spot.short,
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: 11 * scale,
-                    fontWeight: FontWeight.w700,
-                    color: active ? AppColors.stickerInk : AppColors.ink,
                   ),
                 ),
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: diameter,
+                    height: diameter,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: bubbleColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.surface, width: 2),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 3,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                    child: ready && count > 0
+                        ? FittedBox(
+                            child: Padding(
+                              padding: const EdgeInsets.all(3),
+                              child: Text(
+                                '$count',
+                                style: TextStyle(
+                                  fontSize: 11 * scale + 1,
+                                  fontWeight: FontWeight.w700,
+                                  color: bubbleInk,
+                                ),
+                              ),
+                            ),
+                          )
+                        : null,
+                  ),
+                  const SizedBox(height: 2),
+                  // 이름표는 글자 폭만큼만 (alignment 를 주면 버튼 폭 전체로 늘어나 옆 지역을 가립니다)
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 1 * scale,
+                    ),
+                    decoration: BoxDecoration(
+                      color: active
+                          ? AppColors.sticker
+                          : AppColors.surface.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                    child: Text(
+                      spot.short,
+                      maxLines: 1,
+                      style: TextStyle(
+                        fontSize: 11 * scale,
+                        fontWeight: FontWeight.w700,
+                        color: active ? AppColors.stickerInk : AppColors.ink,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -241,14 +266,6 @@ class _IslandPainter extends CustomPainter {
       ..addPolygon([for (final (lat, lng) in coast) at(lat, lng)], true);
     canvas.drawPath(island, fill);
     canvas.drawPath(island, line);
-
-    final udoRect = Rect.fromCenter(
-      center: at(udo.lat, udo.lng),
-      width: 28 * sx,
-      height: 20 * sy,
-    );
-    canvas.drawOval(udoRect, fill);
-    canvas.drawOval(udoRect, line);
 
     final top = at(hallasan.lat, hallasan.lng);
     final mountain = Path()

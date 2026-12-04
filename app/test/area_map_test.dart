@@ -36,7 +36,7 @@ void main() {
 
   test('지역 자리 · 짧은 이름이 웹(web/src/lib/areaMap.ts)과 똑같다', () {
     final web = File('../web/src/lib/areaMap.ts').readAsStringSync();
-    final pattern = RegExp(r'\{ area: "([^"]+)", short: "([^"]+)", lat: ([\d.]+), lng: ([\d.]+) \}');
+    final pattern = RegExp(r'\{ area: "([^"]+)", short: "([^"]+)", lat: ([\d.]+), lng: ([\d.]+)(?:, island: true)? \}');
     final fromWeb = [
       for (final m in pattern.allMatches(web)) '${m[1]}|${m[2]}|${double.parse(m[3]!)}|${double.parse(m[4]!)}',
     ];

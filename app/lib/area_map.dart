@@ -58,8 +58,10 @@ const List<(double, double)> coast = [
   (33.255, 126.18),
 ];
 
-/// 우도(작은 섬) · 한라산 자리
-const udo = (lat: 33.505, lng: 126.955);
+/// 우도 섬은 해안선 그림이 아니라 우도 동그라미 바로 뒤에 깔아, 화면 크기가 달라져도 숫자와 섬이 같은 자리에 겹칩니다. (웹과 같게)
+const udoArea = '제주시 우도면';
+
+/// 한라산 자리
 const hallasan = (lat: 33.362, lng: 126.533);
 
 /// 지역 → 지도에 놓을 자리와 짧은 이름. 좁은 화면에서 이름표가 겹치지 않게 몇 곳은 조금 옮겼습니다. (웹과 같은 값)
@@ -70,7 +72,7 @@ const List<({String area, String short, double lat, double lng})> areaSpots = [
   (area: '제주시 한경면', short: '한경', lat: 33.32, lng: 126.2),
   (area: '제주시 조천읍', short: '조천', lat: 33.5, lng: 126.67),
   (area: '제주시 구좌읍', short: '구좌', lat: 33.51, lng: 126.79),
-  (area: '제주시 우도면', short: '우도', lat: 33.535, lng: 126.955),
+  (area: '제주시 우도면', short: '우도', lat: 33.52, lng: 126.935),
   (area: '서귀포시 시내', short: '서귀포시내', lat: 33.27, lng: 126.52),
   (area: '서귀포시 대정읍', short: '대정', lat: 33.235, lng: 126.27),
   (area: '서귀포시 안덕면', short: '안덕', lat: 33.285, lng: 126.355),
