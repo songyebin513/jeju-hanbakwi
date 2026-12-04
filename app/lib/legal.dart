@@ -3,10 +3,9 @@
 // 정해지지 않은 값(운영자 · 문의처 · 시행일 등)은 대괄호 자리표시자로 남겨 둡니다. (추측해서 채우지 않음)
 
 /// 서버의 CONSENT_VERSION 과 같아야 합니다. 다르면 서버가 저장을 거절(409)합니다.
-const String legalVersion = '2026-12-04';
+const String legalVersion = '2026-12-04.2';
 
-const String legalNotice =
-    '법률 검토 전 초안입니다. 법률 자문이 아니며, 실제로 운영하기 전에 전문가의 검토를 받아야 해요.';
+const String legalNotice = '법률 검토 전 초안입니다. 법률 자문이 아니며, 실제로 운영하기 전에 전문가의 검토를 받아야 해요.';
 
 class LegalTable {
   const LegalTable({required this.head, required this.rows});
@@ -16,13 +15,7 @@ class LegalTable {
 
 /// 보이는 순서: body → table → after(표 아래 글) → items
 class LegalSection {
-  const LegalSection({
-    required this.title,
-    this.body,
-    this.table,
-    this.after,
-    this.items,
-  });
+  const LegalSection({required this.title, this.body, this.table, this.after, this.items});
   final String title;
   final List<String>? body;
   final LegalTable? table;
@@ -38,12 +31,7 @@ class LegalDoc {
 
 /// 동의 화면의 동의 항목. required 는 하나라도 체크하지 않으면 동의를 저장할 수 없습니다.
 class ConsentItem {
-  const ConsentItem({
-    required this.id,
-    required this.required,
-    required this.title,
-    required this.summary,
-  });
+  const ConsentItem({required this.id, required this.required, required this.title, required this.summary});
   final String id; // collect · transfer · marketing
   final bool required;
   final String title;
@@ -63,7 +51,12 @@ const LegalDoc privacyPolicy = LegalDoc(
     LegalSection(
       title: '2. 수집하는 항목과 방법',
       table: LegalTable(
-        head: ['구분', '항목', '언제 · 어떻게', '필수 여부'],
+        head: [
+          '구분',
+          '항목',
+          '언제 · 어떻게',
+          '필수 여부',
+        ],
         rows: [
           [
             '구글 로그인',
@@ -77,7 +70,12 @@ const LegalDoc privacyPolicy = LegalDoc(
             '챗봇에 한 번 물을 때마다 한 줄 저장',
             '필수',
           ],
-          ['동의 기록', '동의한 문서 버전, 동의한 시각, 선택 동의 여부', '동의 화면에서 동의할 때 저장', '필수'],
+          [
+            '동의 기록',
+            '동의한 문서 버전, 동의한 시각, 선택 동의 여부',
+            '동의 화면에서 동의할 때 저장',
+            '필수',
+          ],
         ],
       ),
       after: [
@@ -104,7 +102,7 @@ const LegalDoc privacyPolicy = LegalDoc(
       body: [
         '이용자가 삭제를 요청하거나 서비스를 그만두는 때까지 보유하고, 요청을 받으면 지체 없이 파기합니다. 계정을 지우면 이메일 · 챗봇 사용 기록 · 동의 기록이 함께 지워지도록 만들어 두었습니다.',
         '법령에 따라 따로 보관해야 하는 정보는 현재 없습니다. (법률 검토 때 확인이 필요합니다)',
-        '지금은 서비스 화면에 "계정 삭제" 버튼이 없습니다. 삭제는 아래 문의처로 요청해 주세요.',
+        '삭제는 웹 · 앱의 챗봇 화면 맨 아래 "계정 삭제" 버튼으로 직접 할 수 있고, 되돌릴 수 없습니다. 아래 문의처로 요청해도 됩니다.',
       ],
     ),
     LegalSection(
@@ -113,14 +111,22 @@ const LegalDoc privacyPolicy = LegalDoc(
         '운영자는 개인정보를 제3자에게 팔거나 광고 목적으로 제공하지 않습니다. 서비스를 운영하려고 아래 업체의 서비스를 씁니다.',
       ],
       table: LegalTable(
-        head: ['받는 곳', '맡기는 일 · 보내는 정보', '위치'],
+        head: [
+          '받는 곳',
+          '맡기는 일 · 보내는 정보',
+          '위치',
+        ],
         rows: [
           [
             'Supabase',
             '구글 로그인, 이메일 · 사용자 식별 번호 · 챗봇 사용 기록 · 동의 기록 저장',
             '[Supabase 프로젝트 지역 — 확인해 주세요]',
           ],
-          ['Google LLC (Google 로그인)', '로그인 본인 확인', '미국 등 (Google 의 방침을 따름)'],
+          [
+            'Google LLC (Google 로그인)',
+            '로그인 본인 확인',
+            '미국 등 (Google 의 방침을 따름)',
+          ],
           [
             'Google LLC (Gemini API)',
             '챗봇 답을 만들기 위해 이용자가 쓴 질문 글과 추천 후보 가게 정보를 전송. 이메일 · 사용자 식별 번호는 보내지 않음',
@@ -139,14 +145,16 @@ const LegalDoc privacyPolicy = LegalDoc(
     ),
     LegalSection(
       title: '6. 파기 절차와 방법',
-      body: ['보유 기간이 끝나거나 삭제 요청을 받으면 DB 에서 해당 줄을 지웁니다. 지운 정보는 복구하지 않습니다.'],
+      body: [
+        '보유 기간이 끝나거나 삭제 요청을 받으면 DB 에서 해당 줄을 지웁니다. 지운 정보는 복구하지 않습니다.',
+      ],
     ),
     LegalSection(
       title: '7. 이용자의 권리',
       items: [
         '언제든지 내 개인정보를 보여 달라고(열람), 고쳐 달라고(정정), 지워 달라고(삭제), 쓰지 말라고(처리 정지) 요청할 수 있습니다.',
         '동의를 철회할 수 있습니다. 필수 동의를 철회하면 챗봇을 쓸 수 없습니다. 선택 동의는 철회해도 챗봇 이용에 영향이 없습니다.',
-        '지금은 화면에서 철회 · 변경하는 기능이 없어 아래 문의처로 요청해 주세요.',
+        '필수 동의의 철회는 "계정 삭제" 버튼으로 직접 할 수 있습니다. 선택 동의의 변경과 그 밖의 열람 · 정정 · 처리 정지 요청은 화면에 기능이 없어 아래 문의처로 요청해 주세요.',
         '동의하지 않아도 가게 둘러보기는 그대로 쓸 수 있습니다.',
       ],
     ),
@@ -182,7 +190,7 @@ const LegalDoc privacyPolicy = LegalDoc(
     LegalSection(
       title: '12. 방침의 변경',
       body: [
-        '이 방침은 [시행일 — 정해 주세요]부터 적용합니다. (문서 버전 2026-12-04)',
+        '이 방침은 [시행일 — 정해 주세요]부터 적용합니다. (문서 버전 2026-12-04.2)',
         '내용이 바뀌면 문서 버전을 올리고, 이미 동의한 분께는 다음 로그인 때 바뀐 문서에 다시 동의를 받습니다.',
       ],
     ),
@@ -233,15 +241,27 @@ const LegalDoc consentDoc = LegalDoc(
     LegalSection(
       title: '2. [필수] 개인정보 수집 · 이용',
       table: LegalTable(
-        head: ['항목', '목적', '보유 기간'],
+        head: [
+          '항목',
+          '목적',
+          '보유 기간',
+        ],
         rows: [
-          ['이메일 주소, 사용자 식별 번호', '로그인 확인 · 챗봇 이용', '삭제 요청 또는 서비스 종료 때까지'],
+          [
+            '이메일 주소, 사용자 식별 번호',
+            '로그인 확인 · 챗봇 이용',
+            '삭제 요청 또는 서비스 종료 때까지',
+          ],
           [
             '챗봇 사용 기록 (사용자 식별 번호, 무료 여부, 시각)',
             '무료 3번 · 1분 5번 제한 관리',
             '삭제 요청 또는 서비스 종료 때까지',
           ],
-          ['동의 기록 (문서 버전, 시각, 선택 동의 여부)', '동의 증명', '삭제 요청 또는 서비스 종료 때까지'],
+          [
+            '동의 기록 (문서 버전, 시각, 선택 동의 여부)',
+            '동의 증명',
+            '삭제 요청 또는 서비스 종료 때까지',
+          ],
         ],
       ),
     ),
@@ -263,12 +283,14 @@ const LegalDoc consentDoc = LegalDoc(
       items: [
         '동의를 거부할 수 있습니다. 필수 항목에 동의하지 않으면 챗봇을 쓸 수 없습니다.',
         '가게 둘러보기(목록 · 검색 · 지역 지도 · 근처 가게)는 동의하지 않아도 그대로 쓸 수 있습니다.',
-        '동의한 뒤에도 문의처로 요청해 철회할 수 있습니다.',
+        '동의한 뒤에도 "계정 삭제" 버튼으로 철회할 수 있고, 문의처로 요청해도 됩니다.',
       ],
     ),
     LegalSection(
       title: '6. 문서 버전',
-      body: ['문서 버전 2026-12-04. 문의처: [문의 이메일 — 정해 주세요]'],
+      body: [
+        '문서 버전 2026-12-04.2. 문의처: [문의 이메일 — 정해 주세요]',
+      ],
     ),
   ],
 );

@@ -361,13 +361,13 @@
 `GET /me/consent` → 서버가 지금 요구하는 버전에 대한 상태
 
 ```json
-{ "version": "2026-12-04", "agreed": true, "marketing": false, "agreed_at": "2026-12-04T03:00:00+00:00" }
+{ "version": "2026-12-04.2", "agreed": true, "marketing": false, "agreed_at": "2026-12-04T03:00:00+00:00" }
 ```
 
 - `agreed`: 지금 `version` 의 **필수 동의**를 했는지. 이전 버전에 동의했어도 `false`(다시 동의 받음). 동의한 적 없으면 `agreed: false`, `marketing: false`, `agreed_at: null`.
 - `marketing`: 선택 동의(소식 안내 수신). `agreed_at`: 처음 동의한 시각.
 
-`PUT /me/consent` 요청 `{ "version": "2026-12-04", "marketing": false }` → `200` 위와 같은 모양
+`PUT /me/consent` 요청 `{ "version": "2026-12-04.2", "marketing": false }` → `200` 위와 같은 모양
 
 - 필수 동의에 체크했을 때만 보냅니다(동의하지 않으면 보내지 않음. 안 보내면 `agreed: false` 그대로).
 - `version` 이 서버의 현재 버전과 다르면 `409` `{ "detail": "개인정보 문서가 새로 바뀌었어요. 화면을 새로 고친 뒤 다시 동의해 주세요." }` (저장하지 않음).

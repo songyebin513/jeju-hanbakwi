@@ -88,7 +88,7 @@ void main() {
   group('문서 문구', () {
     test('법률 검토 전 초안 안내 · 날짜 모양의 버전', () {
       expect(legalNotice, contains('법률 검토 전 초안'));
-      expect(legalVersion, matches(RegExp(r'^\d{4}-\d{2}-\d{2}$')));
+      expect(legalVersion, matches(RegExp(r'^\d{4}-\d{2}-\d{2}(\.\d+)?$')));
     });
 
     test('처리방침에 수집 항목 · 목적 · 보유 · 위탁 · 권리 · 문의처가 있다', () {

@@ -63,7 +63,7 @@ describe("문서 문구", () => {
   });
 
   it("버전은 서버(api/services/consent.py)와 같은 날짜 모양", () => {
-    expect(LEGAL_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(LEGAL_VERSION).toMatch(/^\d{4}-\d{2}-\d{2}(\.\d+)?$/);
   });
 
   it("처리방침에 수집 항목 · 목적 · 보유 기간 · 위탁 · 권리 · 문의처가 있다", () => {

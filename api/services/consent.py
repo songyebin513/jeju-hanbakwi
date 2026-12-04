@@ -7,7 +7,7 @@
 
 from datetime import datetime, timezone
 
-CONSENT_VERSION = "2026-12-04"
+CONSENT_VERSION = "2026-12-04.2"
 
 
 class VersionMismatch(Exception):
