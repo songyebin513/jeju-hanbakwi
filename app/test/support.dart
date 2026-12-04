@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:jeju_hanbakwi/api/api_client.dart';
 import 'package:jeju_hanbakwi/auth_gateway.dart';
 import 'package:jeju_hanbakwi/controllers/auth_controller.dart';
+import 'package:jeju_hanbakwi/legal.dart';
 import 'package:jeju_hanbakwi/models/chat.dart';
 import 'package:jeju_hanbakwi/models/place.dart';
 
@@ -105,6 +106,28 @@ class FakeApi extends ApiClient {
   Future<ChatQuota> getChatQuota(String token) async {
     quotaCalls.add(token);
     return quota;
+  }
+
+  // 개인정보 동의: 기본은 이미 동의한 상태(기존 챗봇 테스트가 그대로 통과하도록). 동의 전 상태는 consentAgreed = false 로 시험합니다.
+  bool consentAgreed = true;
+  bool failConsent = false;
+  ApiException? putConsentError;
+  final consentCalls = <String>[];
+  final putConsentCalls = <({String token, String version, bool marketing})>[];
+
+  @override
+  Future<Consent> getConsent(String token) async {
+    consentCalls.add(token);
+    if (failConsent) throw offline;
+    return Consent(version: legalVersion, agreed: consentAgreed);
+  }
+
+  @override
+  Future<Consent> putConsent(String token, String version, {required bool marketing}) async {
+    putConsentCalls.add((token: token, version: version, marketing: marketing));
+    if (putConsentError != null) throw putConsentError!;
+    consentAgreed = true;
+    return Consent(version: version, agreed: true, marketing: marketing);
   }
 
   @override

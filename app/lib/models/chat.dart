@@ -62,6 +62,22 @@ class ChatQuota {
       ChatQuota(freeLimit: (json['free_limit'] as num? ?? 0).toInt(), freeLeft: (json['free_left'] as num? ?? 0).toInt());
 }
 
+/// GET · PUT /me/consent: 개인정보 동의 상태 (docs/api.md)
+class Consent {
+  final String version;
+  final bool agreed; // 지금 version 의 필수 동의를 했는가
+  final bool marketing; // 선택 동의(소식 안내 수신)
+  final String? agreedAt;
+  const Consent({required this.version, required this.agreed, this.marketing = false, this.agreedAt});
+
+  factory Consent.fromJson(Map<String, dynamic> json) => Consent(
+    version: (json['version'] ?? '') as String,
+    agreed: json['agreed'] == true,
+    marketing: json['marketing'] == true,
+    agreedAt: json['agreed_at'] as String?,
+  );
+}
+
 /// GET /me: 서버가 토큰을 확인해 준 사용자
 class Me {
   final String id;

@@ -3,16 +3,21 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../brand.dart';
 import '../chat.dart';
+import '../consent.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/chat_controller.dart';
+import '../controllers/consent_controller.dart';
 import '../controllers/location_controller.dart';
 import '../key_store.dart';
+import '../legal.dart';
 import '../models/chat.dart';
 import '../theme.dart';
+import '../widgets/consent_panel.dart';
 import '../widgets/hero_panel.dart';
 import '../widgets/own_key_panel.dart';
 import '../widgets/place_card.dart';
 import '../widgets/state_views.dart';
+import 'legal_screen.dart';
 
 /// 가게 추천 챗봇 화면 (웹의 /chat): [머리 판] → [대화: 인사 → 예시 질문 → 방문객 말 · 챗봇 답 + 추천 가게 카드]
 /// → [내 위치 쓰기] → [입력칸]. 화면은 그리기만 하고, 대화는 ChatController, 위치는 LocationController 가 맡습니다.
@@ -32,13 +37,17 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   late final ChatController chat = ChatController(api: widget.api, keys: widget.keys);
+  late final ConsentController consent = ConsentController(api: widget.api);
   late final LocationController? me = widget.locate == null ? null : LocationController(locate: widget.locate!);
   final input = TextEditingController();
   final scroll = ScrollController();
   bool keyOpen = false; // "내 API 키" 버튼으로 연 키 칸
 
   AuthController get auth => widget.auth;
-  bool get signedIn => auth.status == AuthStatus.signedIn;
+  ChatGate get gate => chatGate(auth.status, consent.status);
+
+  // 로그인했고 동의까지 마쳤을 때만 챗봇을 씁니다. 동의 전에는 토큰을 넘기지 않아 서버를 부르지도 않습니다.
+  bool get signedIn => gate == ChatGate.ready;
 
   @override
   void initState() {
@@ -46,13 +55,15 @@ class _ChatScreenState extends State<ChatScreen> {
     chat.addListener(_toBottom);
     me?.addListener(_followLocation);
     auth.addListener(_followAuth);
+    consent.addListener(_followAuth);
     chat.loadKey();
     _followAuth();
   }
 
-  // 로그인 토큰을 대화 컨트롤러에 넘기고, 새로 로그인했으면 남은 무료 횟수를 물어봅니다.
+  // 로그인 토큰으로 동의 상태를 묻고, 동의까지 마쳤으면 토큰을 대화 컨트롤러에 넘겨 남은 무료 횟수를 물어봅니다.
   void _followAuth() {
-    final next = auth.token ?? '';
+    consent.setToken(auth.status == AuthStatus.signedIn ? auth.token : null);
+    final next = signedIn ? (auth.token ?? '') : '';
     if (next == chat.token) return;
     chat.token = next;
     chat.loadQuota();
@@ -75,7 +86,9 @@ class _ChatScreenState extends State<ChatScreen> {
     chat.removeListener(_toBottom);
     me?.removeListener(_followLocation);
     auth.removeListener(_followAuth);
+    consent.removeListener(_followAuth);
     chat.dispose();
+    consent.dispose();
     me?.dispose();
     input.dispose();
     scroll.dispose();
@@ -96,7 +109,7 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             Expanded(
               child: ListenableBuilder(
-                listenable: Listenable.merge([chat, auth]),
+                listenable: Listenable.merge([chat, auth, consent]),
                 builder: (context, _) => ListView(
                   controller: scroll,
                   padding: const EdgeInsets.all(16),
@@ -131,6 +144,15 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         const SizedBox(height: 16),
         _botBubble(const Text(ChatText.greeting, style: TextStyle(height: 1.6))),
+        // 로그인 직후 동의 안 한 사람: 동의 체크 화면
+        if (gate == ChatGate.consent) ...[
+          const SizedBox(height: 12),
+          ConsentPanel(
+            saving: consent.saving,
+            error: consent.error,
+            onAgree: (marketing) => consent.agree(marketing: marketing),
+          ),
+        ],
         if (chat.turns.isEmpty) ...[
           const SizedBox(height: 12),
           Wrap(
@@ -180,9 +202,25 @@ class _ChatScreenState extends State<ChatScreen> {
         ],
         const SizedBox(height: 16),
         const Text(ChatText.note, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        // 개인정보 문서 링크: 로그인 없이 누구나 볼 수 있습니다
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            TextButton(
+              onPressed: () => _openDoc(privacyPolicy),
+              child: const Text(ConsentText.policyLink, style: TextStyle(fontSize: 12)),
+            ),
+            TextButton(
+              onPressed: () => _openDoc(consentDoc),
+              child: const Text(ConsentText.consentLink, style: TextStyle(fontSize: 12)),
+            ),
+          ],
+        ),
       ],
     );
   }
+
+  void _openDoc(LegalDoc doc) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LegalScreen(doc: doc)));
 
   Widget _turn(ChatTurn turn) {
     if (turn.isUser) {
@@ -272,7 +310,7 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           if (me != null) ListenableBuilder(listenable: me!, builder: (context, _) => _locationRow(me!)),
           ListenableBuilder(
-            listenable: Listenable.merge([chat, auth, input]),
+            listenable: Listenable.merge([chat, auth, consent, input]),
             builder: (context, _) => signedIn ? _inputRow() : _loginCard(),
           ),
         ],
@@ -280,9 +318,32 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // 로그인 전 · 확인 중 · 설정 없음 · 서버 확인 실패: 입력칸 대신 안내
+  // 로그인 전 · 확인 중 · 설정 없음 · 서버 확인 실패 · 동의 전: 입력칸 대신 안내
   Widget _loginCard() {
     final Widget body;
+    // 로그인은 됐고 동의만 남았거나 동의 상태를 못 읽은 경우
+    if (gate == ChatGate.consent || gate == ChatGate.consentError) {
+      return Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.line),
+          borderRadius: BorderRadius.circular(AppRadius.card),
+        ),
+        child: gate == ChatGate.consent
+            ? const Text(ConsentText.composerNeedConsent, style: TextStyle(fontSize: 13))
+            : Row(
+                children: [
+                  const Icon(Icons.error_outline, color: AppColors.primary),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text('${ConsentText.checkFailed} — ${consent.error}', style: const TextStyle(fontSize: 13)),
+                  ),
+                  FilledButton(onPressed: consent.retry, child: const Text(ConsentText.retry)),
+                ],
+              ),
+      );
+    }
     switch (auth.status) {
       case AuthStatus.checking:
         body = const Row(

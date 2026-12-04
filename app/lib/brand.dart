@@ -129,3 +129,27 @@ String thousands(int n) {
   }
   return out.toString();
 }
+
+/// 개인정보 동의 화면 · 문서 링크의 문구 (문서 본문은 legal.dart). 웹 brand.ts 의 CONSENT_TEXT 와 같습니다.
+class ConsentText {
+  static const String policyLink = '개인정보 처리방침';
+  static const String consentLink = '수집·이용 동의서';
+  static const String title = '개인정보 동의가 필요해요';
+  static const String body = '챗봇을 쓰려면 아래 내용을 읽고 동의해 주세요. 동의하지 않아도 가게 둘러보기는 그대로 쓸 수 있어요.';
+  static const String requiredTag = '필수';
+  static const String optionalTag = '선택';
+  static const String readMore = '전문 보기';
+  static const String agree = '동의하고 시작하기';
+  static const String agreeing = '저장하는 중...';
+  static const String decline = '동의하지 않고 둘러보기';
+  static const String declined = '동의하지 않으면 챗봇을 쓸 수 없어요. 가게 둘러보기는 그대로 쓸 수 있어요.';
+  static const String needRequired = '필수 항목에 모두 체크해야 동의할 수 있어요.';
+  static const String checking = '동의 상태를 확인하는 중이에요...';
+  static const String checkFailed = '동의 상태를 불러오지 못했어요';
+  static const String retry = '다시 시도';
+  static const String saveFailed = '동의를 저장하지 못했어요';
+  static const String backHome = '가게 둘러보기로 가기';
+  static String docVersion(String version) => '문서 버전 $version';
+  // 동의 전에는 입력칸 대신 이 안내를 보여 줍니다
+  static const String composerNeedConsent = '위 내용에 동의하면 챗봇을 쓸 수 있어요.';
+}

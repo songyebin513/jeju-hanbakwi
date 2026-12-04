@@ -83,6 +83,18 @@ class ApiClient {
     return Me.fromJson(await _get('/me', headers: _auth(token)) as Map<String, dynamic>);
   }
 
+  /// 개인정보 동의 상태(로그인 필요). 서버가 요구하는 문서 버전에 동의했는지 알려 줍니다. (GET /me/consent)
+  Future<Consent> getConsent(String token) async {
+    return Consent.fromJson(await _get('/me/consent', headers: _auth(token)) as Map<String, dynamic>);
+  }
+
+  /// 필수 동의에 체크한 뒤 동의를 저장합니다(로그인 필요). [version] 은 화면이 보여 준 문서 버전(legal.dart)입니다.
+  /// 오류: 401 로그인 필요, 409 문서 버전이 서버와 다름(앱을 새로 열어야 함). (PUT /me/consent)
+  Future<Consent> putConsent(String token, String version, {required bool marketing}) async {
+    final body = jsonEncode({'version': version, 'marketing': marketing});
+    return Consent.fromJson(await _put('/me/consent', body, headers: _auth(token)) as Map<String, dynamic>);
+  }
+
   Map<String, String> _auth(String token) => token.isEmpty ? const {} : {'Authorization': 'Bearer $token'};
 
   // ---- 공통 처리 ----
@@ -96,6 +108,12 @@ class ApiClient {
     final uri = Uri.parse('$baseUrl$path');
     final all = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8', ...headers};
     return _send(() => _client.post(uri, headers: all, body: body));
+  }
+
+  Future<dynamic> _put(String path, String body, {Map<String, String> headers = const {}}) {
+    final uri = Uri.parse('$baseUrl$path');
+    final all = {'Accept': 'application/json', 'Content-Type': 'application/json; charset=utf-8', ...headers};
+    return _send(() => _client.put(uri, headers: all, body: body));
   }
 
   /// 모든 요청이 지나가는 한 곳. 오류 처리를 여기서 한 번만 합니다.
