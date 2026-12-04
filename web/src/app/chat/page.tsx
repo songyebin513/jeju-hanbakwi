@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, KeyRound, Loader2, LocateFixed, LogIn, MapPin, RotateCcw, Send } from "lucide-react";
 import { ConsentPanel } from "@/components/chat/ConsentPanel";
+import { DeleteAccountPanel } from "@/components/chat/DeleteAccountPanel";
 import { OwnKeyPanel } from "@/components/chat/OwnKeyPanel";
 import { PlaceCard } from "@/components/place/PlaceCard";
 import { PlaceSheet } from "@/components/place/PlaceSheet";
@@ -43,6 +44,12 @@ export default function ChatPage() {
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [chat.turns.length, chat.sending, chat.error]);
+
+  // 계정을 지운 뒤: 이 기기의 본인 Gemini 키를 지우고 로그아웃합니다.
+  const afterDelete = useCallback(async () => {
+    ownKey.save("");
+    await auth.signOut();
+  }, [ownKey, auth]);
 
   const submit = (text: string) => {
     if (signedIn && chat.send(text)) setInput("");
@@ -245,6 +252,9 @@ export default function ChatPage() {
       </form>
 
       <p className="text-center text-xs text-muted">{CHAT_TEXT.note}</p>
+
+      {/* 로그인했다면(동의 전이어도) 계정을 지울 수 있어야 합니다 */}
+      {auth.status === "signedIn" && <DeleteAccountPanel token={auth.token} onDeleted={afterDelete} />}
 
       {opened && <PlaceSheet key={opened.id} place={opened} onClose={close} onOpenPlace={setOpened} />}
     </div>

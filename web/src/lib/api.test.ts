@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ApiError, errorMessage, getAreaCounts, getMe, getNearbyPlaces, getPlaces } from "./api";
+import { ApiError, deleteMe, errorMessage, getAreaCounts, getMe, getNearbyPlaces, getPlaces } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -84,5 +84,25 @@ describe("getNearbyPlaces (시트의 이 근처 다른 가게)", () => {
     vi.stubGlobal("fetch", fetchMock);
     expect(await getNearbyPlaces(place)).toEqual({ items: [], total: 0 });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("deleteMe: 계정 삭제", () => {
+  it("DELETE /me 를 토큰과 함께 보내고, 204(본문 없음)여도 성공으로 끝난다", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(deleteMe("tok")).resolves.toBeUndefined();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toMatch(/\/me$/);
+    expect(init.method).toBe("DELETE");
+    expect(init.headers.Authorization).toBe("Bearer tok");
+    expect(init.body).toBeUndefined();
+  });
+
+  it("서버가 지우지 못하면(503) 서버의 문구를 오류로 낸다", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ detail: "계정을 지우지 못했어요." }), { status: 503 })));
+    const error = await deleteMe("tok").catch((e) => e);
+    expect(error.status).toBe(503);
+    expect(error.message).toBe("계정을 지우지 못했어요.");
   });
 });

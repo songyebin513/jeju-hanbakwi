@@ -33,13 +33,19 @@ async function request<T>(
   token?: string,
   body?: unknown,
   extra?: Record<string, string>,
-  method: "POST" | "PUT" = "POST",
+  method: "POST" | "PUT" | "DELETE" = "POST",
 ): Promise<T> {
   const headers: Record<string, string> = { ...extra };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const init: RequestInit | undefined =
-    body !== undefined ? { method, headers, body: JSON.stringify(body) } : token ? { headers } : undefined;
+    body !== undefined
+      ? { method, headers, body: JSON.stringify(body) }
+      : method === "DELETE"
+        ? { method, headers }
+        : token
+          ? { headers }
+          : undefined;
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, init);
@@ -58,6 +64,8 @@ async function request<T>(
     }
     throw new ApiError(response.status, detail);
   }
+  // 204(본문 없음): 계정 삭제
+  if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
@@ -113,4 +121,12 @@ export function getConsent(token: string): Promise<Consent> {
  */
 export function putConsent(token: string, version: string, marketing: boolean): Promise<Consent> {
   return request<Consent>("/me/consent", token, { version, marketing }, undefined, "PUT");
+}
+
+/**
+ * 계정 삭제(로그인 필요). 성공하면 204 라 아무것도 돌려주지 않습니다. 사용 기록 · 동의 기록도 함께 지워지고 되돌릴 수 없습니다.
+ * 오류: 401 로그인 필요, 503 로그인 서비스가 지우지 못함.
+ */
+export function deleteMe(token: string): Promise<void> {
+  return request<void>("/me", token, undefined, undefined, "DELETE");
 }

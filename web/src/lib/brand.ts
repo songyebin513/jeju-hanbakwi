@@ -143,3 +143,14 @@ export const CONSENT_TEXT = {
   backHome: "가게 둘러보기로 가기",
   docVersion: (version: string) => `문서 버전 ${version}`,
 };
+
+// 계정 삭제 문구
+export const DELETE_TEXT = {
+  button: "계정 삭제",
+  title: "계정을 삭제할까요?",
+  body: "이메일, 챗봇 사용 기록, 동의 기록이 모두 지워지고 되돌릴 수 없어요. 이 기기에 저장한 내 Gemini 키도 함께 지워요. 가게 둘러보기는 로그인 없이 계속 쓸 수 있어요.",
+  confirm: "삭제하기",
+  deleting: "지우는 중...",
+  cancel: "취소",
+  failed: "삭제 실패",
+};
