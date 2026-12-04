@@ -9,6 +9,7 @@
   list_places(category, area, q, page, size) → (목록, 전체 개수)
   get_place(place_id) → 실제 가게 한 곳 또는 None
   list_place_areas(category, q) → 조건에 맞는 가게들의 area 목록 (지역 지도용)
+  get_consent(user_id, version) · upsert_consent(...) → 개인정보 동의 (user_consents)
 """
 
 from functools import lru_cache
@@ -109,6 +110,21 @@ class SupabaseRepo:
 
     def add_chat_usage(self, user_id: str, free: bool) -> None:
         self.db.table("chat_usage").insert({"user_id": user_id, "free": free}).execute()
+
+    # ---------- 개인정보 동의 (user_consents). 항상 user_id 조건을 붙입니다 ----------
+
+    def get_consent(self, user_id: str, version: str):
+        result = (
+            self.db.table("user_consents").select("privacy,marketing,agreed_at")
+            .eq("user_id", user_id).eq("version", version).limit(1).execute()
+        )
+        return result.data[0] if result.data else None
+
+    def upsert_consent(self, user_id: str, version: str, marketing: bool, agreed_at: str) -> None:
+        self.db.table("user_consents").upsert(
+            {"user_id": user_id, "version": version, "privacy": True, "marketing": marketing, "agreed_at": agreed_at},
+            on_conflict="user_id,version",
+        ).execute()
 
 
 def get_repo() -> SupabaseRepo:

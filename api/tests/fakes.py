@@ -2,6 +2,8 @@
 
 from datetime import datetime, timezone
 
+from services.consent import CONSENT_VERSION
+
 
 def make_spot(spot_id: int, title: str, category: str, area: str, theme_tags: list[str], indoor: bool) -> dict:
     """필드는 schemas.Spot 과 같습니다."""
@@ -81,6 +83,8 @@ class FakeRepo:
         self.spots = [dict(spot) for spot in SPOTS]
         self.places = [dict(place) for place in PLACES]
         self.chat_usage = []  # {"user_id", "free", "created_at"(ISO, UTC)}
+        # 동의 기록. 챗봇 테스트가 번거롭지 않게 user-1 은 현재 버전에 이미 동의한 상태로 시작합니다.
+        self.consents = {("user-1", CONSENT_VERSION): {"privacy": True, "marketing": False, "agreed_at": "2026-12-04T00:00:00+00:00"}}
 
     def list_spots(self, page=1, size=20):
         start = (page - 1) * size
@@ -118,3 +122,9 @@ class FakeRepo:
     def add_chat_usage(self, user_id, free):
         now = datetime.now(timezone.utc).isoformat()
         self.chat_usage.append({"user_id": user_id, "free": free, "created_at": now})
+
+    def get_consent(self, user_id, version):
+        return self.consents.get((user_id, version))
+
+    def upsert_consent(self, user_id, version, marketing, agreed_at):
+        self.consents[(user_id, version)] = {"privacy": True, "marketing": marketing, "agreed_at": agreed_at}

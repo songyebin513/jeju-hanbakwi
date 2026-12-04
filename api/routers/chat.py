@@ -6,21 +6,28 @@ from auth import get_current_user
 from deps import get_chat_ai
 from repo import get_repo
 from schemas import ChatQuota, ChatReply, ChatRequest, User
-from services import chat_quota
+from services import chat_quota, consent
 from services.chat import PlacesUnavailable
 
 router = APIRouter(tags=["챗봇"])
 
 
+def require_consent(user: User = Depends(get_current_user), repo=Depends(get_repo)) -> User:
+    """챗봇은 개인정보 수집·이용에 동의한 사람만 씁니다. (화면이 막아도 서버가 한 번 더 확인)"""
+    if not consent.has_consented(repo, user.id):
+        raise HTTPException(status_code=403, detail="개인정보 수집·이용에 동의해야 챗봇을 쓸 수 있어요.")
+    return user
+
+
 @router.get("/chat/quota", response_model=ChatQuota)
-def get_quota(user: User = Depends(get_current_user), repo=Depends(get_repo)):
+def get_quota(user: User = Depends(require_consent), repo=Depends(get_repo)):
     return {"free_limit": chat_quota.FREE_CHATS, "free_left": chat_quota.free_left(repo, user.id)}
 
 
 @router.post("/chat", response_model=ChatReply)
 def post_chat(
     body: ChatRequest,
-    user: User = Depends(get_current_user),
+    user: User = Depends(require_consent),
     repo=Depends(get_repo),
     ask_ai=Depends(get_chat_ai),
     # 방문객 본인 Gemini 키(선택). 저장하지 않고 이번 요청에만 씁니다.

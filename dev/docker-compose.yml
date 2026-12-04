@@ -26,6 +26,7 @@ services:
       - ../supabase/migrations/006_place_details.sql:/docker-entrypoint-initdb.d/07_place_details.sql:ro
       - ../supabase/seed_places.sql:/docker-entrypoint-initdb.d/08_seed_places.sql:ro
       - ../supabase/migrations/009_chat_usage.sql:/docker-entrypoint-initdb.d/09_chat_usage.sql:ro
+      - ../supabase/migrations/010_user_consents.sql:/docker-entrypoint-initdb.d/10_user_consents.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 2s

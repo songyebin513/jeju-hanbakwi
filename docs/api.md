@@ -119,6 +119,8 @@
 | GET | `/weather` | - | 제주시·서귀포시 오늘부터 4일 날씨 |
 | POST | `/agent/plan` | - | AI 일정 짜기 |
 | GET | `/me` | 필요 | 로그인한 사용자 |
+| GET | `/me/consent` | 필요 | 개인정보 동의 상태 (지금 문서 버전에 동의했는지) |
+| PUT | `/me/consent` | 필요 | 개인정보 수집·이용 동의 저장 (문서 버전 · 선택 동의) |
 | GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
 | POST | `/me/favorites` | 필요 | 찜 추가 |
 | DELETE | `/me/favorites/{spot_id}` | 필요 | 찜 삭제 |
@@ -243,6 +245,7 @@
 **로그인 · 사용량 제한** (Gemini 요금과 마구잡이 호출을 막으려고)
 
 - 로그인이 필요합니다: `Authorization: Bearer <토큰>`. 없거나 틀리면 `401`.
+- **개인정보 동의가 필요합니다**(`PUT /me/consent`). 지금 문서 버전에 동의하지 않았으면 `POST /chat` · `GET /chat/quota` 모두 `403` `{ "detail": "개인정보 수집·이용에 동의해야 챗봇을 쓸 수 있어요." }`. (무료 횟수의 403 과 같은 번호이니, 화면은 먼저 `GET /me/consent` 로 동의 여부를 봅니다.)
 - **무료 3번**: 서버의 Gemini 키로 AI 가 답한 번만 셉니다(사람마다 평생 3번). AI 가 실패해 `rule` 로 답한 번은 세지 않습니다.
 - **본인 키**: 무료를 다 쓰면 헤더 `X-Gemini-Key: <본인 Gemini API 키>` 를 붙여 보냅니다. 서버는 이 키로 Gemini 에 묻기만 하고 **저장 · 기록하지 않습니다**(화면이 그 기기에만 보관). 본인 키로 물은 번은 무료 횟수를 줄이지 않습니다.
 - 무료를 다 썼는데 본인 키가 없으면 `403` `{ "detail": "무료 3번을 모두 썼어요. 본인 Gemini API 키를 넣으면 계속 쓸 수 있어요." }`
@@ -341,6 +344,26 @@
 - 토큰이 없으면 `401` `{ "detail": "로그인이 필요합니다." }`
 - 토큰이 틀렸거나 만료됐으면 `401` `{ "detail": "로그인 정보가 올바르지 않거나 만료되었습니다." }`
 - 서버는 이 토큰을 Supabase(`/auth/v1/user`)에 물어 사용자를 확인합니다. 그래서 서버와 웹이 **같은 Supabase 프로젝트**를 써야 합니다.
+
+### GET /me/consent · PUT /me/consent
+
+개인정보 처리방침 · 수집·이용 동의서에 대한 동의 기록입니다(`supabase/migrations/010_user_consents.sql`). 문서를 고쳐 다시 동의를 받아야 하면 서버의 `CONSENT_VERSION`(`api/services/consent.py`)을 올립니다. 웹(`web/src/lib/legal.ts`) · 앱(`app/lib/legal.dart`)도 같은 값을 들고 있어야 합니다. 사용자는 토큰으로만 정하고, 요청 본문의 사용자 ID 는 무시합니다.
+
+`GET /me/consent` → 서버가 지금 요구하는 버전에 대한 상태
+
+```json
+{ "version": "2026-12-04", "agreed": true, "marketing": false, "agreed_at": "2026-12-04T03:00:00+00:00" }
+```
+
+- `agreed`: 지금 `version` 의 **필수 동의**를 했는지. 이전 버전에 동의했어도 `false`(다시 동의 받음). 동의한 적 없으면 `agreed: false`, `marketing: false`, `agreed_at: null`.
+- `marketing`: 선택 동의(소식 안내 수신). `agreed_at`: 처음 동의한 시각.
+
+`PUT /me/consent` 요청 `{ "version": "2026-12-04", "marketing": false }` → `200` 위와 같은 모양
+
+- 필수 동의에 체크했을 때만 보냅니다(동의하지 않으면 보내지 않음. 안 보내면 `agreed: false` 그대로).
+- `version` 이 서버의 현재 버전과 다르면 `409` `{ "detail": "개인정보 문서가 새로 바뀌었어요. 화면을 새로 고친 뒤 다시 동의해 주세요." }` (저장하지 않음).
+- 같은 버전을 다시 보내면 선택 동의(`marketing`)만 바뀌고 `agreed_at` 은 처음 시각 그대로입니다.
+- 로그인하지 않았으면 `401`.
 
 ### 찜
 

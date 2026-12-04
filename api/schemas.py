@@ -155,3 +155,17 @@ class User(BaseModel):
     """로그인한 사용자. Supabase 가 토큰을 확인해 준 값만 담습니다."""
     id: str
     email: str | None = None
+
+
+class Consent(BaseModel):
+    """개인정보 동의 상태 (GET · PUT /me/consent)"""
+    version: str                    # 서버가 지금 요구하는 문서 버전
+    agreed: bool                    # 이 버전의 필수 동의를 했는가
+    marketing: bool = False         # 선택 동의(소식 안내 수신)
+    agreed_at: str | None = None    # 처음 동의한 시각 (ISO)
+
+
+class ConsentRequest(BaseModel):
+    """PUT /me/consent. 필수 동의에 체크했을 때만 보냅니다. 사용자 ID 는 받지 않습니다."""
+    version: str = Field(min_length=1, max_length=20)
+    marketing: bool = False
