@@ -35,7 +35,8 @@ export const ISLAND_PATH =
   }).join(" ") + " Z";
 
 /** 우도 (작은 섬) */
-export const UDO = { ...toMap(33.505, 126.955), rx: 14, ry: 10 };
+// 지역 버튼(AREA_SPOTS 의 우도)과 같은 자리에 둬서 동그라미가 섬 위에 얹히게 합니다. 버튼 뒤로 테두리가 보이도록 조금 크게 그립니다.
+export const UDO = { ...toMap(33.52, 126.955), rx: 38, ry: 30 };
 
 /** 한라산 자리 (가운데 표시용) */
 export const HALLASAN = toMap(33.362, 126.533);
@@ -51,7 +52,7 @@ export const AREA_SPOTS: { area: string; short: string; lat: number; lng: number
   { area: "제주시 한경면", short: "한경", lat: 33.32, lng: 126.2 },
   { area: "제주시 조천읍", short: "조천", lat: 33.5, lng: 126.67 },
   { area: "제주시 구좌읍", short: "구좌", lat: 33.51, lng: 126.79 },
-  { area: "제주시 우도면", short: "우도", lat: 33.535, lng: 126.955 },
+  { area: "제주시 우도면", short: "우도", lat: 33.52, lng: 126.955 },
   { area: "서귀포시 시내", short: "서귀포시내", lat: 33.27, lng: 126.52 },
   { area: "서귀포시 대정읍", short: "대정", lat: 33.235, lng: 126.27 },
   { area: "서귀포시 안덕면", short: "안덕", lat: 33.285, lng: 126.355 },
