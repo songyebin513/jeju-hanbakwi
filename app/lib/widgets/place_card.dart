@@ -61,11 +61,14 @@ class PlaceCard extends StatelessWidget {
               ExcludeSemantics(
                 child: Container(
                   height: 96,
-                                   decoration: BoxDecoration(
+                  decoration: BoxDecoration(
                     gradient: RadialGradient(
                       center: const Alignment(-0.4, -0.3),
                       radius: 1.2,
-                      colors: [style.panel, Color.lerp(style.panel, AppColors.surface, 0.6)!],
+                      colors: [
+                        style.panel,
+                        Color.lerp(style.panel, AppColors.surface, 0.6)!,
+                      ],
                     ),
                   ),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -205,7 +208,6 @@ class PlaceCard extends StatelessWidget {
                         ),
                       ],
                     ),
-      
                   ],
                 ),
               ),

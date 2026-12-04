@@ -30,7 +30,7 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-            appBar: AppBar(
+      appBar: AppBar(
         toolbarHeight: 72,
         titleSpacing: 16,
         // 웹 머리띠처럼: 큰 이름 아래 작은 소개 줄 (대문자 느낌)
@@ -39,7 +39,12 @@ class HomeShell extends StatelessWidget {
           children: [
             Text(
               Brand.name.toUpperCase(),
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w500, letterSpacing: -0.5, height: 1),
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w500,
+                letterSpacing: -0.5,
+                height: 1,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
@@ -53,7 +58,14 @@ class HomeShell extends StatelessWidget {
           // 웹처럼 버튼이 아니라 글자 링크
           TextButton(
             onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => ChatScreen(api: api, auth: auth, locate: locate, keys: keys)),
+              MaterialPageRoute<void>(
+                builder: (_) => ChatScreen(
+                  api: api,
+                  auth: auth,
+                  locate: locate,
+                  keys: keys,
+                ),
+              ),
             ),
             style: TextButton.styleFrom(foregroundColor: AppColors.ink),
             child: const Text('${ChatText.navLink} ↗'),
@@ -61,7 +73,7 @@ class HomeShell extends StatelessWidget {
           const SizedBox(width: 8),
         ],
       ),
-        
+
       body: PlacesScreen(api: api, searchDelay: searchDelay),
     );
   }
