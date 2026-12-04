@@ -10,6 +10,7 @@
   get_place(place_id) → 실제 가게 한 곳 또는 None
   list_place_areas(category, q) → 조건에 맞는 가게들의 area 목록 (지역 지도용)
   get_consent(user_id, version) · upsert_consent(...) → 개인정보 동의 (user_consents)
+  delete_user(user_id) → 계정 삭제 (딸린 기록은 cascade 로 함께)
 """
 
 from functools import lru_cache
@@ -125,6 +126,13 @@ class SupabaseRepo:
             {"user_id": user_id, "version": version, "privacy": True, "marketing": marketing, "agreed_at": agreed_at},
             on_conflict="user_id,version",
         ).execute()
+
+    # ---------- 계정 삭제 ----------
+
+    def delete_user(self, user_id: str) -> None:
+        """로그인 서비스(Supabase Auth)에서 사용자를 지웁니다.
+        chat_usage · user_consents · favorites · trips 는 auth.users 를 on delete cascade 로 참조해 함께 지워집니다."""
+        self.db.auth.admin.delete_user(user_id)
 
 
 def get_repo() -> SupabaseRepo:

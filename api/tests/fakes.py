@@ -83,6 +83,7 @@ class FakeRepo:
         self.spots = [dict(spot) for spot in SPOTS]
         self.places = [dict(place) for place in PLACES]
         self.chat_usage = []  # {"user_id", "free", "created_at"(ISO, UTC)}
+        self.deleted_users = []
         # 동의 기록. 챗봇 테스트가 번거롭지 않게 user-1 은 현재 버전에 이미 동의한 상태로 시작합니다.
         self.consents = {("user-1", CONSENT_VERSION): {"privacy": True, "marketing": False, "agreed_at": "2026-12-04T00:00:00+00:00"}}
 
@@ -122,6 +123,14 @@ class FakeRepo:
     def add_chat_usage(self, user_id, free):
         now = datetime.now(timezone.utc).isoformat()
         self.chat_usage.append({"user_id": user_id, "free": free, "created_at": now})
+
+    def delete_user(self, user_id):
+        """사용자와 딸린 기록을 지웁니다(진짜 DB 의 cascade 를 흉내)."""
+        if getattr(self, "fail_delete", False):
+            raise RuntimeError("delete failed")
+        self.deleted_users.append(user_id)
+        self.chat_usage = [r for r in self.chat_usage if r["user_id"] != user_id]
+        self.consents = {k: v for k, v in self.consents.items() if k[0] != user_id}
 
     def get_consent(self, user_id, version):
         return self.consents.get((user_id, version))
