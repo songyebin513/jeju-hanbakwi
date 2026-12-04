@@ -53,12 +53,12 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
               className="group absolute flex -translate-x-1/2 -translate-y-1/2 scale-[0.8] flex-col items-center disabled:cursor-wait sm:scale-100"
               style={{ left: `${left}%`, top: `${top}%` }}
             >
-              {/* 우도 섬: 동그라미 바로 뒤에 깔아, 화면 크기가 달라져도 숫자와 섬이 항상 같은 자리에 겹칩니다 */}
+              {/* 우도 섬: 동그라미만 감싸게 작게 깔아(이름표는 아래), 화면 크기가 달라져도 숫자와 섬이 항상 같은 자리에 겹칩니다 */}
               {spot.island && (
                 <span
                   aria-hidden="true"
                   className="absolute left-1/2 rounded-full border-2 border-mood-forest-ink bg-mood-forest"
-                  style={{ width: size + 30, height: size + 36, top: size / 2 + 9, transform: "translate(-50%, -50%)" }}
+                  style={{ width: size + 14, height: size + 14, top: size / 2, transform: "translate(-50%, -50%)" }}
                 />
               )}
               <span

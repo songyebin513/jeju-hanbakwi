@@ -72,7 +72,7 @@ const List<({String area, String short, double lat, double lng})> areaSpots = [
   (area: '제주시 한경면', short: '한경', lat: 33.32, lng: 126.2),
   (area: '제주시 조천읍', short: '조천', lat: 33.5, lng: 126.67),
   (area: '제주시 구좌읍', short: '구좌', lat: 33.51, lng: 126.79),
-  (area: '제주시 우도면', short: '우도', lat: 33.52, lng: 126.935),
+  (area: '제주시 우도면', short: '우도', lat: 33.52, lng: 126.945),
   (area: '서귀포시 시내', short: '서귀포시내', lat: 33.27, lng: 126.52),
   (area: '서귀포시 대정읍', short: '대정', lat: 33.235, lng: 126.27),
   (area: '서귀포시 안덕면', short: '안덕', lat: 33.285, lng: 126.355),

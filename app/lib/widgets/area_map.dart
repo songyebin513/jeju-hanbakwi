@@ -132,13 +132,13 @@ class AreaMap extends StatelessWidget {
             clipBehavior: Clip.none,
             alignment: Alignment.topCenter,
             children: [
-              // 우도 섬: 동그라미 · 이름표를 함께 감싸도록 동그라미 중심에서 조금 아래에 맞춥니다 (웹과 같은 크기)
+              // 우도 섬: 동그라미만 감싸게 작게 깔고 이름표는 아래에 둡니다 (웹과 같은 크기)
               if (spot.area == udoArea)
                 Positioned(
-                  left: (width - (diameter + 30 * scale)) / 2,
-                  top: diameter / 2 + 9 * scale - (diameter + 36 * scale) / 2,
-                  width: diameter + 30 * scale,
-                  height: diameter + 36 * scale,
+                  left: (width - (diameter + 14 * scale)) / 2,
+                  top: -7 * scale,
+                  width: diameter + 14 * scale,
+                  height: diameter + 14 * scale,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       color: AppColors.moodForest,
