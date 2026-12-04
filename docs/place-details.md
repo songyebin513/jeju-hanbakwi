@@ -43,3 +43,7 @@ DB 반영: Supabase 클라우드 `places.details` 에 391곳을 넣었습니다(
 1. `research/place_details.json` 을 고칩니다(출처가 없는 항목은 `build_places.py` 가 거부합니다).
 2. `python research/build_places.py` → `supabase/seed_places.sql` 이 다시 만들어집니다.
 3. Supabase SQL Editor 에서 `seed_places.sql` 을 다시 실행합니다(처음이면 `006_place_details.sql` 먼저).
+
+## 문구 정리 (2026-12-04)
+
+"매장 분위기에 대한 구체적 묘사는 찾지 못했습니다" 처럼 **자료가 없다고 알리는 문장**(말만 조금씩 다른 것 포함)을 `atmosphere` · `note` 에서 모두 뺐습니다(34곳). 문장을 빼고 나면 `atmosphere` 가 빈 글이 되는 4곳은 `""` 로 두며, 화면은 빈 글이면 그 줄을 그리지 않습니다. `research/place_details.json` 을 고치고 `build_places.py` 로 `supabase/seed_places.sql` 을 다시 만든 뒤 `all_in_one.sql` 의 같은 부분을 맞췄고, Supabase 클라우드 `places.details` 34곳도 같은 값으로 고쳤습니다(다시 `GET /places` 로 549곳 중 408곳에 `details` 가 오고 이 문장이 남은 곳이 0곳인 것을 확인).
