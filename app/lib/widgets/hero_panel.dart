@@ -174,10 +174,12 @@ class Sticker extends StatelessWidget {
     required this.text,
     this.angle = 0,
     this.fontSize = 12,
+    this.color = AppColors.sticker,
   });
   final String text;
   final double angle;
   final double fontSize;
+  final Color color; // 바탕이 노란 판이면 같은 색에 묻히므로 다른 색을 넘깁니다
 
   @override
   Widget build(BuildContext context) {
@@ -186,7 +188,7 @@ class Sticker extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
         decoration: BoxDecoration(
-          color: AppColors.sticker,
+          color: color,
           borderRadius: BorderRadius.circular(2),
         ),
         child: Text(

@@ -81,10 +81,15 @@ class PlaceCard extends StatelessWidget {
                           ),
                         ],
                       ),
+                      // 웹 카드처럼 크림 바탕 이름표: 노란 기념품샵 판에서도 보이게
                       const Positioned(
                         left: 0,
                         bottom: 8,
-                        child: Sticker(text: PlaceText.noPhoto, fontSize: 10),
+                        child: Sticker(
+                          text: PlaceText.noPhoto,
+                          fontSize: 10,
+                          color: AppColors.sand,
+                        ),
                       ),
                     ],
                   ),
