@@ -21,12 +21,29 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
       <p className="text-xs font-medium text-muted">{PLACE_TEXT.areaMapTitle}</p>
 
       <div
-        className="relative w-full overflow-hidden rounded-hero border border-line bg-mood-sea"
+        className="relative w-full overflow-hidden rounded-hero border border-line map-sea"
         style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}
       >
         {/* 섬 그림: 장식이라 화면 읽기 프로그램은 건너뜁니다 (지역은 아래 버튼으로 읽힘) */}
         <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
-          <path d={ISLAND_PATH} className="fill-mood-forest stroke-mood-forest-ink" strokeWidth={2} strokeLinejoin="round" />
+          {/* 섬: 번진 코랄 빛 위에, 가운데는 코랄 · 가장자리는 살구로 옅어지는 그라데이션 (색은 토큰만) */}
+          <defs>
+            <radialGradient id="island-fill" cx="50%" cy="52%" r="62%">
+              <stop offset="0%" style={{ stopColor: "var(--color-mood-forest)" }} />
+              <stop offset="100%" style={{ stopColor: "var(--color-mood-stone)" }} />
+            </radialGradient>
+            <filter id="island-glow" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="16" />
+            </filter>
+          </defs>
+          <path d={ISLAND_PATH} filter="url(#island-glow)" className="fill-mood-forest" opacity={0.55} />
+          <path
+            d={ISLAND_PATH}
+            fill="url(#island-fill)"
+            className="stroke-mood-forest-ink/40"
+            strokeWidth={1.5}
+            strokeLinejoin="round"
+          />
           <path
             d={`M${HALLASAN.x - 22},${HALLASAN.y + 12} L${HALLASAN.x},${HALLASAN.y - 14} L${HALLASAN.x + 22},${HALLASAN.y + 12} Z`}
             className="fill-mood-forest-ink/25"
@@ -57,7 +74,7 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
               {spot.island && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-1/2 rounded-full border-2 border-mood-forest-ink bg-mood-forest"
+                  className="absolute left-1/2 rounded-full border border-mood-forest-ink/40 bg-mood-forest/80"
                   style={{ width: size + 14, height: size + 14, top: size / 2, transform: "translate(-50%, -50%)" }}
                 />
               )}

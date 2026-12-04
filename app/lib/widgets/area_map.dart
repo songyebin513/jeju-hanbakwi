@@ -50,7 +50,23 @@ class AreaMap extends StatelessWidget {
                           Positioned.fill(
                             child: DecoratedBox(
                               decoration: BoxDecoration(
-                                color: AppColors.moodSea,
+                                // 바다: 섬 주변은 하늘색, 가장자리는 크림빛으로 번지는 그라데이션 (웹의 .map-sea)
+                                gradient: RadialGradient(
+                                  center: const Alignment(-0.1, 0),
+                                  radius: 0.95,
+                                  colors: [
+                                    Color.lerp(
+                                      AppColors.surface,
+                                      AppColors.moodSea,
+                                      0.85,
+                                    )!,
+                                    Color.lerp(
+                                      AppColors.surface,
+                                      AppColors.moodSea,
+                                      0.55,
+                                    )!,
+                                  ],
+                                ),
                                 border: Border.all(color: AppColors.line),
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.hero,
@@ -141,12 +157,12 @@ class AreaMap extends StatelessWidget {
                   height: diameter + 14 * scale,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: AppColors.moodForest,
+                      color: AppColors.moodForest.withValues(alpha: 0.8),
                       shape: BoxShape.rectangle,
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: AppColors.moodForestInk,
-                        width: 1.5,
+                        color: AppColors.moodForestInk.withValues(alpha: 0.4),
+                        width: 1,
                       ),
                     ),
                   ),
@@ -255,16 +271,30 @@ class _IslandPainter extends CustomPainter {
       return Offset(p.x * sx, p.y * sy);
     }
 
-    final fill = Paint()..color = AppColors.moodForest;
     final line = Paint()
-      ..color = AppColors.moodForestInk
+      ..color = AppColors.moodForestInk.withValues(alpha: 0.4)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeJoin = StrokeJoin.round;
 
     final island = Path()
       ..addPolygon([for (final (lat, lng) in coast) at(lat, lng)], true);
-    canvas.drawPath(island, fill);
+    // 번진 코랄 빛 → 가운데는 코랄, 가장자리는 살구로 옅어지는 섬 (웹과 같게)
+    canvas.drawPath(
+      island,
+      Paint()
+        ..color = AppColors.moodForest.withValues(alpha: 0.55)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, 16 * sx),
+    );
+    canvas.drawPath(
+      island,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(0, 0.04),
+          radius: 0.62,
+          colors: [AppColors.moodForest, AppColors.moodStone],
+        ).createShader(island.getBounds()),
+    );
     canvas.drawPath(island, line);
 
     final top = at(hallasan.lat, hallasan.lng);

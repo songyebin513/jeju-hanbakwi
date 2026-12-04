@@ -25,7 +25,7 @@ export const PLACE_TEXT = {
   photoCredit: "사진",
   photoSource: "원본",
   // 카드를 누르면 열리는 시트의 제목들
-  detailsAtmosphere: "들어서면 이런 느낌",
+  detailsAtmosphere: "어떤 곳?",
   detailsItems: "이런 걸 팔아요",
   detailsStay: "머무는 시간",
   detailsTip: "알고 가면 좋아요",

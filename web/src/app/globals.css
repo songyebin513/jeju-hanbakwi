@@ -65,6 +65,15 @@
     var(--color-mood-sea);
 }
 
+/* 지역 지도 바다: 원색 하늘색 대신, 가운데는 연한 하늘 · 가장자리는 크림빛으로 번지는 그라데이션 */
+.map-sea {
+  background: radial-gradient(
+    ellipse at 45% 50%,
+    color-mix(in srgb, var(--color-mood-sea) 85%, var(--color-surface)) 0%,
+    color-mix(in srgb, var(--color-mood-sea) 55%, var(--color-surface)) 100%
+  );
+}
+
 body {
   background: var(--color-sand);
   color: var(--color-ink);

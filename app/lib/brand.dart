@@ -35,7 +35,7 @@ class PlaceText {
   static const String linkError = '링크를 열지 못했어요';
 
   // 카드를 누르면 열리는 시트 (웹의 PLACE_TEXT 와 같은 글)
-  static const String detailsAtmosphere = '들어서면 이런 느낌';
+  static const String detailsAtmosphere = '어떤 곳?';
   static const String detailsItems = '이런 걸 팔아요';
   static const String detailsStay = '머무는 시간';
   static const String detailsTip = '알고 가면 좋아요';
