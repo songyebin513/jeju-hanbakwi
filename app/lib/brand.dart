@@ -153,3 +153,15 @@ class ConsentText {
   // 동의 전에는 입력칸 대신 이 안내를 보여 줍니다
   static const String composerNeedConsent = '위 내용에 동의하면 챗봇을 쓸 수 있어요.';
 }
+
+/// 계정 삭제 문구 (웹 brand.ts 의 DELETE_TEXT 와 같음)
+class DeleteText {
+  static const String button = '계정 삭제';
+  static const String title = '계정을 삭제할까요?';
+  static const String body =
+      '이메일, 챗봇 사용 기록, 동의 기록이 모두 지워지고 되돌릴 수 없어요. 이 기기에 저장한 내 Gemini 키도 함께 지워요. 가게 둘러보기는 로그인 없이 계속 쓸 수 있어요.';
+  static const String confirm = '삭제하기';
+  static const String deleting = '지우는 중...';
+  static const String cancel = '취소';
+  static const String failed = '삭제 실패';
+}

@@ -95,6 +95,13 @@ class ApiClient {
     return Consent.fromJson(await _put('/me/consent', body, headers: _auth(token)) as Map<String, dynamic>);
   }
 
+  /// 계정 삭제(로그인 필요). 성공하면 204 라 돌려주는 것이 없습니다. 사용 기록 · 동의 기록도 함께 지워지고 되돌릴 수 없습니다.
+  /// 오류: 401 로그인 필요, 503 로그인 서비스가 지우지 못함. (DELETE /me)
+  Future<void> deleteMe(String token) async {
+    final uri = Uri.parse('$baseUrl/me');
+    await _send(() => _client.delete(uri, headers: {'Accept': 'application/json', ..._auth(token)}));
+  }
+
   Map<String, String> _auth(String token) => token.isEmpty ? const {} : {'Authorization': 'Bearer $token'};
 
   // ---- 공통 처리 ----

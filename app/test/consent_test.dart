@@ -10,6 +10,7 @@ import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/consent.dart';
 import 'package:jeju_hanbakwi/controllers/auth_controller.dart';
 import 'package:jeju_hanbakwi/controllers/consent_controller.dart';
+import 'package:jeju_hanbakwi/controllers/delete_account_controller.dart';
 import 'package:jeju_hanbakwi/key_store.dart';
 import 'package:jeju_hanbakwi/legal.dart';
 
@@ -278,6 +279,89 @@ void main() {
       expect(find.text(privacyPolicy.title), findsWidgets);
       expect(find.text(legalNotice), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('계정 삭제', () {
+    test('api: DELETE /me 를 토큰과 함께 보내고 204(본문 없음)여도 성공한다', () async {
+      late http.Request seen;
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async {
+          seen = req;
+          return http.Response('', 204);
+        }),
+      );
+      await api.deleteMe('tok');
+      expect(seen.method, 'DELETE');
+      expect(seen.url.path, '/me');
+      expect(seen.headers['Authorization'], 'Bearer tok');
+    });
+
+    test('api: 서버가 지우지 못하면(503) 서버 문구를 오류로 낸다', () async {
+      final api = ApiClient(
+        baseUrl: 'http://fake',
+        client: MockClient((req) async => _json({'detail': '지우지 못했어요'}, 503)),
+      );
+      final error = await api.deleteMe('tok').then<Object>((_) => '', onError: (e) => e);
+      expect((error as ApiException).statusCode, 503);
+      expect(error.message, '지우지 못했어요');
+    });
+
+    test('컨트롤러: 누르면 확인 → 삭제하면 onDeleted 를 부르고 idle, 취소하면 idle', () async {
+      final api = FakeApi();
+      final c = DeleteAccountController(api: api);
+      c.ask();
+      expect(c.step, DeleteStep.confirm);
+      c.cancel();
+      expect(c.step, DeleteStep.idle);
+      c.ask();
+      var done = 0;
+      await c.confirm('tok', () async => done++);
+      expect(api.deleteCalls, ['tok']);
+      expect(done, 1);
+      expect(c.step, DeleteStep.idle);
+    });
+
+    test('컨트롤러: 실패하면 onDeleted 를 부르지 않고 오류 문구', () async {
+      final api = FakeApi()..deleteError = const ApiException('지우지 못했어요', statusCode: 503);
+      final c = DeleteAccountController(api: api);
+      c.ask();
+      var done = 0;
+      await c.confirm('tok', () async => done++);
+      expect(done, 0);
+      expect(c.step, DeleteStep.error);
+      expect(c.error, '지우지 못했어요');
+    });
+
+    testWidgets('화면: 동의 전에도 "계정 삭제"가 보이고, 확인 후 삭제하면 서버를 부르고 로그아웃된다', (tester) async {
+      final api = FakeApi()..consentAgreed = false;
+      await _pump(tester, api);
+      await tester.ensureVisible(find.text(DeleteText.button));
+      await tester.tap(find.text(DeleteText.button));
+      await tester.pumpAndSettle();
+      expect(find.text(DeleteText.title), findsOneWidget);
+      expect(api.deleteCalls, isEmpty); // 확인 전에는 부르지 않음
+
+      await tester.ensureVisible(find.text(DeleteText.confirm));
+      await tester.tap(find.text(DeleteText.confirm));
+      await tester.pumpAndSettle();
+      expect(api.deleteCalls, ['tok']);
+      expect(find.text(DeleteText.button), findsNothing); // 로그아웃돼 더는 보이지 않음
+      expect(find.text(ChatText.loginTitle), findsOneWidget);
+    });
+
+    testWidgets('화면: 서버가 지우지 못하면 오류가 보이고 로그인은 그대로', (tester) async {
+      final api = FakeApi()..deleteError = const ApiException('지우지 못했어요', statusCode: 503);
+      await _pump(tester, api);
+      await tester.ensureVisible(find.text(DeleteText.button));
+      await tester.tap(find.text(DeleteText.button));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text(DeleteText.confirm));
+      await tester.tap(find.text(DeleteText.confirm));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(DeleteText.failed), findsOneWidget);
+      expect(find.byType(TextField), findsOneWidget); // 계속 로그인 상태
     });
   });
 }

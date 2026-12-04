@@ -108,6 +108,16 @@ class FakeApi extends ApiClient {
     return quota;
   }
 
+  // 계정 삭제
+  final deleteCalls = <String>[];
+  ApiException? deleteError;
+
+  @override
+  Future<void> deleteMe(String token) async {
+    deleteCalls.add(token);
+    if (deleteError != null) throw deleteError!;
+  }
+
   // 개인정보 동의: 기본은 이미 동의한 상태(기존 챗봇 테스트가 그대로 통과하도록). 동의 전 상태는 consentAgreed = false 로 시험합니다.
   bool consentAgreed = true;
   bool failConsent = false;

@@ -7,12 +7,14 @@ import '../consent.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/chat_controller.dart';
 import '../controllers/consent_controller.dart';
+import '../controllers/delete_account_controller.dart';
 import '../controllers/location_controller.dart';
 import '../key_store.dart';
 import '../legal.dart';
 import '../models/chat.dart';
 import '../theme.dart';
 import '../widgets/consent_panel.dart';
+import '../widgets/delete_account_panel.dart';
 import '../widgets/hero_panel.dart';
 import '../widgets/own_key_panel.dart';
 import '../widgets/place_card.dart';
@@ -38,6 +40,7 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   late final ChatController chat = ChatController(api: widget.api, keys: widget.keys);
   late final ConsentController consent = ConsentController(api: widget.api);
+  late final DeleteAccountController deleteAccount = DeleteAccountController(api: widget.api);
   late final LocationController? me = widget.locate == null ? null : LocationController(locate: widget.locate!);
   final input = TextEditingController();
   final scroll = ScrollController();
@@ -89,6 +92,7 @@ class _ChatScreenState extends State<ChatScreen> {
     consent.removeListener(_followAuth);
     chat.dispose();
     consent.dispose();
+    deleteAccount.dispose();
     me?.dispose();
     input.dispose();
     scroll.dispose();
@@ -202,6 +206,11 @@ class _ChatScreenState extends State<ChatScreen> {
         ],
         const SizedBox(height: 16),
         const Text(ChatText.note, textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+        // 로그인했다면(동의 전이어도) 계정을 지울 수 있어야 합니다
+        if (auth.status == AuthStatus.signedIn) ...[
+          const SizedBox(height: 8),
+          DeleteAccountPanel(controller: deleteAccount, token: auth.token ?? '', onDeleted: _afterDelete),
+        ],
         // 개인정보 문서 링크: 로그인 없이 누구나 볼 수 있습니다
         Wrap(
           alignment: WrapAlignment.center,
@@ -218,6 +227,12 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
       ],
     );
+  }
+
+  // 계정을 지운 뒤: 이 기기의 본인 Gemini 키를 지우고 로그아웃합니다.
+  Future<void> _afterDelete() async {
+    await chat.saveKey('');
+    await auth.signOut();
   }
 
   void _openDoc(LegalDoc doc) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LegalScreen(doc: doc)));
