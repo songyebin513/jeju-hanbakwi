@@ -11,6 +11,7 @@ import { Clock, ExternalLink, Lightbulb, MapPin, X } from "lucide-react";
 import { PLACE_TEXT } from "@/lib/brand";
 import { koreanDate, shortAddress, type Place } from "@/lib/places";
 import { NearbyPlaces } from "./NearbyPlaces";
+import { PlaceArt } from "./PlaceArt";
 import { PLACE_STYLE } from "./placeStyle";
 
 // onOpenPlace: "이 근처 다른 가게"를 눌렀을 때 그 가게로 시트를 바꿉니다.
@@ -30,7 +31,6 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
   }, [onClose]);
 
   const style = PLACE_STYLE[place.category] ?? PLACE_STYLE.소품샵; // 모르는 종류가 와도 화면이 죽지 않게
-  const Icon = style.icon;
   const details = place.details;
 
   return (
@@ -42,7 +42,7 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
         onClick={(event) => event.stopPropagation()}
         className="max-h-[90vh] w-full overflow-y-auto rounded-t-hero bg-surface md:m-3 md:max-h-none md:max-w-md md:rounded-hero"
       >
-        <header className={`relative space-y-3 p-6 ${style.panel}`}>
+        <header className={`aura relative space-y-3 p-6 ${style.panel}`}>
           <button
             type="button"
             onClick={onClose}
@@ -51,9 +51,10 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
           >
             <X size={20} />
           </button>
-          <span className={`flex size-14 items-center justify-center rounded-2xl bg-surface/60 ${style.ink}`}>
-            <Icon size={28} strokeWidth={1.6} aria-hidden="true" />
-          </span>
+          {/* 빈 색 판만 있으면 허전해서, 종류별 반짝이는 그림을 가운데 크게 */}
+          <div className="flex justify-center pt-2">
+            <PlaceArt category={place.category} className="size-40 drop-shadow-sm" />
+          </div>
           <div>
             <p className={`text-xs font-bold ${style.ink}`}>
               {place.category}
