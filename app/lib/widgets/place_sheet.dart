@@ -8,6 +8,7 @@ import '../places.dart';
 import '../theme.dart';
 import 'kind_style.dart';
 import 'nearby_places.dart';
+import 'place_art.dart';
 import 'photo_view.dart';
 
 /// 실제 가게 카드를 누르면 아래에서 올라오는 시트. (웹의 PlaceSheet)
@@ -65,31 +66,28 @@ class _PlaceSheetBodyState extends State<PlaceSheetBody> {
       controller: widget.scroll,
       padding: EdgeInsets.zero,
       children: [
-        // 머리: 종류 색 판 위에 아이콘 · 종류와 업종 · 이름 · 주소
+        // 머리: 종류 색 판(가장자리는 크림빛으로 번짐) 위에 종류별 젤리 그림 · 종류와 업종 · 이름 · 주소 (웹 PlaceSheet 와 같은 배치)
+        // 빈 색 판만 있으면 허전해서, 작은 아이콘 대신 그림을 가운데 크게 둡니다.
         Container(
-          color: style.panel,
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              radius: 1.1,
+              colors: [
+                style.panel,
+                Color.lerp(style.panel, AppColors.surface, 0.6)!,
+              ],
+            ),
+          ),
           padding: const EdgeInsets.fromLTRB(24, 20, 12, 24),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Expanded(
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: AppColors.surface.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Icon(
-                        categoryIcon(place.category),
-                        size: 28,
-                        color: style.ink,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
+                    Center(child: PlaceArt(category: place.category)),
+                    const SizedBox(height: 8),
                     Text(
                       place.kakaoCategory.isEmpty
                           ? place.category
@@ -134,13 +132,17 @@ class _PlaceSheetBodyState extends State<PlaceSheetBody> {
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: PlaceText.close,
-                onPressed: () => Navigator.of(context).pop(),
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.surface.withValues(alpha: 0.7),
+              Positioned(
+                top: 0,
+                right: 0,
+                child: IconButton(
+                  tooltip: PlaceText.close,
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.surface.withValues(alpha: 0.7),
+                  ),
+                  icon: const Icon(Icons.close, color: AppColors.ink),
                 ),
-                icon: const Icon(Icons.close, color: AppColors.ink),
               ),
             ],
           ),

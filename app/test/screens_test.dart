@@ -4,6 +4,7 @@ import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/brand.dart';
 import 'package:jeju_hanbakwi/models/place.dart';
 import 'package:jeju_hanbakwi/screens/places_screen.dart';
+import 'package:jeju_hanbakwi/widgets/place_art.dart';
 import 'package:jeju_hanbakwi/widgets/place_card.dart';
 
 import 'support.dart';
@@ -79,6 +80,8 @@ void main() {
     await tester.tap(find.text('빛의 벙커'));
     await tester.pumpAndSettle();
     expect(find.text(PlaceText.detailsAtmosphere), findsOneWidget);
+    // 시트 머리에는 종류(전시)에 맞는 젤리 그림
+    expect(find.byWidgetPredicate((w) => w is PlaceArt && w.category == '전시'), findsOneWidget);
     expect(find.text(PlaceText.detailsItems), findsOneWidget);
     expect(find.text('1만 9천 원 (2026년 기준)'), findsOneWidget);
     expect(find.text('1~2시간'), findsOneWidget);
