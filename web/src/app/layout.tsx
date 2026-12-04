@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Link from "next/link";
 import { Archivo_Narrow } from "next/font/google";
-import { BRAND, CHAT_TEXT } from "@/lib/brand";
+import { BRAND, CHAT_TEXT, CONSENT_TEXT } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
@@ -44,6 +44,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 pb-12">{children}</main>
+        {/* 개인정보 문서 링크: 로그인 없이 누구나 볼 수 있습니다 */}
+        <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-5 text-xs text-muted">
+          <Link href="/privacy" className="hover:text-ink">{CONSENT_TEXT.policyLink}</Link>
+          <Link href="/consent" className="hover:text-ink">{CONSENT_TEXT.consentLink}</Link>
+          <span>({CONSENT_TEXT.footerNote})</span>
+        </footer>
       </body>
     </html>
   );

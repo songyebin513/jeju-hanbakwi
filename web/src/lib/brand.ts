@@ -120,3 +120,26 @@ export const CHAT_TEXT = {
   keyInvalid: "키 모양이 아니에요. 다시 확인해 주세요.",
   keyShared: "공용 PC 에서는 다 쓴 뒤 지워 주세요.",
 };
+
+// 개인정보 동의 화면 · 문서 링크의 문구 (문서 본문은 legal.ts)
+export const CONSENT_TEXT = {
+  policyLink: "개인정보 처리방침",
+  consentLink: "수집·이용 동의서",
+  footerNote: "법률 검토 전 초안",
+  title: "개인정보 동의가 필요해요",
+  body: "챗봇을 쓰려면 아래 내용을 읽고 동의해 주세요. 동의하지 않아도 가게 둘러보기는 그대로 쓸 수 있어요.",
+  requiredTag: "필수",
+  optionalTag: "선택",
+  readMore: "전문 보기",
+  agree: "동의하고 시작하기",
+  agreeing: "저장하는 중...",
+  decline: "동의하지 않고 둘러보기",
+  declined: "동의하지 않으면 챗봇을 쓸 수 없어요. 가게 둘러보기는 그대로 쓸 수 있어요.",
+  needRequired: "필수 항목에 모두 체크해야 동의할 수 있어요.",
+  checking: "동의 상태를 확인하는 중이에요...",
+  checkFailed: "동의 상태를 불러오지 못했어요",
+  retry: "다시 시도",
+  saveFailed: "동의를 저장하지 못했어요",
+  backHome: "가게 둘러보기로 가기",
+  docVersion: (version: string) => `문서 버전 ${version}`,
+};

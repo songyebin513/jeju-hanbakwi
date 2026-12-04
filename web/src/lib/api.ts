@@ -1,6 +1,7 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
 import type { ChatQuota, ChatReply, ChatRequest } from "./chat";
+import type { Consent } from "./consent";
 import { nearbyQuery, placesQuery, type NearbyList, type Place, type PlaceFilter, type PlacePage } from "./places";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
@@ -25,14 +26,20 @@ export function errorMessage(error: unknown): string {
 export type Me = { id: string; email: string | null };
 
 // 모든 요청이 지나가는 한 곳. 오류 처리를 여기서 한 번만 합니다.
-// token 이 있으면 Authorization: Bearer 로 보냅니다(로그인이 필요한 주소). body 가 있으면 JSON 으로 POST 합니다.
+// token 이 있으면 Authorization: Bearer 로 보냅니다(로그인이 필요한 주소). body 가 있으면 JSON 으로 POST(method 로 PUT 도 가능)합니다.
 // extra: 더 붙일 헤더(챗봇의 본인 Gemini 키 등)
-async function request<T>(path: string, token?: string, body?: unknown, extra?: Record<string, string>): Promise<T> {
+async function request<T>(
+  path: string,
+  token?: string,
+  body?: unknown,
+  extra?: Record<string, string>,
+  method: "POST" | "PUT" = "POST",
+): Promise<T> {
   const headers: Record<string, string> = { ...extra };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers["Content-Type"] = "application/json";
   const init: RequestInit | undefined =
-    body !== undefined ? { method: "POST", headers, body: JSON.stringify(body) } : token ? { headers } : undefined;
+    body !== undefined ? { method, headers, body: JSON.stringify(body) } : token ? { headers } : undefined;
   let response: Response;
   try {
     response = await fetch(`${API_URL}${path}`, init);
@@ -93,4 +100,17 @@ export function postChat(payload: ChatRequest, token: string, ownKey = ""): Prom
 /** 챗봇 무료 횟수가 몇 번 남았는지(로그인 필요). */
 export function getChatQuota(token: string): Promise<ChatQuota> {
   return request<ChatQuota>("/chat/quota", token);
+}
+
+/** 개인정보 동의 상태(로그인 필요). 서버가 요구하는 문서 버전에 동의했는지 알려 줍니다. */
+export function getConsent(token: string): Promise<Consent> {
+  return request<Consent>("/me/consent", token);
+}
+
+/**
+ * 필수 동의에 체크한 뒤 동의를 저장합니다(로그인 필요). version 은 화면이 보여 준 문서 버전(lib/legal.ts)입니다.
+ * 오류: 401 로그인 필요, 409 문서 버전이 서버와 다름(화면을 새로 고쳐야 함).
+ */
+export function putConsent(token: string, version: string, marketing: boolean): Promise<Consent> {
+  return request<Consent>("/me/consent", token, { version, marketing }, undefined, "PUT");
 }

@@ -6,15 +6,18 @@
 // 챗봇은 로그인한 사람만 쓰고(무료 3번), 그 뒤에는 본인 Gemini 키(components/chat/OwnKeyPanel)로 묻습니다.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, KeyRound, Loader2, LocateFixed, LogIn, MapPin, RotateCcw, Send } from "lucide-react";
+import { ConsentPanel } from "@/components/chat/ConsentPanel";
 import { OwnKeyPanel } from "@/components/chat/OwnKeyPanel";
 import { PlaceCard } from "@/components/place/PlaceCard";
 import { PlaceSheet } from "@/components/place/PlaceSheet";
 import { useAuth } from "@/hooks/useAuth";
 import { useChat } from "@/hooks/useChat";
+import { useConsent } from "@/hooks/useConsent";
 import { useMyLocation } from "@/hooks/useMyLocation";
 import { useOwnKey } from "@/hooks/useOwnKey";
-import { AUTH_TEXT, CHAT_TEXT } from "@/lib/brand";
+import { AUTH_TEXT, CHAT_TEXT, CONSENT_TEXT } from "@/lib/brand";
 import { CHAT_MAX_TEXT, nearLabel, quotaLabel } from "@/lib/chat";
+import { chatGate } from "@/lib/consent";
 import type { Place } from "@/lib/places";
 
 const BUTTON = "rounded-pill bg-ink px-5 py-2.5 text-sm font-semibold text-sand hover:bg-ink/85 disabled:opacity-60";
@@ -24,8 +27,11 @@ export default function ChatPage() {
   const me = useMyLocation();
   const auth = useAuth();
   const ownKey = useOwnKey();
-  const chat = useChat(me.location, auth.token, ownKey.key);
-  const signedIn = auth.status === "signedIn";
+  const consent = useConsent(auth.status === "signedIn" ? auth.token : null);
+  const gate = chatGate(auth.status, consent.status);
+  // 로그인했고 동의까지 마쳤을 때만 챗봇을 씁니다. 동의 전에는 토큰을 넘기지 않아 서버를 부르지도 않습니다.
+  const signedIn = gate === "ready";
+  const chat = useChat(me.location, signedIn ? auth.token : null, ownKey.key);
   const [keyOpen, setKeyOpen] = useState(false);
   const quota = quotaLabel(chat.freeLeft, Boolean(ownKey.key));
   const [input, setInput] = useState("");
@@ -129,15 +135,31 @@ export default function ChatPage() {
         <div ref={bottom} className="scroll-mb-28" />
       </section>
 
-      {/* 로그인 전 · 확인 중 · 설정 없음 · 서버 확인 실패: 입력칸 대신 안내 */}
-      {!signedIn && (
+      {/* 로그인 직후 동의 안 한 사람: 동의 체크 화면 */}
+      {gate === "consent" && <ConsentPanel saving={consent.saving} error={consent.error} onAgree={(marketing) => void consent.agree(marketing)} />}
+
+      {/* 동의 상태를 읽지 못함 */}
+      {gate === "consentError" && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-3">
+          <AlertCircle className="text-primary" size={20} aria-hidden="true" />
+          <p className="min-w-0 flex-1 text-sm">
+            <span className="font-bold">{CONSENT_TEXT.checkFailed}</span> — {consent.error}
+          </p>
+          <button type="button" onClick={consent.retry} className={BUTTON}>
+            {CONSENT_TEXT.retry}
+          </button>
+        </div>
+      )}
+
+      {/* 로그인 전 · 확인 중 · 설정 없음 · 서버 확인 실패: 입력칸 대신 안내 (동의 화면과 동의 확인 실패는 위에서 따로 보여 줌) */}
+      {(gate === "login" || gate === "checking" || gate === "authProblem") && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface px-4 py-4">
-          {auth.status === "checking" ? (
+          {gate === "checking" ? (
             <p className="flex items-center gap-2 text-muted">
               <Loader2 className="animate-spin" size={18} aria-hidden="true" />
-              {CHAT_TEXT.loginChecking}
+              {auth.status === "checking" ? CHAT_TEXT.loginChecking : CONSENT_TEXT.checking}
             </p>
-          ) : auth.status === "signedOut" ? (
+          ) : gate === "login" ? (
             <>
               <div className="min-w-0 flex-1 space-y-1">
                 <p className="font-bold">{CHAT_TEXT.loginTitle}</p>
