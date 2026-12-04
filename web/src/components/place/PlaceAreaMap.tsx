@@ -4,7 +4,7 @@
 // 가게 주소를 좌표로 바꾸지 않고, 지역(읍·면)마다 센 수를 보여 줍니다. 지역을 누르면 지역 칩과 같이 그 지역으로 거르고,
 // 고른 지역을 다시 누르면 "전체 지역"으로 돌아갑니다. 지도 라이브러리 · 키 없이 SVG 하나로 그립니다.
 import { AlertCircle } from "lucide-react";
-import { AREA_SPOTS, bubbleSize, HALLASAN, ISLAND_PATH, MAP_HEIGHT, MAP_WIDTH, spotPercent, UDO } from "@/lib/areaMap";
+import { AREA_SPOTS, bubbleSize, HALLASAN, ISLAND_PATH, MAP_HEIGHT, MAP_WIDTH, spotPercent } from "@/lib/areaMap";
 import { PLACE_TEXT } from "@/lib/brand";
 import { useAreaCounts } from "@/hooks/useAreaCounts";
 
@@ -27,7 +27,6 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
         {/* 섬 그림: 장식이라 화면 읽기 프로그램은 건너뜁니다 (지역은 아래 버튼으로 읽힘) */}
         <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
           <path d={ISLAND_PATH} className="fill-mood-forest stroke-mood-forest-ink" strokeWidth={2} strokeLinejoin="round" />
-          <ellipse cx={UDO.x} cy={UDO.y} rx={UDO.rx} ry={UDO.ry} className="fill-mood-forest stroke-mood-forest-ink" strokeWidth={2} />
           <path
             d={`M${HALLASAN.x - 22},${HALLASAN.y + 12} L${HALLASAN.x},${HALLASAN.y - 14} L${HALLASAN.x + 22},${HALLASAN.y + 12} Z`}
             className="fill-mood-forest-ink/25"
@@ -54,9 +53,17 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
               className="group absolute flex -translate-x-1/2 -translate-y-1/2 scale-[0.8] flex-col items-center disabled:cursor-wait sm:scale-100"
               style={{ left: `${left}%`, top: `${top}%` }}
             >
+              {/* 우도 섬: 동그라미 바로 뒤에 깔아, 화면 크기가 달라져도 숫자와 섬이 항상 같은 자리에 겹칩니다 */}
+              {spot.island && (
+                <span
+                  aria-hidden="true"
+                  className="absolute left-1/2 rounded-full border-2 border-mood-forest-ink bg-mood-forest"
+                  style={{ width: size + 30, height: size + 36, top: size / 2 + 9, transform: "translate(-50%, -50%)" }}
+                />
+              )}
               <span
                 aria-hidden="true"
-                className={`flex items-center justify-center rounded-full border-2 border-surface text-[10px] font-black shadow transition-all sm:text-xs ${
+                className={`relative flex items-center justify-center rounded-full border-2 border-surface text-[10px] font-black shadow transition-all sm:text-xs ${
                   active ? "bg-sticker text-sticker-ink" : count > 0 ? "bg-primary text-sand group-hover:bg-primary-dark" : "bg-surface/80 text-muted"
                 }`}
                 style={{ width: size, height: size }}
@@ -65,7 +72,7 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
               </span>
               <span
                 aria-hidden="true"
-                className={`mt-0.5 whitespace-nowrap rounded-sm px-1 text-[10px] font-bold leading-4 sm:text-xs ${
+                className={`relative mt-0.5 whitespace-nowrap rounded-sm px-1 text-[10px] font-bold leading-4 sm:text-xs ${
                   active ? "bg-sticker text-sticker-ink" : "bg-surface/85 text-ink"
                 }`}
               >

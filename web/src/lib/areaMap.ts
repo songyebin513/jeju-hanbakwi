@@ -34,10 +34,6 @@ export const ISLAND_PATH =
     return `${i === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(" ") + " Z";
 
-/** 우도 (작은 섬) */
-// 지역 버튼(AREA_SPOTS 의 우도)과 같은 자리에 둬서 동그라미가 섬 위에 얹히게 합니다. 버튼 뒤로 테두리가 보이도록 조금 크게 그립니다.
-export const UDO = { ...toMap(33.52, 126.955), rx: 38, ry: 30 };
-
 /** 한라산 자리 (가운데 표시용) */
 export const HALLASAN = toMap(33.362, 126.533);
 
@@ -45,14 +41,14 @@ export const HALLASAN = toMap(33.362, 126.533);
  * 지역 → 지도에 놓을 자리와 짧은 이름. 자리는 그 읍·면 중심 근처의 대략 위치이고,
  * 좁은 화면에서 이름표가 겹치지 않도록 몇 곳은 조금 옮겼습니다. (서버 area 값과 글자가 같아야 함)
  */
-export const AREA_SPOTS: { area: string; short: string; lat: number; lng: number }[] = [
+export const AREA_SPOTS: { area: string; short: string; lat: number; lng: number; island?: boolean }[] = [
   { area: "제주시 시내", short: "제주시내", lat: 33.49, lng: 126.52 },
   { area: "제주시 애월읍", short: "애월", lat: 33.47, lng: 126.36 },
   { area: "제주시 한림읍", short: "한림", lat: 33.4, lng: 126.26 },
   { area: "제주시 한경면", short: "한경", lat: 33.32, lng: 126.2 },
   { area: "제주시 조천읍", short: "조천", lat: 33.5, lng: 126.67 },
   { area: "제주시 구좌읍", short: "구좌", lat: 33.51, lng: 126.79 },
-  { area: "제주시 우도면", short: "우도", lat: 33.52, lng: 126.955 },
+  { area: "제주시 우도면", short: "우도", lat: 33.52, lng: 126.935, island: true },
   { area: "서귀포시 시내", short: "서귀포시내", lat: 33.27, lng: 126.52 },
   { area: "서귀포시 대정읍", short: "대정", lat: 33.235, lng: 126.27 },
   { area: "서귀포시 안덕면", short: "안덕", lat: 33.285, lng: 126.355 },
