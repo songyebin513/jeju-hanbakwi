@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../brand.dart';
 import '../models/place.dart';
-import '../open_link.dart';
+
 import '../places.dart';
 import '../theme.dart';
 import 'hero_panel.dart';
@@ -61,7 +61,13 @@ class PlaceCard extends StatelessWidget {
               ExcludeSemantics(
                 child: Container(
                   height: 96,
-                  color: style.panel,
+                                   decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: const Alignment(-0.4, -0.3),
+                      radius: 1.2,
+                      colors: [style.panel, Color.lerp(style.panel, AppColors.surface, 0.6)!],
+                    ),
+                  ),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Stack(
                     children: [
@@ -199,25 +205,7 @@ class PlaceCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (place.kakaoUrl.isNotEmpty) ...[
-                      const Spacer(),
-                      const SizedBox(height: 8),
-                      TextButton.icon(
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppColors.secondary,
-                          padding: EdgeInsets.zero,
-                          minimumSize: const Size(0, 36),
-                          textStyle: const TextStyle(
-                            fontFamily: 'Pretendard',
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        onPressed: () => openLink(context, place.kakaoUrl),
-                        iconAlignment: IconAlignment.end,
-                        icon: const Icon(Icons.open_in_new, size: 14),
-                        label: const Text(PlaceText.openMap),
-                      ),
-                    ],
+      
                   ],
                 ),
               ),

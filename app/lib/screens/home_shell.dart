@@ -30,37 +30,38 @@ class HomeShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 56,
+            appBar: AppBar(
+        toolbarHeight: 72,
         titleSpacing: 16,
-        // 왼쪽은 서비스 이름, 오른쪽 위에는 다루는 가게 종류를 작게 (좁은 화면에서는 말줄임)
-        title: Row(
+        // 웹 머리띠처럼: 큰 이름 아래 작은 소개 줄 (대문자 느낌)
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(Brand.name, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                Brand.tagline,
-                textAlign: TextAlign.right,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: AppColors.sand.withValues(alpha: 0.75)),
-              ),
+            Text(
+              Brand.name.toUpperCase(),
+              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w500, letterSpacing: -0.5, height: 1),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              Brand.tagline,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: AppColors.ink),
             ),
           ],
         ),
         actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => ChatScreen(api: api, auth: auth, locate: locate, keys: keys)),
-              ),
-              style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
-              child: const Text(ChatText.navLink),
+          // 웹처럼 버튼이 아니라 글자 링크
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => ChatScreen(api: api, auth: auth, locate: locate, keys: keys)),
             ),
+            style: TextButton.styleFrom(foregroundColor: AppColors.ink),
+            child: const Text('${ChatText.navLink} ↗'),
           ),
+          const SizedBox(width: 8),
         ],
       ),
+        
       body: PlacesScreen(api: api, searchDelay: searchDelay),
     );
   }

@@ -35,7 +35,7 @@ void main() {
     await pumpApp(tester, api);
     expect(find.text(PlaceText.count(45)), findsOneWidget);
     expect(find.text(PlaceText.shown(30, 45)), findsOneWidget);
-    expect(find.text(PlaceText.openMap), findsWidgets);
+    expect(find.text(PlaceText.openMap), findsNothing);
     expect(find.text('제주시 중앙로7길 25 1층'), findsWidgets); // "제주특별자치도" 를 뺀 주소
 
     final more = find.text(PlaceText.more);

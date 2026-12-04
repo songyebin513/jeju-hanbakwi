@@ -30,7 +30,7 @@ Future<void> pumpApp(WidgetTester tester, FakeApi api, {Locate? locate, AuthCont
 }
 
 Future<void> openChat(WidgetTester tester) async {
-  await tester.tap(find.widgetWithText(FilledButton, ChatText.navLink));
+    await tester.tap(find.widgetWithText(TextButton, '${ChatText.navLink} ↗'));
   await tester.pumpAndSettle();
 }
 
