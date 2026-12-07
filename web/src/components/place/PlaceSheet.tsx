@@ -136,7 +136,7 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
               {details.note && <p className="break-keep text-xs text-primary">※ {details.note}</p>}
 
               {/* 요약이라는 것 · 모은 날 · 출처: 실제 가게 정보를 오해하지 않게 항상 보여 줍니다 */}
-              <div className="border border-line p-4 text-xs leading-5 text-mood-canola-ink">
+              <div className="bg-mood-canola p-4 text-xs leading-5 text-mood-canola-ink">
                 <p className="break-keep">{PLACE_TEXT.detailsSummaryNote(koreanDate(details.checked_at))}</p>
                 <ul className="mt-2 space-y-0.5">
                   {details.sources.map((source) => (
@@ -159,7 +159,7 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
               href={place.kakao_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5 bg-ink px-5 py-3 text-sm font-semibold text-sand hover:bg-ink/85"
+              className="flex items-center justify-center gap-1.5 bg-primary px-5 py-3 text-sm font-semibold text-sand hover:bg-primary-dark"
             >
               {PLACE_TEXT.openMap}
               <ExternalLink size={14} aria-hidden="true" />

@@ -50,14 +50,18 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
       <div className="relative -mx-5 overflow-hidden map-sea md:mx-0" style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}>
         {/* 섬 그림: 장식이라 화면 읽기 프로그램은 건너뜁니다 (지역은 아래 버튼으로 읽힘) */}
         <svg viewBox={`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
-          {/* 섬: 번진 세이지 빛 위에, 옅은 세이지 판 (색은 토큰만) */}
+          {/* 섬: 번진 코랄 빛 위에, 가운데는 코랄 · 가장자리는 살구로 옅어지는 그라데이션 (색은 토큰만) */}
           <defs>
+            <radialGradient id="island-fill" cx="50%" cy="52%" r="62%">
+              <stop offset="0%" style={{ stopColor: "var(--color-mood-forest)" }} />
+              <stop offset="100%" style={{ stopColor: "var(--color-mood-stone)" }} />
+            </radialGradient>
             <filter id="island-glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="22" />
+              <feGaussianBlur stdDeviation="16" />
             </filter>
           </defs>
-          <path d={ISLAND_PATH} filter="url(#island-glow)" className="fill-sage" opacity={0.35} />
-          <path d={ISLAND_PATH} className="fill-sage stroke-sage" opacity={0.45} strokeWidth={6} strokeLinejoin="round" />
+          <path d={ISLAND_PATH} filter="url(#island-glow)" className="fill-mood-forest" opacity={0.55} />
+          <path d={ISLAND_PATH} fill="url(#island-fill)" className="stroke-mood-forest-ink/40" strokeWidth={1.5} strokeLinejoin="round" />
           <path
             d={`M${HALLASAN.x - 18},${HALLASAN.y + 10} L${HALLASAN.x},${HALLASAN.y - 12} L${HALLASAN.x + 18},${HALLASAN.y + 10}`}
             className="fill-none stroke-ink/40"
@@ -93,11 +97,11 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
               className="group absolute -translate-x-1/2 -translate-y-1/2 scale-[0.78] disabled:cursor-wait sm:scale-90 lg:scale-100"
               style={{ left: `${left}%`, top: `${top}%` }}
             >
-              {/* 우도 섬: 동그라미 뒤에 작은 세이지 섬을 깔아, 화면 크기가 달라져도 숫자와 섬이 항상 같은 자리에 겹칩니다 */}
+              {/* 우도 섬: 동그라미 뒤에 작은 섬을 깔아, 화면 크기가 달라져도 숫자와 섬이 항상 같은 자리에 겹칩니다 */}
               {spot.island && (
                 <span
                   aria-hidden="true"
-                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-sage/50"
+                  className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-mood-forest-ink/40 bg-mood-forest/80"
                   style={{ width: size + 18, height: size + 18 }}
                 />
               )}
@@ -105,10 +109,10 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
                 aria-hidden="true"
                 className={`relative flex flex-col items-center justify-center rounded-full border leading-none shadow-[0_1px_8px_rgba(23,23,23,0.06)] transition-colors ${
                   active
-                    ? "border-primary bg-primary text-sand"
+                    ? "border-surface bg-sticker text-sticker-ink"
                     : count > 0
-                      ? "border-line bg-surface text-ink group-hover:border-ink"
-                      : "border-line bg-sand/70 text-muted"
+                      ? "border-surface bg-primary text-sand group-hover:bg-primary-dark"
+                      : "border-surface bg-surface/80 text-muted"
                 }`}
                 style={{ width: size, height: size }}
               >

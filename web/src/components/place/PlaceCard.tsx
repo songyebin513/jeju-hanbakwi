@@ -45,7 +45,7 @@ export function PlaceCard({ place, onOpen }: { place: Place; onOpen: (place: Pla
 
       <div className="flex flex-1 flex-col gap-1.5 border-b border-line pb-5 pt-3">
         <div className="eyebrow flex flex-wrap items-center gap-x-2 text-muted">
-          <span className="text-ink">{place.category}</span>
+          <span className="text-primary">{place.category}</span>
           <span aria-hidden="true">—</span>
           <span>{place.area}</span>
           {/* 챗봇이 기준점(관광지 · 내 위치)에서 거리를 잰 경우에만 */}

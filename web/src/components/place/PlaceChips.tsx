@@ -1,5 +1,5 @@
 // 고르기 칩 한 줄(종류 · 지역에 함께 씁니다). 좁은 화면에서는 가로로 밀어 보고, 넓은 화면에서는 줄을 바꿔 다 보여 줍니다.
-// 둥근 알약 대신 얇은 테두리 + 단정한 글자. 고른 칩만 검정 판.
+// 둥근 알약 대신 얇은 테두리 + 단정한 글자. 고른 칩만 코랄 판.
 type Props = {
   label: string;
   options: string[];
@@ -21,7 +21,7 @@ export function PlaceChips({ label, options, value, onChange }: Props) {
               aria-pressed={active}
               onClick={() => onChange(option)}
               className={`shrink-0 border px-3.5 py-1.5 text-sm transition-colors ${
-                active ? "border-ink bg-ink text-sand" : "border-line text-ink hover:border-ink"
+                active ? "border-primary bg-primary text-sand" : "border-line bg-surface text-ink hover:bg-tile"
               }`}
             >
               {option}
