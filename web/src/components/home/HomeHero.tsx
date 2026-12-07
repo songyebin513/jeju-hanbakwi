@@ -12,10 +12,10 @@ export function HomeHero() {
       {/* 오른쪽 큰 오라 그림 (글자 없는 장식) */}
       <div
         aria-hidden="true"
-        className="relative -mr-5 ml-auto aspect-[4/5] w-[72%] overflow-hidden sm:aspect-[5/4] md:-mr-10 md:aspect-auto md:h-[min(56vw,56rem)] md:w-[66%]"
+        className="relative -mr-5 ml-auto aspect-[4/5] w-[72%] overflow-hidden sm:aspect-[5/4] md:-mr-10 md:aspect-auto md:h-[min(64vw,64rem)] md:w-[66%]"
       >
         <div className="aura-hero absolute inset-0" />
-        <span className="absolute bottom-[6%] right-[6%] font-serif text-6xl italic text-white/90 md:bottom-auto md:top-[16%] md:text-9xl">
+        <span className="absolute bottom-[5%] right-[6%] font-serif text-6xl italic text-white/90 md:text-9xl">
           {HOME_TEXT.heroScript}
         </span>
       </div>
@@ -24,7 +24,7 @@ export function HomeHero() {
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex flex-col md:w-[36%]">
         <h1
           style={{ letterSpacing: "0.02em" }}
-          className="headline mt-6 font-display text-[15vw] font-medium uppercase text-primary sm:text-[11vw] md:mt-[3%] md:text-[min(10vw,11rem)]"
+          className="headline mt-12 font-display text-[15vw] font-medium uppercase text-primary sm:text-[11vw] md:mt-[8vw] md:text-[min(10vw,11rem)]"
         >
           {lines.map((line, i) => {
             const words = line.split(" ");
