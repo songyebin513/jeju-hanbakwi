@@ -11,7 +11,7 @@
 ## 디자인 토큰
 
 분위기 (웹, 2026-12-07 리디자인): 미니멀 에디토리얼 — 오프화이트 바탕, 검정 글자, 무채색 판, 넉넉한 여백과 비대칭 배치, 얇은 구분선. 코랄 레드는 큰 제목 · 강조에만, 세이지 그린은 지도와 고른 지역에. 둥근 카드 · 그림자는 쓰지 않습니다.
-웹 첫 화면: HERO(아주 큰 코랄 대문자 "FIND YOUR JEJU, FIND YOUR *VIBE*" 가 오른쪽 큰 풍경 그림 위로 걸침) → EXPLORE JEJU → SEARCH & FILTER → JEJU MAP → CURATED PICKS → ALL PLACES.
+웹 첫 화면: HERO(아주 큰 코랄 대문자 "FIND YOUR JEJU, FIND YOUR *VIBE*" 가 오른쪽 큰 제주 사진 위로 걸침, 사진 출처는 docs/photo-credits.md) → EXPLORE JEJU → SEARCH & FILTER → JEJU MAP → CURATED PICKS → ALL PLACES.
 (앱 `theme.dart` 는 아직 예전 색입니다.)
 
 | 이름 | 값 | 쓰임 |
@@ -31,7 +31,6 @@
 | mood-forest | `#C3CABD` | 공방 판 (옅은 세이지) |
 | mood-sea | `#CDD5D6` | 전시 판 (회청) |
 | mood-stone | `#EBE7DF` | 돌담 회백 |
-| scene-* | 회청 · 세이지 · 현무암 | 첫 화면 풍경 그림(`HeroArt.tsx`) 전용 |
 | 모서리 | 0px (카드 · 판 · 버튼 · 칩 모두) | 지도 동그라미만 원 |
 | 제목 글꼴 (display) | Inter Tight (구글 글꼴, 빌드 때 받음) → Helvetica Neue → Pretendard | 큰 영문 대문자 제목, 메뉴, 작은 대문자 이름표(`.eyebrow`) |
 | 장식 글꼴 (serif) | Instrument Serif 기울임 → Georgia | VIBE 같은 마지막 단어, 판 위 영문 낱말 |

@@ -3,7 +3,7 @@
 /*
   디자인 토큰 — 브랜드를 바꾸려면 이 값 몇 개만 고치세요.
   @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
-  static: 클래스로 쓰지 않고 SVG 에서 var(--color-…) 로만 쓰는 색(scene-*)도 빠짐없이 내보내려고 붙였습니다.
+  static: 클래스로 쓰지 않고 SVG 에서 var(--color-…) 로만 쓰는 색(PlaceArt 등)도 빠짐없이 내보내려고 붙였습니다.
 */
 @theme static {
   /* 에디토리얼 · 미니멀: 오프화이트 바탕 + 검정 글자 + 무채색. 코랄 레드는 큰 제목 · 강조에만, 세이지 그린은 지도 · 고른 지역에 */
@@ -34,27 +34,6 @@
   --color-mood-canola: #ddd3c2; /* 기념품샵 (모래) */
   --color-mood-canola-ink: #171717;
 
-  /* 첫 화면 풍경 그림(components/home/HeroArt.tsx) 색: 회청 바다 · 세이지 땅 · 현무암 */
-  --color-scene-dusk: #d9d4cb;
-  --color-scene-dusk-low: #f2eee6;
-  --color-scene-sky: #bfccd4;
-  --color-scene-sky-low: #eef0ec;
-  --color-scene-sea: #9fb0b6;
-  --color-scene-sea-deep: #6f838c;
-  --color-scene-land: #8d9b83;
-  --color-scene-land-deep: #56654f;
-  --color-scene-land-light: #a3b09a;
-  --color-scene-shadow: #4d5a47;
-  --color-scene-hill-1: #b4bdab;
-  --color-scene-hill-2: #94a189;
-  --color-scene-hill-3: #6d7b64;
-  --color-scene-hill-4: #4f5b49;
-  --color-scene-field: #a9b48f;
-  --color-scene-field-deep: #8c9873;
-  --color-scene-stone: #2f302d;
-  --color-scene-stone-deep: #3b3d38;
-  --color-scene-house: #f3f1ec;
-  --color-scene-roof: #d8d4cc;
 
   /* 각진 판, 얇은 줄. 버튼·칩도 둥글리지 않고 얇은 테두리만. */
   --radius-card: 0px;

@@ -86,3 +86,13 @@
 | `8229205.jpg` | 포도뮤지엄 | 밤에 본 건물 앞모습 | 산호숲 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:PODO-Museum-Exterior-2022.jpg) |
 | `8194422.jpg` | 기당미술관 | 건물과 앞마당 조각 | Dltjrrb1122 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EA%B8%B0%EB%8B%B9%EB%AF%B8%EC%88%A0%EA%B4%80_240727.jpg) |
 | `8222476.jpg` | 김영갑갤러리 두모악 | 돌담에 붙은 간판 | Korea.net / Korean Culture and Information Service | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:KOCIS_Trip_to_Jeju_Island_and_Seoul_(6278663363).jpg) |
+
+## 웹 첫 화면 머리 사진 (2026-12-07)
+
+`web/public/hero/` 에 있고 첫 화면 HERO 에서 01 · 02 · 03 으로 바꿔 봅니다. 위키미디어 공용의 1920px 축소판을 그대로 받았고(고치지 않음), 사진 바로 아래에 저작자 · 라이선스 · 원본 링크를 보여 줍니다(`brand.ts` 의 `HOME_TEXT.heroPhotos`).
+
+| 파일 | 장면 | 저작자 | 라이선스 | 원본 |
+|---|---|---|---|---|
+| `seongsan-ilchulbong.jpg` | 하늘에서 본 성산일출봉 | Korea.net / Korean Culture and Information Service | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg) |
+| `hamdeok-beach.jpg` | 함덕해수욕장 | Hong Da Hyeon | CC0 | [보기](https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg) |
+| `saebyeol-oreum.jpg` | 새별오름 | Grapesurgeon | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:Saebyeol_Oreum_03.jpg) |
