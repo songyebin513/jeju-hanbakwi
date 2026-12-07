@@ -166,11 +166,11 @@ class PlaceArtPainter extends CustomPainter {
 
   // 소품샵: 크고 작은 젤리 방울이 모인 송이
   void _bubbles(Canvas canvas) {
-    const pink = AppColors.moodTangerine;
+    const pink = AppColors.jellyPink;
     _ball(canvas, 92, 42, 18, pink);
     _ball(canvas, 60, 66, 30, pink);
     _ball(canvas, 104, 74, 26, pink);
-    _ball(canvas, 112, 112, 18, AppColors.sticker);
+    _ball(canvas, 112, 112, 18, AppColors.jellyPeach);
     _ball(canvas, 52, 110, 20, pink);
     _ball(canvas, 82, 104, 30, pink);
     _ball(canvas, 78, 78, 11, AppColors.primary);
@@ -193,10 +193,10 @@ class PlaceArtPainter extends CustomPainter {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            _a(AppColors.sticker, 0.85),
-            _a(AppColors.moodTangerine, 0.7),
-            _a(AppColors.moodSea, 0.75),
-            _a(_mix(AppColors.primary, AppColors.sticker, 0.4), 0.9),
+            _a(AppColors.jellyPink, 0.85),
+            _a(AppColors.jellyLavender, 0.75),
+            _a(AppColors.jellyAqua, 0.75),
+            _a(AppColors.jellyPeach, 0.9),
           ],
           stops: const [0, 0.35, 0.65, 1],
         ).createShader(body.outerRect),
@@ -262,11 +262,11 @@ class PlaceArtPainter extends CustomPainter {
       ..cubicTo(116, 52, 120, 46, 126, 40)
       ..moveTo(80, 118)
       ..cubicTo(92, 112, 100, 112, 112, 104);
-    _tube(canvas, path, AppColors.moodForest, 12);
-    _ball(canvas, 80, 36, 7, AppColors.sticker);
-    _ball(canvas, 44, 40, 6, AppColors.sticker);
-    _ball(canvas, 110, 24, 6, AppColors.sticker);
-    _ball(canvas, 127, 39, 5, AppColors.sticker);
+    _tube(canvas, path, AppColors.jellyRose, 12);
+    _ball(canvas, 80, 36, 7, AppColors.jellyPeach);
+    _ball(canvas, 44, 40, 6, AppColors.jellyPeach);
+    _ball(canvas, 110, 24, 6, AppColors.jellyPeach);
+    _ball(canvas, 127, 39, 5, AppColors.jellyPeach);
   }
 
   // 전시: 투명한 리본이 엉킨 덩어리
@@ -299,7 +299,7 @@ class PlaceArtPainter extends CustomPainter {
       ..moveTo(40, 104)
       ..cubicTo(58, 86, 70, 120, 88, 100)
       ..cubicTo(104, 82, 114, 112, 128, 94);
-    _tube(canvas, path, AppColors.moodSea, 11);
-    _ball(canvas, 116, 40, 8, AppColors.sticker);
+    _tube(canvas, path, AppColors.jellyAqua, 11);
+    _ball(canvas, 116, 40, 8, AppColors.jellyPeach);
   }
 }

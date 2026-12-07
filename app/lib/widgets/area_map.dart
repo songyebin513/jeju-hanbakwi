@@ -122,15 +122,19 @@ class AreaMap extends StatelessWidget {
     final width = 80.0 * scale;
     final left = at.left * size.width - width / 2;
     final top = at.top * size.height - diameter / 2;
-    // 웹처럼 고른 지역은 노랑, 가게가 있는 지역은 코랄
+    // 웹처럼 고른 지역은 파랑, 가게가 있는 지역은 진한 주황(귤), 가게 없는 지역은 흐린 흰색
     final bubbleColor = active
-        ? AppColors.sticker
+        ? AppColors.primary
         : (count > 0
-              ? AppColors.primary
+              ? AppColors.citrus
               : AppColors.surface.withValues(alpha: 0.8));
-    final bubbleInk = active
-        ? AppColors.stickerInk
-        : (count > 0 ? AppColors.sand : AppColors.muted);
+    final bubbleInk = active || count > 0 ? AppColors.sand : AppColors.muted;
+    final bubbleEdge = active ? AppColors.surface : AppColors.citrusDark;
+    // 귤 모양: 위가 조금 넓고 아래가 살짝 눌린 타원 (웹 PlaceAreaMap 과 같은 비율)
+    final tangerine = BorderRadius.vertical(
+      top: Radius.elliptical(diameter * 0.5, diameter * 0.54),
+      bottom: Radius.elliptical(diameter * 0.46, diameter * 0.46),
+    );
 
     return Positioned(
       left: left,
@@ -170,37 +174,72 @@ class AreaMap extends StatelessWidget {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: diameter,
-                    height: diameter,
+                  Stack(
+                    clipBehavior: Clip.none,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: bubbleColor,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.surface, width: 2),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x33000000),
-                          blurRadius: 3,
-                          offset: Offset(0, 1),
+                    children: [
+                      Container(
+                        width: diameter,
+                        height: diameter,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: bubbleColor,
+                          borderRadius: tangerine,
+                          border: Border.all(color: bubbleEdge, width: 2),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x33000000),
+                              blurRadius: 3,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: ready && count > 0
-                        ? FittedBox(
-                            child: Padding(
-                              padding: const EdgeInsets.all(3),
-                              child: Text(
-                                '$count',
-                                style: TextStyle(
-                                  fontSize: 11 * scale + 1,
-                                  fontWeight: FontWeight.w700,
-                                  color: bubbleInk,
+                        child: ready && count > 0
+                            ? FittedBox(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(3),
+                                  child: Text(
+                                    '$count',
+                                    style: TextStyle(
+                                      fontSize: 11 * scale + 1,
+                                      fontWeight: FontWeight.w700,
+                                      color: bubbleInk,
+                                    ),
+                                  ),
                                 ),
+                              )
+                            : null,
+                      ),
+                      // 꼭지와 잎 (가게가 있는 지역만)
+                      if (ready && count > 0 && !active) ...[
+                        Positioned(
+                          top: -4,
+                          child: Container(
+                            width: 3,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: AppColors.leaf,
+                              borderRadius: BorderRadius.circular(2),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          top: -5,
+                          left: diameter / 2 + 1,
+                          child: Container(
+                            width: 8,
+                            height: 5,
+                            decoration: const BoxDecoration(
+                              color: AppColors.leaf,
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(8),
+                                bottomRight: Radius.circular(8),
                               ),
                             ),
-                          )
-                        : null,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 2),
                   // 이름표는 글자 폭만큼만 (alignment 를 주면 버튼 폭 전체로 늘어나 옆 지역을 가립니다)
