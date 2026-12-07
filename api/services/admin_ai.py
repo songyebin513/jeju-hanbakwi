@@ -1,0 +1,209 @@
+"""관리자 AI 도우미: 말로 시키면 가게 추가 · 고치기 · 숨기기 "변경안"을 만들고, 관리자가 고른 안만 적용합니다.
+
+propose: 관리자의 말 → Gemini → 변경안 목록. DB 는 바꾸지 않습니다.
+  - 가게를 찾는 일은 AI 가 아니라 여기서 합니다. AI 는 대상의 "이름"만 말하고, 이름으로 검색해 딱 한 곳일 때만 씁니다.
+  - AI 가 지은 값은 admin_places 의 규칙(종류 4가지 · 지역 13곳)으로 거릅니다. 좌표는 AI 가 만들지 않습니다.
+apply: 관리자가 고른 안을 하나씩 admin_places 의 함수로 반영합니다. 한 개가 실패해도 나머지는 계속합니다.
+진짜 삭제는 없습니다(숨기기만).
+"""
+
+import logging
+from collections.abc import Callable
+
+from pydantic import ValidationError
+
+from schemas import AiAction, AiFields, PlaceInput
+from services import admin_places
+from services.gemini import GeminiError
+from services.place_areas import PLACE_AREAS
+
+logger = logging.getLogger(__name__)
+
+MAX_ACTIONS = 10
+CATEGORIES = ["소품샵", "기념품샵", "공방", "전시"]
+
+ACTION_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "op": {"type": "STRING", "enum": ["create", "update", "hide", "show"]},
+        "place_name": {"type": "STRING", "nullable": True},  # update · hide · show: 지금 DB 에 있는 이름
+        "summary": {"type": "STRING"},
+        "name": {"type": "STRING", "nullable": True},
+        "category": {"type": "STRING", "nullable": True},
+        "area": {"type": "STRING", "nullable": True},
+        "address": {"type": "STRING", "nullable": True},
+        "kakao_category": {"type": "STRING", "nullable": True},
+        "one_liner": {"type": "STRING", "nullable": True},
+    },
+    "required": ["op", "summary"],
+}
+REPLY_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"reply": {"type": "STRING"}, "actions": {"type": "ARRAY", "items": ACTION_SCHEMA}},
+    "required": ["reply", "actions"],
+}
+
+SYSTEM = f"""너는 '제주 한 바퀴'(제주 소품샵 · 기념품샵 · 공방 · 전시 안내)의 관리자 도우미야. 관리자가 말로 시키면 가게 정보를 바꾸는 "변경안"을 만들어.
+네가 만든 안은 바로 반영되지 않고, 관리자가 확인한 뒤 적용해.
+
+op 의 뜻
+- create: 새 가게 추가. name · category · area 는 꼭 채워. address · kakao_category · one_liner 는 관리자가 말한 것만.
+- update: 있는 가게 고치기. place_name 에 지금 이름을, 바꿀 칸만 채우고 나머지는 null. (이름을 바꾸려면 place_name=옛 이름, name=새 이름)
+- hide: 가게 숨기기(지우지 않음, 되돌릴 수 있음). place_name 만.
+- show: 숨긴 가게 다시 보이기. place_name 만.
+삭제는 할 수 없어. 삭제해 달라고 하면 hide 로 안내하고 reply 에 "지우지 않고 숨겨요"라고 알려.
+
+규칙
+- category 는 {", ".join(CATEGORIES)} 중 하나. 소품샵·기념품샵=사는 곳, 공방=만들기 체험, 전시=보는 곳.
+- area 는 이 {len(PLACE_AREAS)}곳 중 하나: {", ".join(PLACE_AREAS)}. 주소를 보고 맞는 곳을 골라. 모르면 null 로 두고 reply 에 되물어.
+- 관리자가 말하지 않은 것(주소 · 소개 · 종류 등)을 지어내지 마. 모르면 null.
+- 좌표(위도 · 경도) · 사진 · 가격 · 영업시간은 다루지 않아.
+- 한 번에 최대 {MAX_ACTIONS}개. 무엇을 하라는지 모르겠으면 actions 를 비우고 reply 에 짧게 되물어.
+- summary 는 안 하나를 설명하는 한국어 한 줄. reply 는 한국어 존댓말 1~3문장.
+"""
+
+
+class AiUnavailable(Exception):
+    """AI 가 답하지 못함 (키 없음 · 오류 · 붐빔). 주소(router)가 503 으로 바꿉니다."""
+
+
+class NotFound(Exception):
+    """대상 가게가 없음 (apply)"""
+
+
+def _clean(fields: AiFields | None) -> dict:
+    """비어 있는(null · 빈 글자) 칸은 뺀 dict. 앞뒤 공백은 지웁니다."""
+    if fields is None:
+        return {}
+    cleaned = {}
+    for key, value in fields.model_dump().items():
+        if isinstance(value, str) and value.strip():
+            cleaned[key] = value.strip()
+    return cleaned
+
+
+def _build_input(changes: dict, current: dict | None = None) -> PlaceInput:
+    """현재 값(update)에 바꿀 칸을 덮어 PlaceInput 을 만듭니다. 모양이 틀리면 InvalidPlace."""
+    base = {}
+    if current is not None:
+        base = {k: current.get(k) for k in ("name", "category", "area", "kakao_category", "address", "kakao_url", "lat", "lng")}
+        base = {k: v for k, v in base.items() if v is not None}
+        base["details"] = dict(current["details"]) if current.get("details") else None
+    one_liner = changes.get("one_liner")
+    for key, value in changes.items():
+        if key != "one_liner":
+            base[key] = value
+    if one_liner:
+        base["details"] = {**(base.get("details") or {}), "one_liner": one_liner}
+    try:
+        return PlaceInput(**base)
+    except ValidationError as error:
+        missing = {str(e["loc"][0]) for e in error.errors() if e["type"] == "missing"}
+        if missing:
+            raise admin_places.InvalidPlace("꼭 필요한 칸이 비었어요: " + ", ".join(sorted(missing)))
+        raise admin_places.InvalidPlace("종류는 소품샵 · 기념품샵 · 공방 · 전시 중에서, 칸마다 글자 수 안에서 넣어 주세요.")
+
+
+def _find(repo, name: str | None) -> tuple[dict | None, str | None]:
+    """이름으로 가게 한 곳을 찾습니다(숨긴 가게 포함) → (가게, 문제). 딱 한 곳일 때만 가게를 돌려줍니다."""
+    name = (name or "").strip()[:50]
+    if not name:
+        return None, "어떤 가게인지 이름을 알려 주세요."
+    found, _ = repo.list_places(q=name, size=6, include_hidden=True)
+    exact = [p for p in found if p["name"] == name]
+    candidates = exact or found
+    if len(candidates) == 1:
+        return candidates[0], None
+    if not candidates:
+        return None, f"'{name}' 이름의 가게를 찾지 못했어요."
+    names = ", ".join(f"{p['name']}({p['area']})" for p in candidates[:5])
+    return None, f"'{name}' 와 비슷한 가게가 여러 곳이에요: {names}. 더 정확한 이름이나 지역을 알려 주세요."
+
+
+def _one_action(repo, raw: dict) -> AiAction:
+    op = raw.get("op")
+    changes = _clean(AiFields(**{k: raw.get(k) for k in AiFields.model_fields}))
+    summary = str(raw.get("summary") or "").strip()[:200]
+    if op == "create":
+        action = AiAction(op="create", place_name=changes.get("name"), summary=summary, fields=AiFields(**changes))
+        try:
+            data = _build_input(changes)
+            fields = admin_places.validate(data)
+        except admin_places.InvalidPlace as error:
+            action.problem = str(error)
+            return action
+        same, _ = repo.list_places(q=fields["name"][:50], size=6, include_hidden=True)
+        if any(p["name"] == fields["name"] for p in same):
+            action.warning = "같은 이름의 가게가 이미 있어요. 그래도 추가할까요?"
+        return action
+
+    place, problem = _find(repo, raw.get("place_name"))
+    action = AiAction(op=op, place_id=place["id"] if place else None, place_name=(place or {}).get("name") or raw.get("place_name"),
+                      summary=summary, fields=AiFields(**changes) if op == "update" else None, problem=problem)
+    if place is None:
+        return action
+    if op == "update":
+        if not changes:
+            action.problem = "바꿀 내용을 알아듣지 못했어요."
+            return action
+        try:
+            admin_places.validate(_build_input(changes, place))
+        except admin_places.InvalidPlace as error:
+            action.problem = str(error)
+    elif op == "hide" and place.get("hidden"):
+        action.problem = "이미 숨겨져 있어요."
+    elif op == "show" and not place.get("hidden"):
+        action.problem = "이미 보이고 있어요."
+    return action
+
+
+def propose(repo, message: str, ask_ai: Callable) -> dict:
+    """관리자의 말 → {"reply", "actions"}. DB 는 바꾸지 않습니다. AI 가 못 답하면 AiUnavailable."""
+    try:
+        answer = ask_ai(SYSTEM, [{"role": "user", "text": message}], REPLY_SCHEMA)
+        reply = str(answer.get("reply", "")).strip()
+        raws = [a for a in (answer.get("actions") or []) if isinstance(a, dict)][:MAX_ACTIONS]
+    except (GeminiError, AttributeError, TypeError) as error:
+        # 관리자에게는 AI 가 안 된다고 그대로 알립니다(규칙으로 대신하지 않음). 이유는 서버 로그에만.
+        logger.warning("관리자 AI 실패: %s %s", type(error).__name__, error)
+        raise AiUnavailable() from error
+    actions = []
+    for raw in raws:
+        try:
+            actions.append(_one_action(repo, raw))
+        except (ValidationError, TypeError, ValueError):
+            continue  # 모양이 이상한 안은 버립니다
+    return {"reply": reply or "변경안을 만들었어요. 확인해 주세요.", "actions": actions}
+
+
+def _apply_one(repo, action) -> dict:
+    changes = _clean(action.fields)
+    if action.op == "create":
+        place = admin_places.create_place(repo, _build_input(changes))
+    else:
+        if not action.place_id:
+            raise admin_places.NotFound()
+        current = repo.get_place(action.place_id, include_hidden=True)
+        if current is None:
+            raise admin_places.NotFound()
+        if action.op == "update":
+            if not changes:
+                raise admin_places.InvalidPlace("바꿀 내용이 없어요.")
+            place = admin_places.update_place(repo, action.place_id, _build_input(changes, current))
+        else:
+            place = admin_places.set_hidden(repo, action.place_id, action.op == "hide")
+    return place
+
+
+def apply(repo, actions) -> list[dict]:
+    """관리자가 고른 안을 하나씩 반영합니다. 안마다 {"op", "place_id", "ok", "error", "place"}."""
+    results = []
+    for action in actions:
+        try:
+            place = _apply_one(repo, action)
+            results.append({"op": action.op, "place_id": place["id"], "ok": True, "error": None, "place": place})
+        except admin_places.InvalidPlace as error:
+            results.append({"op": action.op, "place_id": action.place_id, "ok": False, "error": str(error), "place": None})
+        except admin_places.NotFound:
+            results.append({"op": action.op, "place_id": action.place_id, "ok": False, "error": "가게를 찾을 수 없어요.", "place": None})
+    return results

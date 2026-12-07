@@ -1,4 +1,4 @@
-"""관리자 전용 주소: 가게 목록·검색, 추가, 고침, 숨김 / 사용자 목록·검색, 이용 정지·해제. (ADMIN_EMAILS 에 있는 이메일만)
+"""관리자 전용 주소: 가게 목록·검색, 추가, 고침, 숨김, AI 변경안(제안 → 적용) / 사용자 목록·검색, 이용 정지·해제. (ADMIN_EMAILS 에 있는 이메일만)
 
 Depends(get_admin_user) 가 로그인(401)과 관리자 여부(403)를 확인합니다. 일은 services/admin_places.py 가 합니다.
 가게는 지우지 않고 숨기고, 사용자도 지우지 않고 이용 정지 · 해제만 합니다(둘 다 되돌릴 수 있음). 사용 기록 · 동의 기록은 건드리지 않습니다.
@@ -7,9 +7,13 @@ Depends(get_admin_user) 가 로그인(401)과 관리자 여부(403)를 확인합
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from auth import get_admin_user
+from deps import get_chat_ai
 from repo import get_repo
-from schemas import AdminPlace, AdminPlaceList, AdminUser, AdminUserList, HiddenRequest, PlaceInput, SuspensionRequest, User
-from services import admin_places, admin_users
+from schemas import (
+    AdminPlace, AdminPlaceList, AdminUser, AdminUserList, AiApplyRequest, AiApplyResponse, AiProposal,
+    AiProposeRequest, HiddenRequest, PlaceInput, SuspensionRequest, User,
+)
+from services import admin_ai, admin_places, admin_users
 
 router = APIRouter(prefix="/admin", tags=["관리자"])
 
@@ -54,6 +58,21 @@ def admin_set_hidden(place_id: str, body: HiddenRequest, _admin: User = Depends(
         return admin_places.set_hidden(repo, place_id, body.hidden)
     except admin_places.NotFound:
         raise HTTPException(status_code=404, detail="가게를 찾을 수 없습니다.")
+
+
+@router.post("/ai/propose", response_model=AiProposal)
+def admin_ai_propose(body: AiProposeRequest, _admin: User = Depends(get_admin_user), repo=Depends(get_repo), ask_ai=Depends(get_chat_ai)):
+    """말로 시킨 일을 AI 가 "변경안"으로 만듭니다. DB 는 바뀌지 않습니다(적용은 /admin/ai/apply)."""
+    try:
+        return admin_ai.propose(repo, body.message, ask_ai)
+    except admin_ai.AiUnavailable:
+        raise HTTPException(status_code=503, detail="AI 가 지금 답하지 못해요. 잠시 뒤 다시 시도해 주세요.")
+
+
+@router.post("/ai/apply", response_model=AiApplyResponse)
+def admin_ai_apply(body: AiApplyRequest, _admin: User = Depends(get_admin_user), repo=Depends(get_repo)):
+    """관리자가 고른 변경안을 하나씩 반영합니다. 안마다 성공 · 실패가 따로 돌아옵니다."""
+    return {"results": admin_ai.apply(repo, body.actions)}
 
 
 @router.get("/users", response_model=AdminUserList)

@@ -42,6 +42,11 @@ def _fields(data: PlaceInput) -> dict:
     return row
 
 
+def validate(data: PlaceInput) -> dict:
+    """저장하지 않고 값만 확인합니다. (관리자 AI 가 변경안에 문제가 있는지 미리 보려고) 잘못이면 InvalidPlace."""
+    return _fields(data)
+
+
 def create_place(repo, data: PlaceInput) -> dict:
     # 카카오맵 번호와 겹치지 않도록 "manual-" 로 시작하는 번호를 새로 만듭니다.
     row = {"id": f"manual-{uuid.uuid4().hex[:10]}", **_fields(data)}

@@ -1,0 +1,218 @@
+"""관리자 AI 도우미 (POST /admin/ai/propose · apply). AI 는 가짜로 끼우고, 약속을 지키는지 확인합니다.
+
+핵심: 제안은 DB 를 바꾸지 않는다 / 가게는 AI 가 아니라 서버가 이름으로 찾는다 / AI 가 지은 값은 거른다 / 적용은 같은 확인을 거친다.
+"""
+
+import pytest
+
+import main
+from config import settings
+from deps import get_chat_ai
+from services.gemini import GeminiError
+
+
+@pytest.fixture
+def admin(logged_in, monkeypatch):
+    monkeypatch.setattr(settings, "admin_emails", ["me@example.com"])
+
+
+@pytest.fixture
+def ai():
+    """Gemini 대신 끼우는 가짜. state["answer"] 를 돌려주고, 받은 말을 기록합니다."""
+    state = {"answer": {"reply": "알겠어요.", "actions": []}, "error": None, "calls": []}
+
+    def ask_json(system, messages, schema, api_key=None):
+        state["calls"].append({"system": system, "messages": messages, "key": api_key})
+        if state["error"]:
+            raise state["error"]
+        return state["answer"]
+
+    main.app.dependency_overrides[get_chat_ai] = lambda: ask_json
+    yield state
+    main.app.dependency_overrides.pop(get_chat_ai, None)
+
+
+def propose(client, message="아무거나"):
+    return client.post("/admin/ai/propose", json={"message": message})
+
+
+CREATE = {"op": "create", "summary": "공방 추가", "name": "바람공방", "category": "공방", "area": "제주시 애월읍",
+          "address": "제주 애월읍 1", "one_liner": "도자기 체험"}
+
+
+def test_needs_login_and_admin(client, ai):
+    assert propose(client).status_code == 401
+    assert client.post("/admin/ai/apply", json={"actions": [{"op": "hide", "place_id": "101"}]}).status_code == 401
+
+
+@pytest.mark.usefixtures("logged_in")
+def test_non_admin_is_403_and_ai_is_not_called(client, repo, ai):
+    assert propose(client).status_code == 403
+    assert client.post("/admin/ai/apply", json={"actions": [{"op": "hide", "place_id": "101"}]}).status_code == 403
+    assert ai["calls"] == [] and not repo.get_place("101", include_hidden=True)["hidden"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_propose_never_changes_db(client, repo, ai):
+    ai["answer"] = {"reply": "세 가지예요.", "actions": [
+        CREATE,
+        {"op": "update", "place_name": "귤빛소품", "summary": "주소 고침", "address": "새 주소"},
+        {"op": "hide", "place_name": "바다상점", "summary": "숨김"},
+    ]}
+    before = [dict(p) for p in repo.places]
+    body = propose(client, "여러 가지 해줘").json()
+    assert [a["op"] for a in body["actions"]] == ["create", "update", "hide"]
+    assert body["reply"] == "세 가지예요."
+    assert repo.places == before  # 제안만으로는 아무것도 바뀌지 않음
+
+
+@pytest.mark.usefixtures("admin")
+def test_ai_gets_the_admins_words_with_server_key(client, ai):
+    propose(client, "공방 추가해줘")
+    call = ai["calls"][0]
+    assert call["messages"] == [{"role": "user", "text": "공방 추가해줘"}] and call["key"] is None
+    assert "제주시 애월읍" in call["system"] and "삭제는 할 수 없어" in call["system"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_server_finds_place_by_name_not_the_ai(client, ai):
+    ai["answer"] = {"reply": "", "actions": [{"op": "hide", "place_name": "작은미술관", "summary": "숨김", "place_id": "999"}]}
+    action = propose(client).json()["actions"][0]
+    assert action["place_id"] == "104" and action["problem"] is None  # AI 가 준 번호는 무시
+
+
+@pytest.mark.usefixtures("admin")
+def test_unknown_or_ambiguous_name_is_a_problem(client, ai):
+    ai["answer"] = {"reply": "", "actions": [
+        {"op": "hide", "place_name": "없는가게", "summary": "x"},
+        {"op": "update", "place_name": "귤", "summary": "x", "address": "a"},   # 귤빛소품 · 귤밭공방 둘 다
+        {"op": "hide", "summary": "이름 없음"},
+    ]}
+    actions = propose(client).json()["actions"]
+    assert "찾지 못했어요" in actions[0]["problem"] and actions[0]["place_id"] is None
+    assert "여러 곳" in actions[1]["problem"] and "귤빛소품" in actions[1]["problem"] and actions[1]["place_id"] is None
+    assert actions[2]["problem"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_exact_name_wins_over_partial_matches(client, repo, ai):
+    repo.create_place({"id": "x1", "name": "귤빛소품 본점", "category": "소품샵", "area": "제주시 시내", "hidden": False})
+    ai["answer"] = {"reply": "", "actions": [{"op": "hide", "place_name": "귤빛소품", "summary": "x"}]}
+    assert propose(client).json()["actions"][0]["place_id"] == "101"
+
+
+@pytest.mark.usefixtures("admin")
+def test_ai_made_up_values_are_filtered(client, ai):
+    ai["answer"] = {"reply": "", "actions": [
+        {**CREATE, "area": "서울시 강남구"},                 # 지역이 13곳이 아님
+        {**CREATE, "category": "카페"},                     # 종류가 4가지가 아님
+        {"op": "create", "summary": "이름만", "name": "이름만"},   # 종류 · 지역이 비었음
+    ]}
+    actions = propose(client).json()["actions"]
+    assert all(a["problem"] for a in actions)
+    assert "13곳" in actions[0]["problem"] and "category" in actions[2]["problem"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_create_has_no_coordinates_and_warns_about_same_name(client, ai):
+    ai["answer"] = {"reply": "", "actions": [CREATE, {**CREATE, "name": "귤빛소품", "area": "제주시 애월읍"}]}
+    first, second = propose(client).json()["actions"]
+    assert first["problem"] is None and first["warning"] is None and "lat" not in first["fields"]
+    assert second["problem"] is None and "이미 있어요" in second["warning"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_hide_show_state_checks(client, repo, ai):
+    repo.update_place("102", {"hidden": True})
+    ai["answer"] = {"reply": "", "actions": [
+        {"op": "hide", "place_name": "바다상점", "summary": "x"},      # 이미 숨김
+        {"op": "show", "place_name": "바다상점", "summary": "x"},      # 숨긴 가게도 찾아야 함
+        {"op": "show", "place_name": "귤빛소품", "summary": "x"},      # 이미 보임
+    ]}
+    a, b, c = propose(client).json()["actions"]
+    assert "이미 숨겨져" in a["problem"] and b["problem"] is None and b["place_id"] == "102" and "이미 보이고" in c["problem"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_update_with_nothing_to_change_is_a_problem(client, ai):
+    ai["answer"] = {"reply": "", "actions": [{"op": "update", "place_name": "귤빛소품", "summary": "x"}]}
+    assert "알아듣지 못했어요" in propose(client).json()["actions"][0]["problem"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_at_most_ten_actions_and_junk_is_dropped(client, ai):
+    ai["answer"] = {"reply": "", "actions": [{"op": "hide", "place_name": "귤빛소품", "summary": "x"}] * 15 + ["junk"]}
+    assert len(propose(client).json()["actions"]) == 10
+    ai["answer"] = {"reply": "", "actions": [{"op": "삭제", "summary": "x"}, {"op": "hide", "place_name": "귤빛소품", "summary": "ok"}]}
+    assert [a["summary"] for a in propose(client).json()["actions"]] == ["ok"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_ai_failure_is_503_not_a_silent_fallback(client, ai):
+    ai["error"] = GeminiError("HTTPStatusError 503", 503)
+    response = propose(client)
+    assert response.status_code == 503 and "AI" in response.json()["detail"]
+    ai["error"], ai["answer"] = None, "이상한 답"
+    assert propose(client).status_code == 503
+
+
+@pytest.mark.usefixtures("admin")
+def test_propose_body_is_limited(client, ai):
+    assert client.post("/admin/ai/propose", json={"message": ""}).status_code == 422
+    assert client.post("/admin/ai/propose", json={"message": "가" * 501}).status_code == 422
+
+
+# ---------- 적용 ----------
+
+def apply(client, *actions):
+    return client.post("/admin/ai/apply", json={"actions": list(actions)})
+
+
+@pytest.mark.usefixtures("admin")
+def test_apply_create_update_hide_show(client, repo):
+    body = apply(
+        client,
+        {"op": "create", "fields": {"name": " 바람공방 ", "category": "공방", "area": "제주시 애월읍", "one_liner": "도자기 체험"}},
+        {"op": "update", "place_id": "101", "fields": {"address": "새 주소", "one_liner": "새 소개"}},
+        {"op": "hide", "place_id": "102"},
+    ).json()
+    assert [r["ok"] for r in body["results"]] == [True, True, True]
+    created = next(p for p in repo.places if p["name"] == "바람공방")
+    assert created["id"].startswith("manual-") and created["details"]["one_liner"] == "도자기 체험" and created["lat"] is None
+    old = repo.get_place("101")
+    assert old["address"] == "새 주소" and old["details"]["one_liner"] == "새 소개" and old["name"] == "귤빛소품"
+    assert old["lat"] == 33.4640  # 안 바꾼 칸(좌표)은 그대로
+    assert repo.get_place("102") is None and repo.get_place("102", include_hidden=True)["hidden"]
+    assert apply(client, {"op": "show", "place_id": "102"}).json()["results"][0]["ok"]
+    assert repo.get_place("102") is not None
+
+
+@pytest.mark.usefixtures("admin")
+def test_apply_keeps_going_after_one_fails(client, repo):
+    body = apply(
+        client,
+        {"op": "update", "place_id": "nope", "fields": {"address": "x"}},
+        {"op": "create", "fields": {"name": "a", "category": "공방", "area": "서울"}},
+        {"op": "create", "fields": {"name": "정상공방", "category": "공방", "area": "제주시 애월읍"}},
+        {"op": "hide", "place_id": None},
+    ).json()
+    assert [r["ok"] for r in body["results"]] == [False, False, True, False]
+    assert "찾을 수 없" in body["results"][0]["error"] and "13곳" in body["results"][1]["error"]
+    assert any(p["name"] == "정상공방" for p in repo.places) and not any(p["name"] == "a" for p in repo.places)
+
+
+@pytest.mark.usefixtures("admin")
+def test_apply_rechecks_values_and_cannot_set_coordinates(client, repo):
+    response = apply(client, {"op": "update", "place_id": "101", "fields": {"category": "카페"}})
+    assert not response.json()["results"][0]["ok"] and repo.get_place("101")["category"] == "소품샵"
+    # 좌표 같은 칸은 요청 모양에 없어서 무시됩니다
+    apply(client, {"op": "update", "place_id": "101", "fields": {"address": "z", "lat": 0, "lng": 0}})
+    assert repo.get_place("101")["lat"] == 33.4640
+
+
+@pytest.mark.usefixtures("admin")
+def test_apply_body_is_limited(client):
+    assert client.post("/admin/ai/apply", json={"actions": []}).status_code == 422
+    one = {"op": "hide", "place_id": "101"}
+    assert client.post("/admin/ai/apply", json={"actions": [one] * 11}).status_code == 422
+    assert client.post("/admin/ai/apply", json={"actions": [{"op": "delete", "place_id": "101"}]}).status_code == 422

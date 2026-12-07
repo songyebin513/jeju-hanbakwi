@@ -131,9 +131,12 @@ class SupabaseRepo:
             raise
         return [row["area"] for row in result.data]
 
-    def get_place(self, place_id: str):
-        """공개용 한 곳. 숨긴 가게는 없는 것으로 칩니다."""
-        result = self.db.table("places").select(self.PLACE_COLUMNS).eq("id", place_id).eq("hidden", False).limit(1).execute()
+    def get_place(self, place_id: str, include_hidden: bool = False):
+        """한 곳. 공개용은 숨긴 가게를 없는 것으로 칩니다. (관리자 AI 가 숨긴 가게도 읽을 때만 include_hidden=True)"""
+        query = self.db.table("places").select(self.PLACE_COLUMNS).eq("id", place_id)
+        if not include_hidden:
+            query = query.eq("hidden", False)
+        result = query.limit(1).execute()
         return result.data[0] if result.data else None
 
     # ---------- 관리자: 가게 추가 · 고침 · 숨김 (routers/admin.py → services/admin_places.py) ----------

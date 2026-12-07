@@ -226,3 +226,56 @@ class ConsentRequest(BaseModel):
     """PUT /me/consent. 필수 동의에 체크했을 때만 보냅니다. 사용자 ID 는 받지 않습니다."""
     version: str = Field(min_length=1, max_length=20)
     marketing: bool = False
+
+
+# ---------- 관리자 AI 도우미 (POST /admin/ai/propose · apply) ----------
+
+class AiFields(BaseModel):
+    """AI 가 채우는(또는 바꾸는) 칸. 모두 선택. 좌표 · 사진 · 주소록 번호는 AI 가 만들지 않습니다. (update 는 바꿀 칸만)"""
+    name: str | None = Field(None, max_length=100)
+    category: str | None = Field(None, max_length=20)   # 4가지가 아니면 서비스가 거릅니다
+    area: str | None = Field(None, max_length=30)       # 13곳이 아니면 서비스가 거릅니다
+    address: str | None = Field(None, max_length=200)
+    kakao_category: str | None = Field(None, max_length=100)
+    one_liner: str | None = Field(None, max_length=200)  # details.one_liner 로 들어갑니다
+
+
+class AiProposeRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
+class AiAction(BaseModel):
+    op: Literal["create", "update", "hide", "show"]
+    place_id: str | None = None
+    place_name: str | None = None
+    summary: str = ""
+    fields: AiFields | None = None
+    problem: str | None = None   # 있으면 적용할 수 없음
+    warning: str | None = None   # 적용은 되지만 확인이 필요함
+
+
+class AiProposal(BaseModel):
+    reply: str
+    actions: list[AiAction]
+
+
+class AiApplyAction(BaseModel):
+    op: Literal["create", "update", "hide", "show"]
+    place_id: str | None = Field(None, max_length=60)
+    fields: AiFields | None = None
+
+
+class AiApplyRequest(BaseModel):
+    actions: list[AiApplyAction] = Field(min_length=1, max_length=10)
+
+
+class AiApplyResult(BaseModel):
+    op: str
+    place_id: str | None = None
+    ok: bool
+    error: str | None = None
+    place: AdminPlace | None = None
+
+
+class AiApplyResponse(BaseModel):
+    results: list[AiApplyResult]
