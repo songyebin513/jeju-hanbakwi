@@ -13,24 +13,32 @@ def test_health_and_meta(client):
 
 def test_spots_default_page(client):
     body = client.get("/spots").json()
-    assert body["page"] == 1 and body["size"] == 20
+    assert body["size"] == 20 and body["next_cursor"] is None and "page" not in body
     assert len(body["items"]) == 12
     assert body["total"] == 12
     first = body["items"][0]
     assert set(first) == {"id", "title", "category", "area", "address", "lat", "lng", "image_url", "image_credit", "image_source_url", "overview", "one_liner", "theme_tags", "indoor"}
 
 
-def test_spots_paging(client):
-    last = client.get("/spots", params={"page": 3, "size": 5}).json()
-    assert [s["id"] for s in last["items"]] == [11, 12]
-    assert last["total"] == 12
-    assert client.get("/spots", params={"page": 4, "size": 5}).json()["items"] == []
+def test_spots_cursor_walk(client):
+    ids, cursor, calls = [], None, 0
+    while True:
+        params = {"size": 5, **({"cursor": cursor} if cursor else {})}   # 첫 요청에는 cursor 없음
+        body = client.get("/spots", params=params).json()
+        ids += [s["id"] for s in body["items"]]
+        calls += 1
+        cursor = body["next_cursor"]
+        if cursor is None:
+            break
+    assert ids == list(range(1, 13)) and calls == 3 and body["total"] == 12   # 겹침 · 빠짐 없이 전체
 
 
 def test_spots_bad_query_is_rejected(client):
     assert client.get("/spots", params={"size": 0}).status_code == 422
     assert client.get("/spots", params={"size": 51}).status_code == 422
-    assert client.get("/spots", params={"page": 0}).status_code == 422
+    assert client.get("/spots", params={"cursor": "x" * 301}).status_code == 422
+    for bad in ["nope", "e30", "WyJhIl0", "W10"]:
+        assert client.get("/spots", params={"cursor": bad}).status_code == 400, bad
 
 
 def test_spot_detail_and_404(client):

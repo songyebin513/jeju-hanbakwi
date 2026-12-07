@@ -18,21 +18,22 @@ ApiClient apiWith(Future<http.Response> Function(http.Request req) handler) =>
     ApiClient(baseUrl: 'http://fake', client: MockClient(handler));
 
 void main() {
-  test('getPlaces: 고른 조건만 쿼리로 보내고 쪽을 읽는다', () async {
+  test('getPlaces: 처음엔 cursor 없이, 고른 조건만 쿼리로 보내고 next_cursor 를 읽는다', () async {
     late Uri seen;
     final api = apiWith((req) async {
       seen = req.url;
       return jsonResponse({
         'items': [placeJson()],
         'total': 41,
-        'page': 2,
+        'next_cursor': 'abc',
         'size': 30,
       });
     });
-    final page = await api.getPlaces(category: '공방', page: 2);
+    final page = await api.getPlaces(category: '공방');
     expect(seen.path, '/places');
-    expect(seen.queryParameters, {'category': '공방', 'page': '2', 'size': '30'});
+    expect(seen.queryParameters, {'category': '공방', 'size': '30'}); // cursor 도 page 도 없음
     expect(page.total, 41);
+    expect(page.nextCursor, 'abc');
     expect(page.items.single.name, '섬조각');
   });
 

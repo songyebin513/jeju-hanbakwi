@@ -59,3 +59,33 @@ def test_other_db_errors_are_not_hidden():
     repo = SupabaseRepo(StubQuery([other]))
     with pytest.raises(APIError):
         repo.list_places(q="귤")
+
+
+# ---------- page_places (커서 방식) ----------
+
+def test_page_places_first_page_uses_the_one_query_and_its_count():
+    repo = SupabaseRepo(StubQuery([Result(data=[{"id": "1"}], count=549)]))
+    assert repo.page_places(limit=51) == ([{"id": "1"}], 549)
+
+
+def test_page_places_after_cursor_counts_the_whole_filter_separately():
+    repo = SupabaseRepo(StubQuery([Result(data=[{"id": "2"}], count=10), Result(count=549)]))
+    assert repo.page_places(limit=51, after=["제주시 시내", "가게", "1"]) == ([{"id": "2"}], 549)
+
+
+def test_page_places_firewall_block_on_search_or_cursor_is_empty():
+    repo = SupabaseRepo(StubQuery([firewall_block(), firewall_block()]))
+    assert repo.page_places(q="'; drop table places; --") == ([], 0)
+    assert repo.page_places(after=["'; drop", "x", "y"]) == ([], 0)
+
+
+def test_page_places_firewall_block_without_search_or_cursor_is_an_error():
+    repo = SupabaseRepo(StubQuery([firewall_block()]))
+    with pytest.raises(APIError):
+        repo.page_places()
+
+
+def test_quoted_escapes_for_postgrest_or_filter():
+    assert SupabaseRepo._quoted("a,b(c)") == '"a,b(c)"'
+    assert SupabaseRepo._quoted('q"x') == '"q\\"x"'
+    assert SupabaseRepo._quoted("b\\s") == '"b\\\\s"'

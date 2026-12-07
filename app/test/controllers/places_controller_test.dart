@@ -7,7 +7,7 @@ import '../support.dart';
 
 List<Place> manyPlaces(int n) => [for (var i = 1; i <= n; i++) placeOf('$i')];
 
-PlacePage pageOf(String id, String name) => PlacePage(items: [placeOf(id, name)], total: 1, page: 1, size: 30);
+PlacePage pageOf(String id, String name) => PlacePage(items: [placeOf(id, name)], total: 1, nextCursor: null, size: 30);
 
 void main() {
   test('첫 쪽을 받고 "더 보기" 로 이어 붙인다', () async {
@@ -29,7 +29,7 @@ void main() {
     await c.reload();
     await c.loadMore();
     await c.setCategory('공방');
-    expect(api.placeCalls.last, (category: '공방', area: '전체 지역', q: '', page: 1));
+    expect(api.placeCalls.last, (category: '공방', area: '전체 지역', q: '', cursor: null)); // 조건이 바뀌면 cursor 를 버리고 처음부터
     expect(c.items.length, 30);
   });
 
@@ -79,10 +79,47 @@ void main() {
     final changed = c.setCategory('전시');
     api.pending[1].complete(pageOf('new', '새 조건'));
     await changed;
-    api.pending[0].complete(PlacePage(items: manyPlaces(45).sublist(30), total: 45, page: 2, size: 30));
+    api.pending[0].complete(PlacePage(items: manyPlaces(45).sublist(30), total: 45, nextCursor: null, size: 30));
     await more;
     expect(c.items.map((p) => p.name), ['새 조건']);
     expect(c.loadingMore, isFalse);
+  });
+
+  test('처음 요청은 cursor 없이, "더 보기" 는 받은 cursor 와 같은 조건으로 보낸다', () async {
+    final api = FakeApi(places: manyPlaces(45));
+    final c = PlacesController(api: api);
+    await c.setCategory('공방');
+    expect(api.placeCalls.last.cursor, isNull);
+    await c.loadMore();
+    expect(api.placeCalls.last, (category: '공방', area: '전체 지역', q: '', cursor: '30'));
+  });
+
+  test('"더 보기" 를 빠르게 두 번 눌러도 요청은 한 번이고 같은 묶음이 두 번 붙지 않는다', () async {
+    final api = FakeApi(places: manyPlaces(100));
+    final c = PlacesController(api: api);
+    await c.reload();
+    final before = api.placeCalls.length;
+    final first = c.loadMore();
+    final second = c.loadMore(); // 첫 요청이 끝나기 전에 또 누름
+    await Future.wait([first, second]);
+    expect(api.placeCalls.length, before + 1);
+    expect(c.items.length, 60);
+    expect(c.items.map((p) => p.id).toSet().length, 60);
+  });
+
+  test('끝까지 따라가면 전체가 겹침 · 빠짐 없이 오고 next_cursor 가 null 이라 더 보기가 사라진다', () async {
+    final c = PlacesController(api: FakeApi(places: manyPlaces(70)));
+    await c.reload();
+    var guard = 0;
+    while (c.hasMore && guard++ < 10) {
+      await c.loadMore();
+    }
+    expect(c.items.length, 70);
+    expect(c.items.map((p) => p.id).toSet().length, 70);
+    expect(c.total, 70);
+    expect(c.hasMore, isFalse);
+    await c.loadMore(); // 더 없을 때 눌러도 아무 일 없음
+    expect(c.items.length, 70);
   });
 
   test('검색어는 입력이 멈추고 기다린 뒤 한 번만 보낸다', () async {

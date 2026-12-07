@@ -2,6 +2,17 @@
 // 관리자가 고치는 것은 가게의 이름 · 종류 · 지역 · 주소 · 좌표 · 분위기 요약뿐입니다(docs/api.md 의 /admin/places).
 import type { Place, PlaceCategory, PlaceDetails } from "./places";
 
+/** 관리자 가게 목록의 쿼리 글자. 관리자 목록은 번호 쪽 넘기기라 page 를 씁니다(공개 목록만 커서). size 는 20 */
+export function adminPlacesQuery(filter: { category: string; q: string }, page: number): string {
+  const params = new URLSearchParams();
+  if (filter.category && filter.category !== "전체") params.set("category", filter.category);
+  const q = filter.q.trim();
+  if (q) params.set("q", q);
+  params.set("page", String(Math.max(1, Math.trunc(page))));
+  params.set("size", "20");
+  return `?${params.toString()}`;
+}
+
 /** 제주도와 딸린 섬이 들어가는 넉넉한 사각형. 서버의 services/admin_places.py 와 같은 값입니다. */
 export const JEJU_BOUNDS = { lat: [33.0, 34.0], lng: [126.0, 127.0] } as const;
 
@@ -126,6 +137,9 @@ export function payloadFromForm(form: PlaceForm, original?: Place): PlacePayload
     details,
   };
 }
+
+/** GET /admin/places 의 응답 (관리자 목록은 번호 쪽 넘기기라 page 가 있고, 가게마다 hidden 이 있음) */
+export type AdminPlacePage = { items: Place[]; total: number; page: number; size: number };
 
 /** GET /admin/users 의 사용자 한 명 (정지 여부 · 사유 포함) */
 export type AdminUser = {

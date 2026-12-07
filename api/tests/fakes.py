@@ -95,9 +95,9 @@ class FakeRepo:
         # 동의 기록. 챗봇 테스트가 번거롭지 않게 user-1 은 현재 버전에 이미 동의한 상태로 시작합니다.
         self.consents = {("user-1", CONSENT_VERSION): {"privacy": True, "marketing": False, "agreed_at": "2026-12-04T00:00:00+00:00"}}
 
-    def list_spots(self, page=1, size=20):
-        start = (page - 1) * size
-        return self.spots[start : start + size], len(self.spots)
+    def page_spots(self, limit=21, after_id=None):
+        rows = sorted((s for s in self.spots if after_id is None or s["id"] > after_id), key=lambda s: s["id"])
+        return rows[:limit], len(self.spots)
 
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)
@@ -113,6 +113,19 @@ class FakeRepo:
         found.sort(key=lambda p: (p["area"], p["name"]))
         start = (page - 1) * size
         return found[start : start + size], len(found)
+
+    def page_places(self, category=None, area=None, q=None, limit=51, after=None):
+        """진짜 repo.page_places 처럼: 지역 → 이름 → id 순서에서 after 다음 줄부터 limit 줄, 전체 개수는 조건에 맞는 모두."""
+        found = [
+            p for p in self.places
+            if not p.get("hidden")
+            and (not category or p["category"] == category)
+            and (not area or p["area"] == area)
+            and (not q or q in p["name"])
+        ]
+        found.sort(key=lambda p: (p["area"], p["name"], p["id"]))
+        rest = [p for p in found if not after or (p["area"], p["name"], p["id"]) > tuple(after)]
+        return rest[:limit], len(found)
 
     def list_place_areas(self, category=None, q=None):
         found, _ = self.list_places(category=category, q=q, page=1, size=10_000)

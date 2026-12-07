@@ -1,6 +1,6 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
-import type { AdminUser, AdminUserPage, PlacePayload } from "./admin";
+import { adminPlacesQuery, type AdminPlacePage, type AdminUser, type AdminUserPage, type PlacePayload } from "./admin";
 import type { ChatQuota, ChatReply, ChatRequest } from "./chat";
 import type { Consent } from "./consent";
 import { nearbyQuery, placesQuery, type NearbyList, type Place, type PlaceFilter, type PlacePage } from "./places";
@@ -70,9 +70,9 @@ async function request<T>(
   return (await response.json()) as T;
 }
 
-/** 카카오맵에서 모은 실제 가게. 549곳이라 서버가 거르고 쪽을 나눕니다. */
-export function getPlaces(filter: PlaceFilter, page: number): Promise<PlacePage> {
-  return request<PlacePage>(`/places${placesQuery(filter, page)}`);
+/** 카카오맵에서 모은 실제 가게. 549곳이라 서버가 거르고 커서 방식으로 나눠 줍니다. cursor 는 처음엔 null, 이어 받을 때는 앞 응답의 next_cursor. */
+export function getPlaces(filter: PlaceFilter, cursor: string | null): Promise<PlacePage> {
+  return request<PlacePage>(`/places${placesQuery(filter, cursor)}`);
 }
 
 /** 이 가게에서 가까운 다른 가게(직선 거리 순). 좌표가 없는 가게면 서버를 부르지 않고 빈 목록. */
@@ -96,8 +96,8 @@ export async function getAreaCounts(category: string, q: string): Promise<{ item
  * 관리자용 가게 목록 · 검색(관리자 로그인 필요). 공개 목록과 같은 조건(종류 · 지역 · 이름)에 쪽 크기만 20.
  * 오류: 401 로그인 필요, 403 관리자가 아님.
  */
-export function adminGetPlaces(token: string, filter: PlaceFilter, page: number): Promise<PlacePage> {
-  return request<PlacePage>(`/admin/places${placesQuery(filter, page, 20)}`, token);
+export function adminGetPlaces(token: string, filter: { category: string; q: string }, page: number): Promise<AdminPlacePage> {
+  return request<AdminPlacePage>(`/admin/places${adminPlacesQuery(filter, page)}`, token);
 }
 
 /** 가게 추가(id 없음) 또는 고치기(id 있음). 오류: 403 관리자가 아님, 404 없는 가게, 422 허용하지 않는 값. */

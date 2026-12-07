@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendPlaces, formatDistance, hasMorePlaces, koreanDate, nearbyQuery, PLACE_AREAS, placesQuery, shortAddress, type Place } from "./places";
+import { appendPlaces, formatDistance, hasMorePlaces, koreanDate, nearbyQuery, PLACE_AREAS, PLACE_MAX_PAGE_SIZE, placesQuery, shortAddress, type Place } from "./places";
 
 describe("koreanDate", () => {
   it("YYYY-MM-DD 를 한국어 날짜로 바꾸고, 모양이 다르면 그대로 둔다", () => {
@@ -19,19 +19,28 @@ const place = (id: string): Place => ({
 });
 
 describe("placesQuery", () => {
-  it("'전체' 와 빈 검색어는 보내지 않고 쪽만 보낸다", () => {
-    expect(placesQuery({ category: "전체", area: "전체 지역", q: "  " }, 1)).toBe("?page=1&size=30");
+  it("'전체' 와 빈 검색어는 보내지 않고, 처음 요청에는 cursor 도 보내지 않는다", () => {
+    expect(placesQuery({ category: "전체", area: "전체 지역", q: "  " }, null)).toBe("?size=30");
   });
 
-  it("고른 종류 · 지역 · 검색어(앞뒤 공백 뺌)를 한글 그대로 안전하게 담는다", () => {
-    const query = new URLSearchParams(placesQuery({ category: "공방", area: "제주시 애월읍", q: " 귤 " }, 3, 10));
-    expect(Object.fromEntries(query)).toEqual({ category: "공방", area: "제주시 애월읍", q: "귤", page: "3", size: "10" });
+  it("고른 종류 · 지역 · 검색어(앞뒤 공백 뺌)와 cursor 를 한글 그대로 안전하게 담는다", () => {
+    const query = new URLSearchParams(placesQuery({ category: "공방", area: "제주시 애월읍", q: " 귤 " }, "abc_-", 10));
+    expect(Object.fromEntries(query)).toEqual({ category: "공방", area: "제주시 애월읍", q: "귤", cursor: "abc_-", size: "10" });
   });
 
   it("검색어의 & · = 같은 글자가 다른 조건으로 새지 않는다", () => {
-    const query = new URLSearchParams(placesQuery({ category: "전체", area: "전체 지역", q: "a&area=x" }, 1));
+    const query = new URLSearchParams(placesQuery({ category: "전체", area: "전체 지역", q: "a&area=x" }, null));
     expect(query.get("q")).toBe("a&area=x");
     expect(query.get("area")).toBeNull();
+  });
+
+  it("size 는 서버 상한 1~50 안으로 맞춰 보낸다", () => {
+    const size = (n: number) => new URLSearchParams(placesQuery({ category: "전체", area: "전체 지역", q: "" }, null, n)).get("size");
+    expect(size(500)).toBe("50");
+    expect(size(0)).toBe("1");
+    expect(size(-3)).toBe("1");
+    expect(size(30)).toBe("30");
+    expect(PLACE_MAX_PAGE_SIZE).toBe(50);
   });
 });
 
@@ -42,10 +51,11 @@ describe("appendPlaces", () => {
 });
 
 describe("hasMorePlaces", () => {
-  it("받아 온 수가 전체보다 적을 때만 더 있다", () => {
-    expect(hasMorePlaces(30, 549)).toBe(true);
-    expect(hasMorePlaces(549, 549)).toBe(false);
-    expect(hasMorePlaces(0, 0)).toBe(false);
+  it("서버가 next_cursor 를 줬을 때만 더 있다 (null 이면 더 보기를 숨김)", () => {
+    expect(hasMorePlaces("eyJ4IjoxfQ")).toBe(true);
+    expect(hasMorePlaces(null)).toBe(false);
+    expect(hasMorePlaces(undefined)).toBe(false);
+    expect(hasMorePlaces("")).toBe(false);
   });
 });
 

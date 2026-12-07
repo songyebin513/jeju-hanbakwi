@@ -36,7 +36,7 @@ export function useAdminPlaces(token: string | null) {
     const id = ++latest.current;
     setStatus("loading");
     try {
-      const body = await adminGetPlaces(token, { category, area: "전체 지역", q: searchQ }, page);
+      const body = await adminGetPlaces(token, { category, q: searchQ }, page);
       if (id !== latest.current) return;
       setItems(body.items);
       setTotal(body.total);

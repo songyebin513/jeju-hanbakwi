@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_FORM, formFromPlace, payloadFromForm, shortDate, validateForm } from "./admin";
+import { adminPlacesQuery, EMPTY_FORM, formFromPlace, payloadFromForm, shortDate, validateForm } from "./admin";
 import type { Place } from "./places";
 
 const place: Place = {
@@ -58,5 +58,13 @@ describe("shortDate", () => {
   it("날짜만 보여 주고 없으면 - 를 보여 준다", () => {
     expect(shortDate("2026-12-07T00:35:44+00:00")).toBe("2026-12-07");
     expect(shortDate(null)).toBe("-");
+  });
+});
+
+describe("adminPlacesQuery", () => {
+  it("관리자 목록은 번호 쪽 넘기기라 page 를 쓰고 size 는 20(서버 상한 50 이하)", () => {
+    expect(adminPlacesQuery({ category: "전체", q: " " }, 1)).toBe("?page=1&size=20");
+    expect(Object.fromEntries(new URLSearchParams(adminPlacesQuery({ category: "공방", q: " 귤 " }, 3)))).toEqual({ category: "공방", q: "귤", page: "3", size: "20" });
+    expect(adminPlacesQuery({ category: "전체", q: "" }, 0)).toBe("?page=1&size=20");
   });
 });

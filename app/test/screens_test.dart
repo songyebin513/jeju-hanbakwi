@@ -49,8 +49,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(more);
     await tester.pumpAndSettle();
-    expect(api.placeCalls.last.page, 2);
-    expect(find.text(PlaceText.more), findsNothing);
+    expect(api.placeCalls.last.cursor, isNotNull); // 받아 둔 next_cursor 로 이어 받음
+    expect(find.text(PlaceText.more), findsNothing); // 이번 응답의 next_cursor 가 null 이라 단추가 사라짐
   });
 
   testWidgets('실제 가게: 종류 칩을 누르면 그 종류로 다시 받는다', (tester) async {

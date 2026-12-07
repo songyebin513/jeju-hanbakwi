@@ -28,31 +28,32 @@ class PlacesController extends ChangeNotifier with SafeNotifier {
 
   List<Place> items = [];
   int total = 0;
-  int _page = 1;
+  String? _nextCursor; // 이어 받을 위치. null 이면 더 없음
   LoadStatus status = LoadStatus.loading;
   String error = '';
   bool loadingMore = false;
   String moreError = '';
 
-  bool get hasMore => hasMorePlaces(items.length, total);
+  bool get hasMore => hasMorePlaces(_nextCursor);
 
   // 조건을 빨리 바꾸면 예전 응답이 늦게 올 수 있습니다. 가장 최근 요청의 응답만 화면에 씁니다.
   int _latest = 0;
   Timer? _timer;
 
-  /// 첫 쪽부터 다시 받습니다. 처음 열 때와 "다시 시도" 에 씁니다.
+  /// 처음부터 다시 받습니다(목록과 cursor 를 버림). 처음 열 때와 "다시 시도" · 조건을 바꿀 때 씁니다.
   Future<void> reload() async {
     final id = ++_latest;
     status = LoadStatus.loading;
     loadingMore = false; // 버려질 "더 보기" 가 로딩 표시를 남기지 않게
     moreError = '';
+    _nextCursor = null; // 조건이 바뀌었으니 예전 cursor 는 버립니다
     notifyListeners();
     try {
-      final body = await api.getPlaces(category: category, area: area, q: _searchQ, page: 1);
+      final body = await api.getPlaces(category: category, area: area, q: _searchQ); // 처음 요청은 cursor 없이
       if (isDisposed || id != _latest) return;
       items = body.items;
       total = body.total;
-      _page = 1;
+      _nextCursor = body.nextCursor;
       status = LoadStatus.ready;
     } on ApiException catch (e) {
       if (isDisposed || id != _latest) return;
@@ -63,17 +64,19 @@ class PlacesController extends ChangeNotifier with SafeNotifier {
   }
 
   Future<void> loadMore() async {
-    if (loadingMore || !hasMore) return;
+    final cursor = _nextCursor;
+    if (loadingMore || cursor == null) return; // 이미 받는 중이거나 마지막이면 아무것도 안 함(두 번 눌러도 한 번만)
     final id = _latest; // 더 보기 도중 조건이 바뀌면 이 응답은 버립니다
     loadingMore = true;
     moreError = '';
     notifyListeners();
     try {
-      final body = await api.getPlaces(category: category, area: area, q: _searchQ, page: _page + 1);
+      // 이어 받는 요청에도 처음과 같은 검색어 · 종류 · 지역을 붙입니다
+      final body = await api.getPlaces(category: category, area: area, q: _searchQ, cursor: cursor);
       if (isDisposed || id != _latest) return;
       items = appendPlaces(items, body.items);
       total = body.total;
-      _page += 1;
+      _nextCursor = body.nextCursor;
     } on ApiException catch (e) {
       if (isDisposed || id != _latest) return;
       moreError = e.message;

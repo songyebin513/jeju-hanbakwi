@@ -11,7 +11,7 @@ CATEGORIES = {"소품샵", "기념품샵", "공방", "전시"}
 
 def test_places_list_shape_and_order(client):
     body = client.get("/places").json()
-    assert body["total"] == 4 and body["page"] == 1 and body["size"] == 50
+    assert body["total"] == 4 and body["size"] == 50 and body["next_cursor"] is None and "page" not in body
     assert set(body["items"][0]) == PLACE_FIELDS
     # 지역 → 이름 순서
     assert [p["id"] for p in body["items"]] == ["104", "102", "103", "101"]
@@ -29,22 +29,84 @@ def test_places_filters(client):
 def test_places_no_match_is_empty_not_error(client):
     res = client.get("/places", params={"category": "전시", "area": "제주시 우도면"})
     assert res.status_code == 200
-    assert res.json() == {"items": [], "total": 0, "page": 1, "size": 50}
+    assert res.json() == {"items": [], "total": 0, "next_cursor": None, "size": 50}
 
 
-def test_places_paging(client):
-    second = client.get("/places", params={"size": 3, "page": 2}).json()
-    assert second["total"] == 4 and [p["id"] for p in second["items"]] == ["101"]
+def walk(client, size, **params):
+    """next_cursor 가 null 이 될 때까지 따라가며 (id 목록, 요청 횟수, 마지막 응답) 을 돌려줍니다. 첫 요청에는 cursor 를 보내지 않습니다."""
+    ids, cursor, calls = [], None, 0
+    while True:
+        query = {**params, "size": size, **({"cursor": cursor} if cursor else {})}
+        body = client.get("/places", params=query).json()
+        calls += 1
+        ids += [p["id"] for p in body["items"]]
+        cursor = body["next_cursor"]
+        if cursor is None or calls > 20:
+            return ids, calls, body
 
 
-def test_places_page_past_end_is_empty(client):
-    body = client.get("/places", params={"size": 2, "page": 9}).json()
-    assert body["items"] == [] and body["total"] == 4
+def test_cursor_walk_has_no_overlap_or_gap_and_ends_with_null(client):
+    first = client.get("/places", params={"size": 3}).json()
+    assert len(first["items"]) == 3 and first["next_cursor"] and first["total"] == 4
+    ids, calls, last = walk(client, 3)
+    assert ids == ["104", "102", "103", "101"]          # 겹침 · 빠짐 없이 전체, 순서 그대로
+    assert calls == 2 and last["next_cursor"] is None and last["total"] == 4
+    assert len(set(ids)) == len(ids) == last["total"]
 
 
-def test_places_bad_paging_is_422(client):
-    assert client.get("/places", params={"page": 0}).status_code == 422
-    assert client.get("/places", params={"size": 101}).status_code == 422
+def test_cursor_walk_size_one_visits_every_place_once(client):
+    ids, calls, _ = walk(client, 1)
+    assert ids == ["104", "102", "103", "101"] and calls == 4
+
+
+def test_cursor_exact_fit_has_no_extra_page(client):
+    """딱 맞게 끝나면(전체 4 · size 4) 다음 묶음이 없으니 next_cursor 는 처음부터 null 입니다."""
+    body = client.get("/places", params={"size": 4}).json()
+    assert len(body["items"]) == 4 and body["next_cursor"] is None
+
+
+def test_cursor_keeps_the_same_filter_and_total(client):
+    first = client.get("/places", params={"category": "소품샵", "size": 1}).json()
+    assert first["total"] == 2 and first["next_cursor"]
+    second = client.get("/places", params={"category": "소품샵", "size": 1, "cursor": first["next_cursor"]}).json()
+    assert second["total"] == 2 and second["next_cursor"] is None            # 전체 개수는 커서와 상관없이 같음
+    assert {first["items"][0]["id"], second["items"][0]["id"]} == {"101", "102"}
+    ids, _, _ = walk(client, 1, q="귤")
+    assert ids == ["103", "101"]
+
+
+def test_cursor_survives_data_changing_between_requests(client, repo):
+    """쪽 번호 방식은 여기서 겹치거나 빠집니다. 커서는 마지막으로 받은 줄 다음부터라 그대로 이어집니다."""
+    first = client.get("/places", params={"size": 2}).json()
+    assert [p["id"] for p in first["items"]] == ["104", "102"]
+    repo.places[:] = [p for p in repo.places if p["id"] != "104"]            # 이미 받은 가게가 사라짐
+    repo.places.append({**repo.places[0], "id": "900", "name": "가나다", "area": "제주시 구좌읍"})  # 새 가게가 앞쪽에 생김
+    second = client.get("/places", params={"size": 2, "cursor": first["next_cursor"]}).json()
+    assert [p["id"] for p in second["items"]] == ["103", "101"]              # 빠지거나 겹치지 않음
+
+
+def test_cursor_with_special_characters_in_name(client, repo):
+    """이름에 쉼표 · 괄호 · 큰따옴표 · 역슬래시가 있어도 커서가 깨지지 않습니다."""
+    for i, name in enumerate(["점,점(둘)", '따옴표"집', "역슬래시\\집"]):
+        repo.places.append({**repo.places[0], "id": f"s{i}", "name": name, "area": "제주시 시내"})
+    ids, _, last = walk(client, 2)
+    assert len(ids) == len(set(ids)) == last["total"] == 7
+
+
+def test_bad_cursor_is_400_not_500(client):
+    # 깨진 글자 · {} · [] · 숫자 3개 · 객체 · 긴 글자 3개짜리가 아닌 것
+    for bad in ["not-a-cursor", "!!!", "e30", "W10", "WzEsMiwzXQ", "eyJhIjoxfQ"]:
+        res = client.get("/places", params={"cursor": bad})
+        assert res.status_code == 400 and "cursor" in res.json()["detail"], bad
+    assert client.get("/places", params={"cursor": "x" * 301}).status_code == 422   # 너무 긴 커서
+
+
+def test_page_param_is_gone_and_size_is_capped_at_50(client):
+    assert client.get("/places", params={"size": 0}).status_code == 422
+    assert client.get("/places", params={"size": 51}).status_code == 422
+    assert client.get("/places", params={"size": 100}).status_code == 422
+    assert client.get("/places", params={"size": 50}).status_code == 200
+    assert "page" not in client.get("/places", params={"page": 2}).json()      # 모르는 쿼리는 무시, 응답에 page 없음
 
 
 def test_place_photo_is_null_or_full_credit(client):

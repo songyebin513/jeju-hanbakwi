@@ -33,15 +33,15 @@ class ApiClient {
     : _client = client ?? http.Client(),
       baseUrl = baseUrl ?? Config.apiUrl;
 
-  /// 카카오맵에서 모은 실제 가게. 549곳이라 서버가 거르고 쪽을 나눕니다.
+  /// 카카오맵에서 모은 실제 가게. 549곳이라 서버가 거르고 커서 방식으로 나눠 줍니다. cursor 는 처음엔 null, 이어 받을 때는 앞 응답의 next_cursor.
   Future<PlacePage> getPlaces({
     String category = '전체',
     String area = '전체 지역',
     String q = '',
-    int page = 1,
+    String? cursor,
     int size = placePageSize,
   }) async {
-    final query = placesQuery(category: category, area: area, q: q, page: page, size: size);
+    final query = placesQuery(category: category, area: area, q: q, cursor: cursor, size: size);
     return PlacePage.fromJson(await _get('/places', query: query) as Map<String, dynamic>);
   }
 

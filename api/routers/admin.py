@@ -20,7 +20,7 @@ def admin_list_places(
     area: str | None = Query(None, description="예: 제주시 애월읍"),
     q: str | None = Query(None, max_length=50, description="이름에 들어간 글자"),
     page: int = Query(1, ge=1),
-    size: int = Query(20, ge=1, le=100),
+    size: int = Query(20, ge=1, le=50),
     _admin: User = Depends(get_admin_user),
     repo=Depends(get_repo),
 ):
@@ -61,7 +61,7 @@ def admin_list_users(
     q: str | None = Query(None, max_length=50, description="이메일에 들어간 글자"),
     suspended_only: bool = Query(False, description="정지된 사용자만"),
     page: int = Query(1, ge=1),
-    size: int = Query(20, ge=1, le=100),
+    size: int = Query(20, ge=1, le=50),
     _admin: User = Depends(get_admin_user),
     repo=Depends(get_repo),
 ):

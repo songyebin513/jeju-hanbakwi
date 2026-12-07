@@ -4,8 +4,9 @@
 => DB 가 바뀌어도 이 파일만 고치면 되고, 테스트에서는 가짜(tests/fakes.py)로 바꿔 끼울 수 있습니다.
 
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
-  list_spots(page, size) → (목록, 전체 개수)
+  page_spots(limit, after_id) → (목록 최대 limit줄, 전체 개수). 커서 방식(id 순서)
   get_spot(spot_id) → 한 곳 또는 None
+  page_places(category, area, q, limit, after) → (목록 최대 limit줄, 전체 개수). 커서 방식, after=[지역, 이름, id] 다음부터
   list_places(category, area, q, page, size, include_hidden=False) → (목록, 전체 개수). 숨긴 가게는 관리자만(include_hidden)
   get_place(place_id) → 실제 가게 한 곳 또는 None
   list_place_areas(category, q) → 조건에 맞는 가게들의 area 목록 (지역 지도용)
@@ -37,12 +38,17 @@ class SupabaseRepo:
         self.db = client
 
     # ---------- 관광지 ----------
-    def list_spots(self, page=1, size=20):
-        """관광지를 id 순서로 쪽을 나눠 돌려줍니다. → (목록, 전체 개수)"""
+    def page_spots(self, limit=21, after_id=None):
+        """관광지를 id 순서로, after_id 다음부터 최대 limit 줄. → (목록, 전체 개수). 커서 방식이라 받는 사이 바뀌어도 겹치거나 빠지지 않습니다."""
         query = self.db.table("spots").select("*", count="exact")
-        start = (page - 1) * size
-        result = query.order("id").range(start, start + size - 1).execute()
-        return result.data, result.count or 0
+        if after_id is not None:
+            query = query.gt("id", after_id)
+        result = query.order("id").limit(limit).execute()
+        if after_id is None:
+            return result.data, result.count or 0
+        # 두 번째 묶음부터는 위 개수가 "after_id 이후"만 센 것이라, 전체 개수를 따로 셉니다.
+        total = self.db.table("spots").select("id", count="exact", head=True).execute().count or 0
+        return result.data, total
 
     def get_spot(self, spot_id: int):
         result = self.db.table("spots").select("*").eq("id", spot_id).limit(1).execute()
@@ -68,6 +74,31 @@ class SupabaseRepo:
             if word:
                 query = query.ilike("name", f"%{word}%")
         return query
+
+    @staticmethod
+    def _quoted(value: str) -> str:
+        """PostgREST 의 or(...) 안에서 글자 값을 안전하게 쓰려고 큰따옴표로 감쌉니다(값 안의 큰따옴표와 역슬래시는 역슬래시를 앞에 붙임). 이름에 쉼표 · 괄호가 있어도 안 깨집니다."""
+        return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+    def page_places(self, category=None, area=None, q=None, limit=51, after=None):
+        """커서 방식: 지역 → 이름 → id 순서에서 after=[지역, 이름, id] **다음** 줄부터 최대 limit 줄. → (목록, 조건에 맞는 전체 개수)
+        쪽 번호와 달리 "마지막으로 받은 줄 다음부터"라서, 받는 사이 가게가 숨겨지거나 추가돼도 겹치거나 빠지지 않습니다."""
+        try:
+            query = self._places_query(self.PLACE_COLUMNS, category, area, q)
+            if after:
+                a, n, i = (self._quoted(v) for v in after)
+                query = query.or_(f"area.gt.{a},and(area.eq.{a},name.gt.{n}),and(area.eq.{a},name.eq.{n},id.gt.{i})")
+            result = query.order("area").order("name").order("id").limit(limit).execute()
+            if not after:
+                return result.data, result.count or 0
+            # 첫 묶음이 아니면 위 개수는 "커서 이후"만 센 것이라, 같은 조건의 전체 개수를 따로 셉니다.
+            counted = self._places_query("id", category, area, q, head=True).execute()
+            return result.data, counted.count or 0
+        except APIError as error:
+            # 검색어(또는 직접 만든 커서)가 SQL 명령처럼 생기면 Supabase 앞단 방화벽이 403 으로 막습니다. "찾은 것 없음"으로 돌려줍니다.
+            if error.code == "403" and (q or after):
+                return [], 0
+            raise
 
     def list_places(self, category=None, area=None, q=None, page=1, size=50, include_hidden=False):
         """549곳이라 DB 에서 거르고 쪽을 나눕니다. 순서는 지역 → 이름. → (목록, 전체 개수)"""

@@ -123,17 +123,17 @@ class PlaceSource {
   );
 }
 
-/// GET /places 의 응답 한 쪽
+/// GET /places 의 응답 한 묶음. nextCursor 가 null 이면 마지막입니다(값이 있으면 그대로 cursor 로 보내 이어 받음).
 class PlacePage {
   final List<Place> items;
   final int total;
-  final int page;
+  final String? nextCursor;
   final int size;
 
   const PlacePage({
     required this.items,
     required this.total,
-    required this.page,
+    required this.nextCursor,
     required this.size,
   });
 
@@ -145,7 +145,7 @@ class PlacePage {
     return PlacePage(
       items: items,
       total: (json['total'] as num?)?.toInt() ?? items.length,
-      page: (json['page'] as num?)?.toInt() ?? 1,
+      nextCursor: json['next_cursor'] as String?,
       size: (json['size'] as num?)?.toInt() ?? items.length,
     );
   }

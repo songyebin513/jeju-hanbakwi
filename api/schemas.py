@@ -23,9 +23,10 @@ class Spot(BaseModel):
 
 
 class SpotList(BaseModel):
+    """GET /spots — 커서 방식. next_cursor 가 null 이면 마지막입니다."""
     items: list[Spot]
     total: int
-    page: int
+    next_cursor: str | None = None
     size: int
 
 
@@ -160,9 +161,10 @@ class AreaCountList(BaseModel):
 
 
 class PlaceList(BaseModel):
+    """GET /places — 커서 방식. next_cursor 가 null 이면 마지막이고, 값이 있으면 그 값을 cursor 로 보내 이어 받습니다."""
     items: list[Place]
     total: int
-    page: int
+    next_cursor: str | None = None
     size: int
 
 

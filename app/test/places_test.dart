@@ -12,17 +12,26 @@ void main() {
   });
 
   test('placesQuery: "전체" · 빈 검색어는 보내지 않는다', () {
-    expect(placesQuery(category: '전체', area: '전체 지역', q: '  ', page: 1), {'page': '1', 'size': '30'});
+    expect(placesQuery(category: '전체', area: '전체 지역', q: '  '), {'size': '30'}); // cursor 도 page 도 없음
   });
 
   test('placesQuery: 고른 조건과 다듬은 검색어를 보낸다', () {
-    expect(placesQuery(category: '공방', area: '제주시 애월읍', q: ' 귤 ', page: 3, size: 10), {
+    expect(placesQuery(category: '공방', area: '제주시 애월읍', q: ' 귤 ', cursor: 'abc_-', size: 10), {
       'category': '공방',
       'area': '제주시 애월읍',
       'q': '귤',
-      'page': '3',
+      'cursor': 'abc_-',
       'size': '10',
     });
+  });
+
+  test('placesQuery: size 는 서버 상한 1~50 안으로 맞춰 보낸다', () {
+    String size(int n) => placesQuery(category: '전체', area: '전체 지역', q: '', size: n)['size']!;
+    expect(size(500), '50');
+    expect(size(0), '1');
+    expect(size(-3), '1');
+    expect(size(30), '30');
+    expect(placeMaxPageSize, 50);
   });
 
   test('appendPlaces: 이미 받은 가게가 또 오면 한 번만 둔다', () {
@@ -30,9 +39,10 @@ void main() {
     expect(merged.map((p) => p.id), ['1', '2', '3']);
   });
 
-  test('hasMorePlaces', () {
-    expect(hasMorePlaces(30, 549), isTrue);
-    expect(hasMorePlaces(549, 549), isFalse);
+  test('hasMorePlaces: 서버가 next_cursor 를 줬을 때만 더 있다', () {
+    expect(hasMorePlaces('eyJ4IjoxfQ'), isTrue);
+    expect(hasMorePlaces(null), isFalse);
+    expect(hasMorePlaces(''), isFalse);
   });
 
   test('shortAddress: "제주특별자치도" 를 뺀다', () {

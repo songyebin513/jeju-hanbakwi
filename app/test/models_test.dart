@@ -37,16 +37,18 @@ void main() {
     expect(Photo.fromJsonOrNull({'src': '', 'alt': ''}), isNull);
   });
 
-  test('PlacePage.fromJson: 목록 · 전체 수 · 쪽을 읽는다', () {
+  test('PlacePage.fromJson: 목록 · 전체 수 · next_cursor 를 읽는다 (null 이면 마지막)', () {
     final page = PlacePage.fromJson({
       'items': [placeJson()],
       'total': 549,
-      'page': 2,
+      'next_cursor': 'eyJ4IjoxfQ',
       'size': 30,
     });
     expect(page.items.single.kakaoCategory, '인테리어장식판매');
     expect(page.items.single.photo, isNull);
     expect(page.total, 549);
-    expect(page.page, 2);
+    expect(page.nextCursor, 'eyJ4IjoxfQ');
+    final last = PlacePage.fromJson({'items': [placeJson()], 'total': 1, 'next_cursor': null, 'size': 30});
+    expect(last.nextCursor, isNull);
   });
 }

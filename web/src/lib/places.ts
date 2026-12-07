@@ -76,7 +76,8 @@ export function koreanDate(iso: string): string {
 }
 
 /** GET /places 의 응답 */
-export type PlacePage = { items: Place[]; total: number; page: number; size: number };
+/** next_cursor 가 null 이면 마지막입니다. 값이 있으면 그대로 cursor 로 보내 이어 받습니다(뜻을 풀지 않음). */
+export type PlacePage = { items: Place[]; total: number; next_cursor: string | null; size: number };
 
 /** 종류 칩. "전체" 는 거르지 않음입니다. */
 export const PLACE_CATEGORIES: ("전체" | PlaceCategory)[] = ["전체", "소품샵", "기념품샵", "공방", "전시"];
@@ -101,18 +102,23 @@ export const PLACE_AREAS = [
 
 /** 한 번에 받아 오는 개수. "더 보기" 를 누를 때마다 이만큼 더 받습니다. */
 export const PLACE_PAGE_SIZE = 30;
+/** 서버가 받는 size 의 상한(docs/api.md). 이보다 크게 보내면 서버가 422 로 거절합니다. */
+export const PLACE_MAX_PAGE_SIZE = 50;
 
 export type PlaceFilter = { category: string; area: string; q: string };
 
-/** 고른 조건으로 GET /places 의 쿼리 글자를 만듭니다. "전체" · 빈 검색어는 보내지 않습니다. */
-export function placesQuery(filter: PlaceFilter, page: number, size = PLACE_PAGE_SIZE): string {
+/**
+ * 고른 조건으로 GET /places 의 쿼리 글자를 만듭니다. "전체" · 빈 검색어는 보내지 않습니다.
+ * cursor: 처음 요청은 null(보내지 않음), 이어 받을 때는 앞 응답의 next_cursor 를 그대로. size 는 1~50 으로 맞춥니다.
+ */
+export function placesQuery(filter: PlaceFilter, cursor: string | null, size = PLACE_PAGE_SIZE): string {
   const params = new URLSearchParams();
   if (filter.category && filter.category !== "전체") params.set("category", filter.category);
   if (filter.area && filter.area !== "전체 지역") params.set("area", filter.area);
   const q = filter.q.trim();
   if (q) params.set("q", q);
-  params.set("page", String(page));
-  params.set("size", String(size));
+  if (cursor) params.set("cursor", cursor);
+  params.set("size", String(Math.min(Math.max(Math.trunc(size), 1), PLACE_MAX_PAGE_SIZE)));
   return `?${params.toString()}`;
 }
 
@@ -122,9 +128,9 @@ export function appendPlaces(prev: Place[], next: Place[]): Place[] {
   return [...prev, ...next.filter((place) => !seen.has(place.id))];
 }
 
-/** 아직 받아 오지 않은 가게가 남았는지 */
-export function hasMorePlaces(loaded: number, total: number): boolean {
-  return loaded < total;
+/** 아직 받아 오지 않은 가게가 남았는지: 서버가 next_cursor 를 줬을 때만입니다(null 이면 "더 보기" 를 숨깁니다). */
+export function hasMorePlaces(nextCursor: string | null | undefined): boolean {
+  return Boolean(nextCursor);
 }
 
 /** "제주특별자치도 " 는 모든 주소에 붙어 있어 화면에서는 뺍니다. */

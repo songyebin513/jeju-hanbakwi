@@ -1,10 +1,13 @@
-"""관광지 주소: 선택지, 목록(쪽 나눔), 상세. 누구나 볼 수 있습니다."""
+"""관광지 주소: 선택지, 목록(커서 방식), 상세. 누구나 볼 수 있습니다."""
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from constants import AREAS, CATEGORIES, THEMES
 from repo import get_repo
 from schemas import Meta, Spot, SpotList
+from services import pagination
+from services.cursor import InvalidCursor
+from services.pagination import BAD_CURSOR
 
 router = APIRouter(tags=["관광지"])
 
@@ -16,12 +19,14 @@ def meta():
 
 @router.get("/spots", response_model=SpotList)
 def list_spots(
-    page: int = Query(default=1, ge=1),
+    cursor: str | None = Query(default=None, max_length=300, description="앞 응답의 next_cursor. 처음엔 보내지 않음"),
     size: int = Query(default=20, ge=1, le=50),
     repo=Depends(get_repo),
 ):
-    items, total = repo.list_spots(page=page, size=size)
-    return {"items": items, "total": total, "page": page, "size": size}
+    try:
+        return pagination.spots_page(repo, size, cursor)
+    except InvalidCursor:
+        raise HTTPException(status_code=400, detail=BAD_CURSOR)
 
 
 @router.get("/spots/{spot_id}", response_model=Spot)

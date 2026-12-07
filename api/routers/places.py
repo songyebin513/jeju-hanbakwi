@@ -1,12 +1,15 @@
-"""실제 가게 목록 주소: 목록(거르기·쪽 나눔), 한 곳. 누구나 볼 수 있습니다.
+"""실제 가게 목록 주소: 목록(거르기·커서 방식), 한 곳. 누구나 볼 수 있습니다.
 
-549곳이라 서버(repo.list_places)가 분류·지역·이름으로 거르고 쪽을 나눕니다.
+549곳이라 서버(repo.page_places)가 분류·지역·이름으로 거르고 커서 방식으로 나눠 줍니다.
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
 from repo import get_repo
 from schemas import AreaCountList, NearbyList, Place, PlaceList
+from services import pagination
+from services.cursor import InvalidCursor
+from services.pagination import BAD_CURSOR
 from services.geo import nearby
 from services.place_areas import area_counts
 
@@ -18,12 +21,14 @@ def list_places(
     category: str | None = Query(None, description="소품샵 · 기념품샵 · 공방 · 전시"),
     area: str | None = Query(None, description="예: 제주시 애월읍"),
     q: str | None = Query(None, max_length=50, description="이름에 들어간 글자"),
-    page: int = Query(1, ge=1),
-    size: int = Query(50, ge=1, le=100),
+    cursor: str | None = Query(None, max_length=300, description="앞 응답의 next_cursor. 처음엔 보내지 않음"),
+    size: int = Query(50, ge=1, le=50),
     repo=Depends(get_repo),
 ):
-    items, total = repo.list_places(category=category, area=area, q=q, page=page, size=size)
-    return {"items": items, "total": total, "page": page, "size": size}
+    try:
+        return pagination.places_page(repo, category, area, q, size, cursor)
+    except InvalidCursor:
+        raise HTTPException(status_code=400, detail=BAD_CURSOR)
 
 
 # /places/{place_id} 보다 먼저 둡니다. 뒤에 두면 "areas" 가 가게 번호로 읽힙니다.

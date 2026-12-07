@@ -151,7 +151,7 @@ class FakeApi extends ApiClient {
   List<AreaCount> areaCounts; // 지역 지도에 돌려줄 지역별 수
   bool failAreas;
   final areaCalls = <({String category, String q})>[];
-  final placeCalls = <({String category, String area, String q, int page})>[];
+  final placeCalls = <({String category, String area, String q, String? cursor})>[];
 
   /// gated 를 켜면 getPlaces 가 테스트가 풀어 줄 때까지 기다립니다(응답 순서 시험용).
   bool gated = false;
@@ -171,18 +171,21 @@ class FakeApi extends ApiClient {
     String category = '전체',
     String area = '전체 지역',
     String q = '',
-    int page = 1,
+    String? cursor,
     int size = 30,
   }) async {
-    placeCalls.add((category: category, area: area, q: q, page: page));
+    placeCalls.add((category: category, area: area, q: q, cursor: cursor));
     if (gated) {
       final done = Completer<PlacePage>();
       pending.add(done);
       return done.future;
     }
     if (failPlaces) throw offline;
-    final slice = places.skip((page - 1) * size).take(size).toList();
-    return PlacePage(items: slice, total: places.length, page: page, size: size);
+    // 서버 흉내: cursor 는 "지금까지 보낸 수", size 만큼 자르고 더 남았을 때만 next_cursor 를 줍니다.
+    final start = cursor == null ? 0 : int.parse(cursor);
+    final slice = places.skip(start).take(size).toList();
+    final more = start + size < places.length;
+    return PlacePage(items: slice, total: places.length, nextCursor: more ? '${start + size}' : null, size: size);
   }
 }
 
