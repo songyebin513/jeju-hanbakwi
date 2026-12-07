@@ -6,16 +6,16 @@
   static: 클래스로 쓰지 않고 SVG 에서 var(--color-…) 로만 쓰는 색(PlaceArt 등)도 빠짐없이 내보내려고 붙였습니다.
 */
 @theme static {
-  /* 초원 포스터 느낌: 검정 바탕 + 초원 초록 강조 + 연한 하늘색 · 세이지 판 + 올리브 · 이끼 · 안개 초록 판 (배치는 에디토리얼) */
-  --color-primary: #8cb56b; /* 초원 초록: 큰 제목, 주요 버튼, 고른 칩, 지도 숫자 */
-  --color-primary-dark: #a9cf8a; /* 버튼 호버 (더 짙은 초록) */
-  --color-secondary: #8cb56b; /* 링크, 포커스 테두리 */
-  --color-ink: #f1f5ee; /* 본문 글자 (밝은 연초록 흰색) */
-  --color-muted: #a3afa0; /* 보조 글자 (회초록) */
-  --color-line: #2a3329; /* 얇은 줄 (옅은 이끼) */
-  --color-sand: #0c0f0c; /* 페이지 바탕 (검정) · 밝은 초록 위 글자 */
-  --color-surface: #151a15; /* 카드 바탕 (밝은 연초록) */
-  --color-tile: #1f271f; /* 칩·메뉴 호버 */
+  /* 초원 포스터 느낌: 흰 바탕 + 초원 초록 강조 + 연한 하늘색 · 세이지 판 + 올리브 · 이끼 · 안개 초록 판 (배치는 에디토리얼) */
+  --color-primary: #5b8a48; /* 초원 초록: 큰 제목, 주요 버튼, 고른 칩, 지도 숫자 */
+  --color-primary-dark: #46703a; /* 버튼 호버 (더 짙은 초록) */
+  --color-secondary: #5b8a48; /* 링크, 포커스 테두리 */
+  --color-ink: #121712; /* 본문 글자 (짙은 초록빛 검정) */
+  --color-muted: #5f6b5e; /* 보조 글자 (회초록) */
+  --color-line: #dfe6dc; /* 얇은 줄 (옅은 이끼) */
+  --color-sand: #fcfdfb; /* 페이지 바탕 (흰색) · 초록 위 글자 */
+  --color-surface: #f3f6f0; /* 카드 바탕 (밝은 연초록) */
+  --color-tile: #e7eee3; /* 칩·메뉴 호버 */
 
   /* 노랑 한 방울: 고른 지역 등 작은 강조 (연한 하늘색) */
   --color-sticker: #d3e0f0;
@@ -56,14 +56,14 @@
   );
 }
 
-/* 첫 화면 머리 그림 (밝은 제목 글자가 걸쳐도 읽히도록 검정과 섞어 어둡게): 올리브 · 세이지 · 초록 · 안개 초록이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
+/* 첫 화면 머리 그림: 올리브 · 세이지 · 초록 · 안개 초록이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
 .aura-hero {
   background:
-    radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--color-mood-tangerine) 50%, var(--color-sand)) 0%, transparent 45%),
-    radial-gradient(circle at 35% 65%, color-mix(in srgb, var(--color-mood-canola) 50%, var(--color-sand)) 0%, transparent 45%),
-    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--color-mood-stone) 50%, var(--color-sand)) 0%, transparent 40%),
-    radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--color-mood-forest) 50%, var(--color-sand)) 0%, transparent 40%),
-    color-mix(in srgb, var(--color-mood-sea) 50%, var(--color-sand));
+    radial-gradient(circle at 70% 30%, var(--color-mood-tangerine) 0%, transparent 45%),
+    radial-gradient(circle at 35% 65%, var(--color-mood-canola) 0%, transparent 45%),
+    radial-gradient(circle at 20% 25%, var(--color-mood-stone) 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, var(--color-mood-forest) 0%, transparent 40%),
+    var(--color-mood-sea);
 }
 
 /* 지역 지도 바다: 가운데는 연한 안개 초록 · 가장자리는 연초록빛으로 번지는 그라데이션 */
