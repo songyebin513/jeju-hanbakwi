@@ -4,12 +4,13 @@
 // 관리자인지는 서버가 정합니다(ADMIN_EMAILS). 로그인 전 · 관리자 아님 · 서버 오류 · 빈 목록 상태를 모두 보여 줍니다.
 // 화면은 조립만 하고, 상태는 hooks/useAdminPlaces, 서버 호출은 lib/api.ts 가 맡습니다.
 import { useState } from "react";
-import { AlertCircle, Loader2, LogIn, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { AlertCircle, Loader2, LogIn, LogOut, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { AdminPlaceForm } from "@/components/admin/AdminPlaceForm";
 import { PlaceChips } from "@/components/place/PlaceChips";
 import { useAdminPlaces } from "@/hooks/useAdminPlaces";
 import { useAuth } from "@/hooks/useAuth";
 import { errorMessage } from "@/lib/api";
+import { displayName } from "@/lib/auth";
 import { ADMIN_TEXT, AUTH_TEXT } from "@/lib/brand";
 import { PLACE_CATEGORIES, type Place } from "@/lib/places";
 
@@ -43,6 +44,16 @@ export default function AdminPage() {
     <section className="space-y-3 border-b border-line pb-5 pt-2">
       <h1 className="break-keep font-display text-4xl font-medium tracking-[-0.02em] md:text-6xl">{ADMIN_TEXT.title}</h1>
       <p className="max-w-2xl break-keep text-muted">{ADMIN_TEXT.description}</p>
+      {/* 머리띠에는 로그인 버튼이 없어서, 관리자 화면에서 바로 로그아웃할 수 있게 합니다(다른 계정으로 바꿔 볼 때도 씁니다) */}
+      {auth.status === "signedIn" && (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+          <span>{displayName(auth.me?.email)}</span>
+          <button type="button" onClick={() => void auth.signOut()} className={SMALL}>
+            <LogOut size={12} aria-hidden />
+            {AUTH_TEXT.signOut}
+          </button>
+        </p>
+      )}
     </section>
   );
 
