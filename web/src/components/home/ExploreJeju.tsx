@@ -1,4 +1,4 @@
-// EXPLORE JEJU: SHOP · STUDIO · EXHIBITION 세 판. 누르면 그 종류로 걸러 아래 가게 목록으로 내려갑니다.
+// EXPLORE JEJU: SHOP · SOUVENIR · STUDIO · EXHIBITION 네 판. 누르면 그 종류로 걸러 아래 가게 목록으로 내려갑니다.
 // 가게 사진은 쓰지 않기로 해서(저작권) 종류별 차분한 색 판 + 가는 선 아이콘 + 기울인 세리프 낱말로 그립니다.
 // 개수는 서버 GET /places 의 total (불러오기 전 · 실패 때는 숫자를 숨김).
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -12,8 +12,8 @@ type Props = {
   onAll: () => void;
 };
 
-// 비대칭: 가운데 판만 아래로 내려 계단처럼
-const OFFSET = ["", "md:mt-20", "md:mt-8"];
+// 비대칭: 판마다 내려 놓는 높이를 달리해 계단처럼
+const OFFSET = ["", "md:mt-20", "md:mt-8", "md:mt-24"];
 
 export function ExploreJeju({ counts, onPick, onAll }: Props) {
   return (
@@ -31,8 +31,8 @@ export function ExploreJeju({ counts, onPick, onAll }: Props) {
       </div>
       <p className="break-keep text-sm text-muted">{HOME_TEXT.exploreLead}</p>
 
-      {/* 좁은 화면: 가로로 밀어 보기 / 넓은 화면: 세 칸 */}
-      <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
+      {/* 좁은 화면: 가로로 밀어 보기 / 중간 화면: 두 칸 / 넓은 화면: 네 칸 */}
+      <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-2 md:gap-6 lg:grid-cols-4 md:overflow-visible md:px-0">
         {HOME_TEXT.explore.map((item, i) => {
           const style = PLACE_STYLE[item.category as PlaceCategory];
           const Icon = style.icon;
@@ -46,9 +46,9 @@ export function ExploreJeju({ counts, onPick, onAll }: Props) {
               className={`group relative w-[72%] shrink-0 snap-start text-left md:w-auto ${OFFSET[i]}`}
             >
               <div aria-hidden="true" className={`aura relative aspect-[4/5] overflow-hidden ${style.panel} ${style.ink}`}>
-                <span className="absolute left-5 top-5 font-serif text-3xl italic opacity-70 md:text-4xl">{style.word}</span>
+                <span className="absolute left-5 right-5 top-5 font-serif text-3xl italic leading-tight opacity-70">{style.word}</span>
                 <Icon
-                  size={150}
+                  size={130}
                   strokeWidth={0.6}
                   className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-70 transition-transform duration-500 group-hover:scale-105"
                 />

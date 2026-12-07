@@ -104,9 +104,10 @@ export const HOME_TEXT = {
   exploreTitle: "EXPLORE JEJU",
   exploreLead: "제주에서 만날 수 있는 공간",
   exploreMore: "VIEW ALL",
-  // EXPLORE 판: 영문 이름 → 실제 종류(서버 category 값). 개수는 서버 GET /places 의 total
+  // EXPLORE 판(네 종류 모두): 영문 이름 → 실제 종류(서버 category 값). 개수는 서버 GET /places 의 total
   explore: [
     { label: "SHOP", category: "소품샵", note: "작은 물건이 모인 가게" },
+    { label: "SOUVENIR", category: "기념품샵", note: "제주 기념품을 파는 곳" },
     { label: "STUDIO", category: "공방", note: "직접 만들어 보는 곳" },
     { label: "EXHIBITION", category: "전시", note: "보고 머무는 공간" },
   ],

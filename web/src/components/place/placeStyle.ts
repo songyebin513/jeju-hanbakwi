@@ -6,7 +6,7 @@ import { Frame, Gift, Palette, ShoppingBag, type LucideIcon } from "lucide-react
 import type { PlaceCategory } from "@/lib/places";
 
 export const PLACE_STYLE: Record<PlaceCategory, { panel: string; ink: string; icon: LucideIcon; word: string }> = {
-  소품샵: { panel: "bg-mood-tangerine", ink: "text-mood-tangerine-ink", icon: ShoppingBag, word: "gift shop" },
+  소품샵: { panel: "bg-mood-tangerine", ink: "text-mood-tangerine-ink", icon: ShoppingBag, word: "gift and lifestyle shop" },
   기념품샵: { panel: "bg-mood-canola", ink: "text-mood-canola-ink", icon: Gift, word: "souvenirs" },
   공방: { panel: "bg-mood-forest", ink: "text-mood-forest-ink", icon: Palette, word: "handmade" },
   전시: { panel: "bg-mood-sea", ink: "text-mood-sea-ink", icon: Frame, word: "gallery" },

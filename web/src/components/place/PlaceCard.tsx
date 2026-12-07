@@ -33,7 +33,7 @@ export function PlaceCard({ place, onOpen }: { place: Place; onOpen: (place: Pla
       ) : (
         // 장식용 그림 판: 화면 읽기 프로그램은 건너뜁니다 (종류는 아래 글자로 읽힘)
         <div aria-hidden="true" className={`aura relative aspect-[3/2] overflow-hidden ${style.panel} ${style.ink}`}>
-          <span className="absolute left-3 top-2 font-serif text-base italic opacity-70 md:left-4 md:top-3 md:text-xl">{style.word}</span>
+          <span className="absolute left-3 right-3 top-2 font-serif text-base italic leading-tight opacity-70 md:left-4 md:right-4 md:top-3 md:text-xl">{style.word}</span>
           <Icon
             size={48}
             strokeWidth={0.75}
