@@ -230,6 +230,9 @@ class ConsentRequest(BaseModel):
 
 # ---------- 관리자 AI 도우미 (POST /admin/ai/propose · apply) ----------
 
+AiOp = Literal["create", "update", "hide", "show", "add_item", "edit_item"]
+
+
 class AiFields(BaseModel):
     """AI 가 채우는(또는 바꾸는) 칸. 모두 선택. 좌표 · 사진 · 주소록 번호는 AI 가 만들지 않습니다. (update 는 바꿀 칸만)"""
     name: str | None = Field(None, max_length=100)
@@ -238,6 +241,10 @@ class AiFields(BaseModel):
     address: str | None = Field(None, max_length=200)
     kakao_category: str | None = Field(None, max_length=100)
     one_liner: str | None = Field(None, max_length=200)  # details.one_liner 로 들어갑니다
+    # 물품(details.items) 한 개를 더하거나 고칠 때 (add_item · edit_item)
+    item_name: str | None = Field(None, max_length=100)
+    item_price: str | None = Field(None, max_length=100)
+    item_new_name: str | None = Field(None, max_length=100)  # edit_item 에서 이름을 바꿀 때
 
 
 class AiProposeRequest(BaseModel):
@@ -245,7 +252,7 @@ class AiProposeRequest(BaseModel):
 
 
 class AiAction(BaseModel):
-    op: Literal["create", "update", "hide", "show"]
+    op: AiOp
     place_id: str | None = None
     place_name: str | None = None
     summary: str = ""
@@ -260,7 +267,7 @@ class AiProposal(BaseModel):
 
 
 class AiApplyAction(BaseModel):
-    op: Literal["create", "update", "hide", "show"]
+    op: AiOp
     place_id: str | None = Field(None, max_length=60)
     fields: AiFields | None = None
 

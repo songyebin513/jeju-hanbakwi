@@ -29,6 +29,8 @@ describe("adminAi", () => {
   });
   it("이름표와 결과 요약", () => {
     expect(opLabel("create")).toBe("추가");
+    expect(opLabel("add_item")).toBe("물품 추가");
+    expect(opLabel("edit_item")).toBe("물품 고치기");
     expect(resultSummary([{ op: "hide", place_id: "1", ok: true, error: null }])).toBe("1개를 적용했어요.");
     expect(
       resultSummary([

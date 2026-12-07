@@ -21,12 +21,14 @@ logger = logging.getLogger(__name__)
 
 MAX_ACTIONS = 10
 ATTEMPTS = 2  # AI 에 묻는 최대 횟수
+MAX_ITEMS = 30  # 가게당 물품 수
+ITEM_OPS = ("add_item", "edit_item")
 CATEGORIES = ["소품샵", "기념품샵", "공방", "전시"]
 
 ACTION_SCHEMA = {
     "type": "OBJECT",
     "properties": {
-        "op": {"type": "STRING", "enum": ["create", "update", "hide", "show"]},
+        "op": {"type": "STRING", "enum": ["create", "update", "hide", "show", "add_item", "edit_item"]},
         "place_name": {"type": "STRING", "nullable": True},  # update · hide · show: 지금 DB 에 있는 이름
         "summary": {"type": "STRING"},
         "name": {"type": "STRING", "nullable": True},
@@ -35,9 +37,12 @@ ACTION_SCHEMA = {
         "address": {"type": "STRING", "nullable": True},
         "kakao_category": {"type": "STRING", "nullable": True},
         "one_liner": {"type": "STRING", "nullable": True},
+        "item_name": {"type": "STRING", "nullable": True},
+        "item_price": {"type": "STRING", "nullable": True},
+        "item_new_name": {"type": "STRING", "nullable": True},
     },
     # 모든 칸을 꼭 적게 합니다(모르면 null). 안 그러면 모델이 칸을 빠뜨린 안을 내는 일이 있었습니다.
-    "required": ["op", "summary", "place_name", "name", "category", "area", "address", "kakao_category", "one_liner"],
+    "required": ["op", "summary", "place_name", "name", "category", "area", "address", "kakao_category", "one_liner", "item_name", "item_price", "item_new_name"],
 }
 REPLY_SCHEMA = {
     "type": "OBJECT",
@@ -56,13 +61,16 @@ op 의 뜻
 가게 하나를 새로 넣는 일은 **create 안 하나**로 끝내. 이름 · 종류 · 지역 · 주소 · 소개를 그 안 하나에 모두 채우고, 같은 가게에 update 를 덧붙이지 마.
 예) "공방 '바람공방' 제주시 애월읍 애월로 1 추가, 도자기 체험" →
   {{"op":"create","summary":"공방 '바람공방' 추가","place_name":null,"name":"바람공방","category":"공방","area":"제주시 애월읍","address":"제주시 애월읍 애월로 1","kakao_category":null,"one_liner":"도자기 체험"}}
+- add_item: 가게에 물품(파는 것 · 체험 · 입장권) 한 개 추가. place_name(가게 이름) · item_name(물품 이름) · item_price(관리자가 말한 가격 글자 그대로, 안 말했으면 null).
+- edit_item: 있는 물품 고치기. place_name · item_name(지금 물품 이름) · 바꿀 것만 item_new_name(새 이름) · item_price(새 가격).
+  물품이 여러 개면 물품마다 안을 하나씩 만들어. 물품 삭제는 없어.
 삭제는 할 수 없어. 삭제해 달라고 하면 hide 로 안내하고 reply 에 "지우지 않고 숨겨요"라고 알려.
 
 규칙
 - category 는 {", ".join(CATEGORIES)} 중 하나. 소품샵·기념품샵=사는 곳, 공방=만들기 체험, 전시=보는 곳.
 - area 는 이 {len(PLACE_AREAS)}곳 중 하나: {", ".join(PLACE_AREAS)}. 주소를 보고 맞는 곳을 골라. 모르면 null 로 두고 reply 에 되물어.
 - 관리자가 말하지 않은 것(주소 · 소개 · 종류 등)을 지어내지 마. 모르면 null.
-- 좌표(위도 · 경도) · 사진 · 가격 · 영업시간은 다루지 않아.
+- 좌표(위도 · 경도) · 사진 · 영업시간은 다루지 않아. 가격은 관리자가 말한 것만 item_price 에 넣고 짐작하지 마.
 - 한 번에 최대 {MAX_ACTIONS}개. 무엇을 하라는지 모르겠으면 actions 를 비우고 reply 에 짧게 되물어.
 - summary 는 안 하나를 설명하는 한국어 한 줄. reply 는 한국어 존댓말 1~3문장.
 """
@@ -87,7 +95,7 @@ def _clean(fields: AiFields | None) -> dict:
     return cleaned
 
 
-def _build_input(changes: dict, current: dict | None = None) -> PlaceInput:
+def _build_input(changes: dict, current: dict | None = None, details: dict | None = None) -> PlaceInput:
     """현재 값(update)에 바꿀 칸을 덮어 PlaceInput 을 만듭니다. 모양이 틀리면 InvalidPlace."""
     base = {}
     if current is not None:
@@ -96,10 +104,12 @@ def _build_input(changes: dict, current: dict | None = None) -> PlaceInput:
         base["details"] = dict(current["details"]) if current.get("details") else None
     one_liner = changes.get("one_liner")
     for key, value in changes.items():
-        if key != "one_liner":
+        if key != "one_liner" and not key.startswith("item_"):
             base[key] = value
     if one_liner:
         base["details"] = {**(base.get("details") or {}), "one_liner": one_liner}
+    if details is not None:
+        base["details"] = details
     try:
         return PlaceInput(**base)
     except ValidationError as error:
@@ -107,6 +117,36 @@ def _build_input(changes: dict, current: dict | None = None) -> PlaceInput:
         if missing:
             raise admin_places.InvalidPlace("꼭 필요한 칸이 비었어요: " + ", ".join(sorted(missing)))
         raise admin_places.InvalidPlace("종류는 소품샵 · 기념품샵 · 공방 · 전시 중에서, 칸마다 글자 수 안에서 넣어 주세요.")
+
+
+def _with_items(current: dict, op: str, changes: dict) -> dict:
+    """지금 가게의 details 에 물품 한 개를 더하거나 고친 새 details. 잘못이면 InvalidPlace.
+    가격은 관리자가 말한 글자만 쓰고, details 의 다른 칸(소개 · 분위기 · 출처)은 그대로 둡니다."""
+    details = dict(current.get("details") or {})
+    items = [dict(item) for item in details.get("items") or []]
+    name = changes.get("item_name")
+    if not name:
+        raise admin_places.InvalidPlace("어떤 물품인지 이름을 알려 주세요.")
+    if op == "add_item":
+        if len(items) >= MAX_ITEMS:
+            raise admin_places.InvalidPlace(f"물품은 가게당 {MAX_ITEMS}개까지 넣을 수 있어요.")
+        items.append({"name": name, "price": changes.get("item_price", "")})
+    else:
+        exact = [i for i, item in enumerate(items) if item["name"] == name]
+        found = exact or [i for i, item in enumerate(items) if name in item["name"]]
+        if not found:
+            have = ", ".join(item["name"] for item in items[:8]) or "없음"
+            raise admin_places.InvalidPlace(f"'{name}' 물품을 찾지 못했어요. (지금 물품: {have})")
+        if len(found) > 1:
+            raise admin_places.InvalidPlace(f"'{name}' 와 비슷한 물품이 여러 개예요. 더 정확한 이름을 알려 주세요.")
+        if not changes.get("item_new_name") and not changes.get("item_price"):
+            raise admin_places.InvalidPlace("바꿀 이름이나 가격을 알아듣지 못했어요.")
+        item = items[found[0]]
+        item["name"] = changes.get("item_new_name") or item["name"]
+        if changes.get("item_price"):
+            item["price"] = changes["item_price"]
+    details["items"] = items
+    return details
 
 
 def _find(repo, name: str | None) -> tuple[dict | None, str | None]:
@@ -144,10 +184,19 @@ def _one_action(repo, raw: dict) -> AiAction:
 
     place, problem = _find(repo, raw.get("place_name"))
     action = AiAction(op=op, place_id=place["id"] if place else None, place_name=(place or {}).get("name") or raw.get("place_name"),
-                      summary=summary, fields=AiFields(**changes) if op == "update" else None, problem=problem)
+                      summary=summary, fields=AiFields(**changes) if op == "update" or op in ITEM_OPS else None, problem=problem)
     if place is None:
         return action
-    if op == "update":
+    if op in ITEM_OPS:
+        try:
+            details = _with_items(place, op, changes)
+            admin_places.validate(_build_input({}, place, details))
+        except admin_places.InvalidPlace as error:
+            action.problem = str(error)
+            return action
+        if op == "add_item" and any(item["name"] == changes["item_name"] for item in (place.get("details") or {}).get("items", [])):
+            action.warning = "같은 이름의 물품이 이미 있어요. 그래도 추가할까요? (이름이나 가격을 고치려면 '고치기'로)"
+    elif op == "update":
         if not changes:
             action.problem = "바꿀 내용을 알아듣지 못했어요."
             return action
@@ -199,7 +248,10 @@ def _apply_one(repo, action) -> dict:
         current = repo.get_place(action.place_id, include_hidden=True)
         if current is None:
             raise admin_places.NotFound()
-        if action.op == "update":
+        if action.op in ITEM_OPS:
+            details = _with_items(current, action.op, changes)
+            place = admin_places.update_place(repo, action.place_id, _build_input({}, current, details))
+        elif action.op == "update":
             if not changes:
                 raise admin_places.InvalidPlace("바꿀 내용이 없어요.")
             place = admin_places.update_place(repo, action.place_id, _build_input(changes, current))

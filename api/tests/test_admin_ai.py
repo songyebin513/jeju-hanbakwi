@@ -243,3 +243,69 @@ def test_one_flaky_ai_failure_is_retried(client, ai):
     main.app.dependency_overrides[get_chat_ai] = lambda: flaky
     response = propose(client)
     assert response.status_code == 200 and response.json()["actions"][0]["place_id"] == "101"
+
+
+# ---------- 물품(details.items) 추가 · 수정 ----------
+
+def item_action(op, place_name="작은미술관", **kw):
+    return {"op": op, "place_name": place_name, "summary": "물품", **kw}
+
+
+@pytest.mark.usefixtures("admin")
+def test_propose_add_and_edit_item_never_changes_db(client, repo, ai):
+    ai["answer"] = {"reply": "", "actions": [
+        item_action("add_item", item_name="도록", item_price="1만 원"),
+        item_action("edit_item", item_name="입장권", item_new_name="입장권 (어른)", item_price="3천 원"),
+    ]}
+    before = [dict(p) for p in repo.places]
+    add, edit = propose(client).json()["actions"]
+    assert add["op"] == "add_item" and add["place_id"] == "104" and add["problem"] is None and add["fields"]["item_price"] == "1만 원"
+    assert edit["problem"] is None and edit["fields"]["item_new_name"] == "입장권 (어른)"  # '입장권 (성인)' 을 부분 이름으로 찾음
+    assert repo.places == before
+
+
+@pytest.mark.usefixtures("admin")
+def test_item_problems_and_warning(client, ai):
+    ai["answer"] = {"reply": "", "actions": [
+        item_action("add_item"),                                                   # 물품 이름 없음
+        item_action("edit_item", item_name="없는물품", item_price="1원"),           # 그 물품이 없음
+        item_action("edit_item", item_name="입장권"),                              # 바꿀 내용 없음
+        item_action("add_item", item_name="입장권 (성인)", item_price="1원"),       # 이미 있는 이름 → 경고
+        item_action("add_item", place_name="없는가게", item_name="컵"),             # 가게 없음
+    ]}
+    a, b, c, d, e = propose(client).json()["actions"]
+    assert "이름" in a["problem"] and "찾지 못했어요" in b["problem"] and "입장권 (성인)" in b["problem"]
+    assert "알아듣지 못했어요" in c["problem"]
+    assert d["problem"] is None and "이미 있어요" in d["warning"]
+    assert "찾지 못했어요" in e["problem"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_apply_add_and_edit_item_keeps_the_rest_of_details(client, repo):
+    body = apply(
+        client,
+        {"op": "add_item", "place_id": "104", "fields": {"item_name": "도록", "item_price": "1만 원"}},
+        {"op": "edit_item", "place_id": "104", "fields": {"item_name": "입장권", "item_price": "3천 원"}},
+        {"op": "add_item", "place_id": "101", "fields": {"item_name": "귤 컵"}},       # details 가 없던 가게
+    ).json()
+    assert [r["ok"] for r in body["results"]] == [True, True, True]
+    details = repo.get_place("104")["details"]
+    assert details["items"] == [{"name": "입장권 (성인)", "price": "3천 원"}, {"name": "도록", "price": "1만 원"}]
+    assert details["one_liner"] == "작은 미술관" and details["sources"][0]["url"] == "https://example.com/a"  # 다른 칸은 그대로
+    assert repo.get_place("101")["details"]["items"] == [{"name": "귤 컵", "price": ""}]  # 가격은 말한 것만
+
+
+@pytest.mark.usefixtures("admin")
+def test_apply_item_errors_and_limit(client, repo):
+    assert not apply(client, {"op": "edit_item", "place_id": "104", "fields": {"item_name": "없음", "item_price": "1원"}}).json()["results"][0]["ok"]
+    repo.update_place("102", {"details": {"items": [{"name": f"물품{i}", "price": ""} for i in range(30)]}})
+    full = apply(client, {"op": "add_item", "place_id": "102", "fields": {"item_name": "하나 더"}}).json()["results"][0]
+    assert not full["ok"] and "30개" in full["error"] and len(repo.get_place("102")["details"]["items"]) == 30
+    assert not apply(client, {"op": "add_item", "place_id": None, "fields": {"item_name": "컵"}}).json()["results"][0]["ok"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_item_ops_work_on_hidden_places_and_edit_rename(client, repo):
+    repo.update_place("104", {"hidden": True})
+    assert apply(client, {"op": "edit_item", "place_id": "104", "fields": {"item_name": "입장권 (성인)", "item_new_name": "어른 입장권"}}).json()["results"][0]["ok"]
+    assert repo.get_place("104", include_hidden=True)["details"]["items"][0] == {"name": "어른 입장권", "price": "2천 원 (2026년)"}

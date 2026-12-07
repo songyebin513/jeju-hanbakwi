@@ -362,7 +362,8 @@
 관리자(위와 같은 규칙: 401 · 403)가 입력창에 "공방 ○○ 애월읍 …에 추가해줘", "△△ 소개를 이렇게 고쳐줘", "문 닫은 □□ 숨겨줘" 처럼 쓰면 AI(Gemini, 서버 키)가 **변경안**을 만듭니다. **여기서는 DB 가 바뀌지 않습니다.** 관리자가 변경안을 보고 "적용"을 눌러야 둘째 주소가 DB 에 반영합니다. (AI 가 잘못 알아들어도 DB 는 안전)
 
 - `POST /admin/ai/propose` — 몸 `{ "message": "1~500자" }` → `{ "reply": "AI 의 한마디", "actions": [AiAction…] }` (최대 10개).
-  - `AiAction`: `op`(`create` · `update` · `hide` · `show`) · `place_id`(update · hide · show 때 서버가 이름으로 찾아 채움, create 는 null) · `place_name`(대상의 지금 이름) · `summary`(사람이 읽는 한 줄) · `fields`(create 는 PlaceInput 모양, update 는 **바꿀 칸만**, hide · show 는 null) · `problem`(적용할 수 없는 이유. 있으면 화면이 적용 단추를 막음) · `warning`(적용은 되지만 확인이 필요한 점. 예: 같은 이름의 가게가 이미 있음).
+  - `AiAction`: `op`(`create` · `update` · `hide` · `show` · `add_item` · `edit_item`) · `place_id`(update · hide · show 때 서버가 이름으로 찾아 채움, create 는 null) · `place_name`(대상의 지금 이름) · `summary`(사람이 읽는 한 줄) · `fields`(create 는 PlaceInput 모양, update 는 **바꿀 칸만**, hide · show 는 null) · `problem`(적용할 수 없는 이유. 있으면 화면이 적용 단추를 막음) · `warning`(적용은 되지만 확인이 필요한 점. 예: 같은 이름의 가게가 이미 있음).
+  - **물품(파는 것 · 체험 · 입장권) 추가 · 수정**: `op` 가 `add_item`(물품 한 개 추가) · `edit_item`(있는 물품의 이름 · 가격 고치기)일 때 `fields` 의 `item_name`(물품 이름) · `item_price`(가격 글자, 관리자가 말한 것만) · `item_new_name`(edit_item 에서 이름을 바꿀 때)을 씁니다. 결과는 가게의 `details.items` 에 반영되고 `details` 의 다른 칸(소개 · 분위기 · 출처)은 그대로입니다. 물품 **삭제**는 없습니다(되돌릴 수 없어서). 가격은 AI 가 짐작하지 않고 관리자가 말한 글자만 넣습니다(없으면 빈 글자). `add_item` 인데 같은 이름의 물품이 이미 있으면 `warning`, `edit_item` 인데 그 이름의 물품이 없거나 바꿀 내용이 없으면 `problem`. 물품은 가게당 최대 30개.
   - 가게를 찾는 것은 AI 가 아니라 서버입니다. AI 는 대상의 **이름**만 말하고, 서버가 이름으로 검색해 **딱 한 곳**이면 `place_id` 를 채웁니다. 없으면 `problem: "그 이름의 가게를 찾지 못했어요"`, 여럿이면 `problem: "같은 이름이 여러 곳이에요 (후보 …)"`. 숨긴 가게도 찾습니다(`show` 때문).
   - AI 가 지은 값은 서버가 규칙대로 거릅니다: 종류 4가지 · 지역 13곳 밖이면 그 칸을 `problem` 으로 표시. **좌표(`lat` · `lng`)는 AI 가 만들지 않습니다**(항상 비움).
   - AI 가 답하지 못하면(키 없음 · 오류 · 붐빔) `503` `{ "detail": "AI 가 지금 답하지 못해요. 잠시 뒤 다시 시도해 주세요." }`. 규칙 방식으로 대신하지 않습니다(관리자에게는 숨기지 않음).

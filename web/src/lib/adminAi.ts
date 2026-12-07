@@ -1,7 +1,7 @@
 // 관리자 AI 도우미(/admin 의 "AI 에게 시키기")의 순수 함수: 변경안 → 적용할 수 있는지 · 서버로 보낼 몸 · 결과 요약.
 // 서버(docs/api.md 의 /admin/ai/*)가 안을 만들고 확인합니다. 화면은 보여 주고, 관리자가 고른 안만 보냅니다.
 
-export type AiOp = "create" | "update" | "hide" | "show";
+export type AiOp = "create" | "update" | "hide" | "show" | "add_item" | "edit_item";
 
 /** AI 가 채우거나 바꾸는 칸. update 는 바꿀 칸만 있습니다. */
 export type AiFields = {
@@ -11,6 +11,10 @@ export type AiFields = {
   address?: string | null;
   kakao_category?: string | null;
   one_liner?: string | null;
+  // 물품(파는 것 · 체험 · 입장권) 추가 · 고치기 (add_item · edit_item)
+  item_name?: string | null;
+  item_price?: string | null;
+  item_new_name?: string | null;
 };
 
 export type AiAction = {
@@ -52,7 +56,7 @@ export function applyBody(actions: AiAction[], selected: number[]): AiApplyBody 
 
 /** 안 한 줄에 붙이는 이름표 */
 export function opLabel(op: AiOp): string {
-  return { create: "추가", update: "고치기", hide: "숨기기", show: "보이기" }[op];
+  return { create: "추가", update: "고치기", hide: "숨기기", show: "보이기", add_item: "물품 추가", edit_item: "물품 고치기" }[op];
 }
 
 /** 적용 결과 → "3개 중 2개 적용, 1개 실패" */

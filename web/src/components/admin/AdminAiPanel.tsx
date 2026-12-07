@@ -17,6 +17,9 @@ const FIELD_LABELS: Record<string, string> = {
   address: "주소",
   kakao_category: "카카오 분류",
   one_liner: "한 줄 소개",
+  item_name: "물품",
+  item_price: "가격",
+  item_new_name: "새 물품 이름",
 };
 
 export function AdminAiPanel({ token, onApplied }: { token: string; onApplied: () => void }) {
