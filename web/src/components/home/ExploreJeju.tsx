@@ -52,7 +52,7 @@ export function ExploreJeju({ counts, onPick, onAll }: Props) {
                   strokeWidth={0.6}
                   className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-70 transition-transform duration-500 group-hover:scale-105"
                 />
-                <span className="absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-ink/15 bg-sand/70 text-ink px-5 py-4 backdrop-blur-sm">
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-ink/15 bg-sand/70 px-5 py-4 backdrop-blur-sm">
                   <span className="font-display text-lg font-medium tracking-wide">{item.label}</span>
                   <ArrowUpRight size={20} strokeWidth={1.25} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </span>

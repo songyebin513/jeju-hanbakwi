@@ -6,32 +6,32 @@
   static: 클래스로 쓰지 않고 SVG 에서 var(--color-…) 로만 쓰는 색(PlaceArt 등)도 빠짐없이 내보내려고 붙였습니다.
 */
 @theme static {
-  /* 검정 바탕 + 흰 글자, 색은 포인트에만: 바다 청록 버튼·칩 + 감귤 · 유채 · 연초록 · 바다색 판 (배치는 에디토리얼) */
-  --color-primary: #4cc3d1; /* 바다 청록(밝게): 주요 버튼, 고른 칩, 지도 숫자 */
-  --color-primary-dark: #86dae4; /* 버튼 호버 (더 밝은 청록) */
-  --color-secondary: #4cc3d1; /* 링크, 포커스 테두리 */
-  --color-ink: #f5f5f5; /* 본문 글자 (흰색) */
-  --color-muted: #a3a8aa; /* 보조 글자 (밝은 회색) */
-  --color-line: #2c2c2c; /* 얇은 줄 (짙은 회색) */
-  --color-sand: #0a0a0a; /* 페이지 바탕 (검정) · 청록 위 글자 */
-  --color-surface: #151515; /* 카드 바탕 (아주 짙은 회색) */
-  --color-tile: #212121; /* 칩·메뉴 호버 */
+  /* 따뜻한 소품 가게 느낌: 크림 바탕 + 코랄 빨강 + 분홍 · 하늘 · 노랑 판 (배치는 에디토리얼, 색은 예전 그대로) */
+  --color-primary: #d9453b; /* 코랄 빨강: 큰 제목, 주요 버튼, 고른 칩, 지도 숫자 */
+  --color-primary-dark: #b8342c; /* 버튼 호버 (짙은 코랄) */
+  --color-secondary: #d9453b; /* 링크, 포커스 테두리 */
+  --color-ink: #3b2522; /* 본문 글자 (짙은 밤색) */
+  --color-muted: #8a6f68; /* 보조 글자 (따뜻한 회갈색) */
+  --color-line: #f0d6c4; /* 얇은 줄 (진한 크림) */
+  --color-sand: #fbf0e2; /* 페이지 바탕 · 코랄 위 글자 (크림) */
+  --color-surface: #fff8ef; /* 카드 바탕 (밝은 크림) */
+  --color-tile: #f6e4d2; /* 칩·메뉴 호버 */
 
-  /* 감귤 한 방울: 고른 지역 등 작은 강조 */
-  --color-sticker: #f28a2e;
-  --color-sticker-ink: #111111;
+  /* 노랑 한 방울: 고른 지역 등 작은 강조 */
+  --color-sticker: #ffd66e;
+  --color-sticker-ink: #3b2522;
 
-  /* 종류별 판 색: 감귤 · 유채 · 한라산 초록 · 바다 판 + 검정 글자 */
-  --color-mood-sea: #9fd0d6; /* 전시 카드 · 지도 바다 (제주 바다) */
-  --color-mood-sea-ink: #111111;
-  --color-mood-tangerine: #f8b26a; /* 소품샵 카드 (감귤) */
-  --color-mood-tangerine-ink: #111111;
-  --color-mood-stone: #e4e2da; /* 현무암 옅은 회색 */
-  --color-mood-stone-ink: #111111;
-  --color-mood-forest: #a8c9a0; /* 공방 카드 · 지도 섬 (한라산 연초록) */
-  --color-mood-forest-ink: #111111;
-  --color-mood-canola: #f6d860; /* 기념품샵 카드 (유채 노랑) */
-  --color-mood-canola-ink: #111111;
+  /* 종류별 판 색: 분홍 · 하늘 · 노랑 · 살구 판 + 짙은 밤색 글자 */
+  --color-mood-sea: #a9cbe0; /* 전시 카드 · 지도 바다 (하늘) */
+  --color-mood-sea-ink: #3b2522;
+  --color-mood-tangerine: #f7b6c2; /* 소품샵 카드 (분홍) */
+  --color-mood-tangerine-ink: #3b2522;
+  --color-mood-stone: #f7d9c4; /* 살구 크림 */
+  --color-mood-stone-ink: #3b2522;
+  --color-mood-forest: #f2a98f; /* 공방 카드 · 지도 섬 (옅은 코랄) */
+  --color-mood-forest-ink: #3b2522;
+  --color-mood-canola: #ffd66e; /* 기념품샵 카드 (노랑) */
+  --color-mood-canola-ink: #3b2522;
 
   /* 각진 판, 얇은 줄. 버튼·칩도 둥글리지 않고 얇은 테두리만. */
   --radius-card: 0px;
@@ -46,32 +46,32 @@
   --font-display: var(--font-grotesk), "Helvetica Neue", Arial, "Pretendard Variable", Pretendard, sans-serif;
 }
 
-/* 오라: 색 판 가운데는 진하고 가장자리는 바탕빛으로 번지게. EXPLORE 판 · 추천 판에 씁니다 (ALL PLACES 가게 카드 판은 단색) */
+/* 오라: 색 판 가운데는 진하고 가장자리는 바탕(크림)빛으로 번지게. EXPLORE 판 · 추천 판에 씁니다 (ALL PLACES 가게 카드 판은 단색) */
 .aura {
   background-image: radial-gradient(
     ellipse at 50% 55%,
     transparent 0%,
     transparent 35%,
-    color-mix(in srgb, var(--color-mood-stone) 85%, transparent) 100%
+    color-mix(in srgb, var(--color-surface) 85%, transparent) 100%
   );
 }
 
-/* 첫 화면 머리 그림 (흰 제목이 걸쳐도 읽히게 검정과 섞어 한 톤 낮춤): 감귤 · 유채 · 연초록 · 바다색이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
+/* 첫 화면 머리 그림: 노랑 · 코랄 · 살구 · 분홍 · 하늘이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
 .aura-hero {
   background:
-    radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--color-mood-tangerine) 62%, var(--color-sand)) 0%, transparent 45%),
-    radial-gradient(circle at 35% 65%, color-mix(in srgb, var(--color-mood-canola) 62%, var(--color-sand)) 0%, transparent 45%),
-    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--color-mood-stone) 62%, var(--color-sand)) 0%, transparent 40%),
-    radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--color-mood-forest) 62%, var(--color-sand)) 0%, transparent 40%),
-    color-mix(in srgb, var(--color-mood-sea) 62%, var(--color-sand));
+    radial-gradient(circle at 70% 30%, var(--color-mood-tangerine) 0%, transparent 45%),
+    radial-gradient(circle at 35% 65%, var(--color-mood-canola) 0%, transparent 45%),
+    radial-gradient(circle at 20% 25%, var(--color-mood-stone) 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, var(--color-mood-forest) 0%, transparent 40%),
+    var(--color-mood-sea);
 }
 
-/* 지역 지도 바다: 가운데는 연한 바다색 · 가장자리는 바탕빛으로 번지는 그라데이션 */
+/* 지역 지도 바다: 가운데는 연한 하늘 · 가장자리는 크림빛으로 번지는 그라데이션 */
 .map-sea {
   background: radial-gradient(
     ellipse at 45% 50%,
-    color-mix(in srgb, var(--color-mood-sea) 85%, var(--color-mood-stone)) 0%,
-    color-mix(in srgb, var(--color-mood-sea) 55%, var(--color-mood-stone)) 100%
+    color-mix(in srgb, var(--color-mood-sea) 85%, var(--color-surface)) 0%,
+    color-mix(in srgb, var(--color-mood-sea) 55%, var(--color-surface)) 100%
   );
 }
 
