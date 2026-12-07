@@ -12,7 +12,7 @@ export function HomeHero() {
       {/* 오른쪽 큰 오라 그림 (글자 없는 장식) */}
       <div
         aria-hidden="true"
-        className="relative -mr-5 ml-auto aspect-[4/5] w-[72%] overflow-hidden sm:aspect-[5/4] md:-mr-10 md:aspect-auto md:h-[min(48rem,86vh)] md:w-[62%]"
+        className="relative -mr-5 ml-auto aspect-[4/5] w-[72%] overflow-hidden sm:aspect-[5/4] md:-mr-10 md:aspect-auto md:h-[min(56vw,56rem)] md:w-[66%]"
       >
         <div className="aura-hero absolute inset-0" />
         <span className="absolute bottom-[6%] right-[6%] font-serif text-6xl italic text-white/90 md:bottom-auto md:top-[16%] md:text-9xl">
@@ -20,9 +20,12 @@ export function HomeHero() {
         </span>
       </div>
 
-      {/* 왼쪽 칸: 그림 위로 걸치는 네 줄 제목 → 서브 카피 → 짧은 세로줄 → 출처 (넓은 화면은 오른쪽에 세로 구분선) */}
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex flex-col md:w-[38%] md:border-r md:border-ink/25 md:pr-8">
-        <h1 className="headline mt-6 font-display text-[15vw] font-medium uppercase text-primary sm:text-[11vw] md:mt-[4%] md:text-[min(9vw,9.5rem)]">
+      {/* 왼쪽 칸: 그림 위로 걸치는 네 줄 제목 → 서브 카피 → 짧은 세로줄 → 출처 (넓은 화면은 그림 가장자리 옆에 짧은 세로줄) */}
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 flex flex-col md:w-[36%]">
+        <h1
+          style={{ letterSpacing: "0.02em" }}
+          className="headline mt-6 font-display text-[15vw] font-medium uppercase text-primary sm:text-[11vw] md:mt-[3%] md:text-[min(10vw,11rem)]"
+        >
           {lines.map((line, i) => {
             const words = line.split(" ");
             const last = words.pop();
@@ -37,8 +40,10 @@ export function HomeHero() {
           })}
         </h1>
 
-        <div className="pointer-events-auto mt-auto hidden space-y-5 pb-2 md:block">
+        <div className="pointer-events-auto relative mt-auto hidden pb-2 md:block">
           <HeroCaption />
+          {/* 그림 가장자리 옆의 짧은 세로줄 */}
+          <span aria-hidden="true" className="absolute -top-4 right-0 h-24 w-px bg-ink/30" />
         </div>
       </div>
 
@@ -55,7 +60,7 @@ function HeroCaption() {
   return (
     <div className="space-y-5">
       <div>
-        <p className="max-w-[16rem] font-display text-2xl leading-tight text-ink/80 md:text-3xl">{PLACE_TEXT.subtitle}</p>
+        <p className="max-w-[16rem] font-display text-2xl leading-tight text-ink/80 md:max-w-[20rem] md:text-[min(2.5vw,2.8rem)]">{PLACE_TEXT.subtitle}</p>
         <p className="mt-2 max-w-xs break-keep text-sm text-muted">{PLACE_TEXT.description}</p>
       </div>
       <span aria-hidden="true" className="block h-8 w-px bg-ink/50" />
