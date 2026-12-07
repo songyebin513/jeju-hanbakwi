@@ -188,6 +188,29 @@ export const ADMIN_TEXT = {
   },
 };
 
+// 관리자 AI 도우미(/admin 의 "AI 에게 시키기") 문구 — AI 는 제안만 하고, 관리자가 "적용"을 눌러야 바뀝니다
+export const ADMIN_AI_TEXT = {
+  title: "AI 에게 시키기",
+  description: "말로 시키면 AI 가 가게를 추가 · 고치기 · 숨기는 안을 만들어요. 바로 바뀌지 않고, 아래 안을 확인한 뒤 '적용'을 눌러야 반영돼요.",
+  placeholder: "예) 공방 '바람공방' 애월읍 애월로 1 추가해줘 / 귤빛소품 한 줄 소개를 '귤 향 가득한 소품샵'으로 고쳐줘 / 문 닫은 바다상점 숨겨줘",
+  ask: "안 만들기",
+  asking: "AI 가 생각하는 중...",
+  failedTitle: "AI 안을 받지 못했어요",
+  retry: "다시 시도",
+  noActions: "만들어진 안이 없어요. 무엇을 할지 조금 더 알려 주세요.",
+  proposalTitle: "AI 가 만든 안",
+  problemLabel: "적용할 수 없어요",
+  warningLabel: "확인해 주세요",
+  apply: (n: number) => `선택한 ${n}개 적용`,
+  applying: "적용하는 중...",
+  nothingSelected: "적용할 안을 골라 주세요.",
+  newAsk: "새로 시키기",
+  resultTitle: "적용 결과",
+  okLabel: "적용됨",
+  failLabel: "실패",
+  noCoords: "※ 좌표는 AI 가 만들지 않아요. 새 가게의 위치가 필요하면 '고치기'에서 넣어 주세요.",
+};
+
 // 관리자 사용자 관리(/admin/users) 문구 — 사용자는 지우지 않고 이용 정지 · 해제만 합니다
 export const ADMIN_USER_TEXT = {
   navPlaces: "가게",

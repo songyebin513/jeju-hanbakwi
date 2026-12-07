@@ -216,3 +216,13 @@ def test_apply_body_is_limited(client):
     one = {"op": "hide", "place_id": "101"}
     assert client.post("/admin/ai/apply", json={"actions": [one] * 11}).status_code == 422
     assert client.post("/admin/ai/apply", json={"actions": [{"op": "delete", "place_id": "101"}]}).status_code == 422
+
+
+@pytest.mark.usefixtures("admin")
+def test_nameless_create_from_ai_is_dropped(client, ai):
+    ai["answer"] = {"reply": "", "actions": [
+        {"op": "create", "summary": "칸 없는 안"},      # AI 가 칸을 빠뜨린 안
+        CREATE,
+    ]}
+    actions = propose(client).json()["actions"]
+    assert [a["summary"] for a in actions] == ["공방 추가"]

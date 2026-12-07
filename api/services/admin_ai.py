@@ -35,7 +35,8 @@ ACTION_SCHEMA = {
         "kakao_category": {"type": "STRING", "nullable": True},
         "one_liner": {"type": "STRING", "nullable": True},
     },
-    "required": ["op", "summary"],
+    # 모든 칸을 꼭 적게 합니다(모르면 null). 안 그러면 모델이 칸을 빠뜨린 안을 내는 일이 있었습니다.
+    "required": ["op", "summary", "place_name", "name", "category", "area", "address", "kakao_category", "one_liner"],
 }
 REPLY_SCHEMA = {
     "type": "OBJECT",
@@ -51,6 +52,9 @@ op 의 뜻
 - update: 있는 가게 고치기. place_name 에 지금 이름을, 바꿀 칸만 채우고 나머지는 null. (이름을 바꾸려면 place_name=옛 이름, name=새 이름)
 - hide: 가게 숨기기(지우지 않음, 되돌릴 수 있음). place_name 만.
 - show: 숨긴 가게 다시 보이기. place_name 만.
+가게 하나를 새로 넣는 일은 **create 안 하나**로 끝내. 이름 · 종류 · 지역 · 주소 · 소개를 그 안 하나에 모두 채우고, 같은 가게에 update 를 덧붙이지 마.
+예) "공방 '바람공방' 제주시 애월읍 애월로 1 추가, 도자기 체험" →
+  {{"op":"create","summary":"공방 '바람공방' 추가","place_name":null,"name":"바람공방","category":"공방","area":"제주시 애월읍","address":"제주시 애월읍 애월로 1","kakao_category":null,"one_liner":"도자기 체험"}}
 삭제는 할 수 없어. 삭제해 달라고 하면 hide 로 안내하고 reply 에 "지우지 않고 숨겨요"라고 알려.
 
 규칙
@@ -170,9 +174,13 @@ def propose(repo, message: str, ask_ai: Callable) -> dict:
     actions = []
     for raw in raws:
         try:
-            actions.append(_one_action(repo, raw))
+            action = _one_action(repo, raw)
         except (ValidationError, TypeError, ValueError):
             continue  # 모양이 이상한 안은 버립니다
+        # AI 가 같은 가게의 안을 칸 없이 한 번 더 내는 일이 있어(실제 Gemini 에서 봄), 이름도 없는 추가 안은 버립니다.
+        if action.op == "create" and (action.fields is None or not action.fields.name):
+            continue
+        actions.append(action)
     return {"reply": reply or "변경안을 만들었어요. 확인해 주세요.", "actions": actions}
 
 

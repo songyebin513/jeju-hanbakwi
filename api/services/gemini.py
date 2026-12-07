@@ -48,10 +48,17 @@ def ask_json(system: str, messages: list[dict], schema: dict, api_key: str | Non
         "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema, "temperature": 0.6},
     }
     try:
-        response = _post(settings.gemini_model, body, api_key)
-        # 모델이 붐비면(503 · 429) 한 번만 가벼운 모델로 다시 묻습니다. 붐빔은 몇 분~몇 시간씩 이어지기도 합니다.
-        if response.status_code in BUSY and settings.gemini_fallback_model:
+        try:
+            response = _post(settings.gemini_model, body, api_key)
+        except httpx.TimeoutException:
+            # 큰 모델이 가끔 20초 안에 답하지 않습니다(붐빔과 같이 취급). 가벼운 모델이 없으면 그대로 오류.
+            if not settings.gemini_fallback_model:
+                raise
             response = _post(settings.gemini_fallback_model, body, api_key)
+        else:
+            # 모델이 붐비면(503 · 429) 한 번만 가벼운 모델로 다시 묻습니다. 붐빔은 몇 분~몇 시간씩 이어지기도 합니다.
+            if response.status_code in BUSY and settings.gemini_fallback_model:
+                response = _post(settings.gemini_fallback_model, body, api_key)
         response.raise_for_status()
         text = response.json()["candidates"][0]["content"]["parts"][0]["text"]
         return json.loads(text)

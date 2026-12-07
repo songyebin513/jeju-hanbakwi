@@ -6,6 +6,7 @@
 import { useState } from "react";
 import { AlertCircle, Loader2, LogIn, LogOut, Pencil, Plus, Search, Eye, EyeOff } from "lucide-react";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminAiPanel } from "@/components/admin/AdminAiPanel";
 import { AdminPlaceForm } from "@/components/admin/AdminPlaceForm";
 import { PlaceChips } from "@/components/place/PlaceChips";
 import { useAdminPlaces } from "@/hooks/useAdminPlaces";
@@ -88,6 +89,8 @@ export default function AdminPage() {
   return (
     <div className="space-y-6">
       {head}
+
+      {auth.token && <AdminAiPanel token={auth.token} onApplied={() => void admin.retry()} />}
 
       <section className="flex flex-wrap items-end gap-3">
         <label className="relative block min-w-56 flex-1">

@@ -171,6 +171,33 @@ def test_gemini_busy_model_falls_back_once(monkeypatch):
     assert called == ["big-model", "lite-model"]
 
 
+def test_gemini_timeout_falls_back_to_light_model_once(monkeypatch):
+    called = []
+
+    def fake_post(url, headers, json, timeout):
+        called.append(url.split("/models/")[1].split(":")[0])
+        if len(called) == 1:
+            raise httpx.ReadTimeout("느림")
+        text = '{"reply": "가벼운 모델 답", "place_ids": []}'
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}]}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(gemini.settings, "gemini_model", "big-model")
+    monkeypatch.setattr(gemini.settings, "gemini_fallback_model", "lite-model")
+    monkeypatch.setattr(gemini.httpx, "post", fake_post)
+    assert gemini.ask_json("지시", [{"role": "user", "text": "안녕"}], {})["reply"] == "가벼운 모델 답"
+    assert called == ["big-model", "lite-model"]
+
+
+def test_gemini_timeout_without_light_model_is_gemini_error(monkeypatch):
+    def fake_post(url, headers, json, timeout):
+        raise httpx.ReadTimeout("느림")
+
+    monkeypatch.setattr(gemini.settings, "gemini_fallback_model", "")
+    monkeypatch.setattr(gemini.httpx, "post", fake_post)
+    with pytest.raises(GeminiError):
+        gemini.ask_json("지시", [{"role": "user", "text": "안녕"}], {})
+
+
 def test_gemini_errors_become_gemini_error(monkeypatch):
     def fake_post(url, headers, json, timeout):
         return httpx.Response(429, json={"error": "quota"}, request=httpx.Request("POST", url))
