@@ -33,7 +33,7 @@ export function PlaceCard({ place, onOpen }: { place: Place; onOpen: (place: Pla
       ) : (
         // 장식용 그림 판: 화면 읽기 프로그램은 건너뜁니다 (종류는 아래 글자로 읽힘)
         <div aria-hidden="true" className={`relative aspect-[3/2] overflow-hidden ${style.panel} ${style.ink}`}>
-          {/* 크림색 얇은 막: 판 색을 파스텔톤으로 옅게 (EXPLORE · 지도의 색 토큰은 그대로) */}
+          {/* 바탕색 얇은 막: 판 색을 파스텔톤으로 옅게 (EXPLORE · 지도의 색 토큰은 그대로) */}
           <span className="absolute inset-0 bg-surface/30" />
           <span className="absolute left-3 right-3 top-2 font-serif text-base italic leading-tight opacity-70 md:left-4 md:right-4 md:top-3 md:text-xl">{style.word}</span>
           <Icon
