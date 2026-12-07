@@ -1,10 +1,11 @@
 // 가게 시트 머리에 넣는 "투명한 젤리" 종류별 그림 (SVG 한 장, 그림 파일 · 라이브러리 없이).
-// 모양은 가게 카드 바깥에 보이는 아이콘(placeStyle.ts 의 소품샵 = 쇼핑백, 기념품샵 = 선물, 공방 = 팔레트, 전시 = 액자)과 같습니다.
+// 모양은 가게 카드 바깥에 보이는 아이콘(placeStyle.ts 의 소품샵 = 쇼핑백, 기념품샵 = 선물, 공방 = 팔레트, 전시 = 액자와 안내 기둥)과 같습니다.
 // 젤리처럼 보이게 하는 방법: 굵은 선 + 안쪽 몸통은 옅고 투명하게 · 가장자리는 진하게(빛이 두껍게 지나감) · 위쪽 흰 반사 · 아래 그림자.
 // 색은 globals.css 토큰(var(--color-…))만 쓰고, 그늘은 color-mix 로 토큰끼리 섞습니다 → 토큰을 바꾸면 그림 색도 따라 바뀝니다.
 // 장식이라 화면 읽기 프로그램은 건너뜁니다(종류 이름은 옆 글자로 읽힘).
 import { useId } from "react";
 import type { PlaceCategory } from "@/lib/places";
+import { EXHIBIT_SHAPE } from "./ExhibitIcon";
 
 const c = (name: string) => `var(--color-${name})`;
 // 두 토큰을 섞은 색 (그늘 · 밝은 면)
@@ -43,11 +44,8 @@ const SHAPES: Record<PlaceCategory, { base: string; shape: IconShape }> = {
       dots: [[13.5, 6.5], [17.5, 10.5], [6.5, 12.5], [8.5, 7.5]],
     },
   },
-  // 액자 (네 줄이 엇갈린 모양)
-  전시: {
-    base: "mood-sea",
-    shape: { body: [], lines: ["M22 6H2", "M22 18H2", "M6 2v20", "M18 2v20"] },
-  },
+  // 액자와 안내 기둥 · 줄 (ExhibitIcon.tsx 와 같은 모양)
+  전시: { base: "mood-sea", shape: EXHIBIT_SHAPE },
 };
 
 function JellyIcon({ id, category }: { id: string; category: PlaceCategory }) {
