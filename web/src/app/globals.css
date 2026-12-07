@@ -39,11 +39,12 @@
   --color-vivid-peach: #fcc994;
   --color-vivid-sky: #a8d2f2;
 
-  /* 가게 시트의 투명 젤리 그림 색: 사이트 색과 달리 통통 튀는 맑은 보석색 (PlaceArt.tsx) */
-  --color-jelly-pink: #f2459f;
-  --color-jelly-violet: #8f55ff;
-  --color-jelly-emerald: #20b968;
-  --color-jelly-coral: #ff5a4a;
+  /* 가게 시트의 비눗방울 유리 그림 색: 사이트 색과 달리 맑은 파스텔 + 무지갯빛 막 (PlaceArt.tsx) */
+  --color-jelly-pink: #f4a6cb;
+  --color-jelly-lavender: #b9a4f2;
+  --color-jelly-aqua: #86d4dd;
+  --color-jelly-rose: #f2a0ad;
+  --color-jelly-peach: #f9c9a0;
 
   /* 지도 동그라미는 귤 모양: 진한 주황 + 초록 꼭지·잎 */
   --color-citrus: #e0640a;

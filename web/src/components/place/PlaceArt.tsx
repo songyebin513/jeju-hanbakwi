@@ -1,7 +1,7 @@
-// 가게 시트 머리에 넣는 "투명하고 맑은 젤리" 종류별 그림 (SVG 한 장, 그림 파일 · 라이브러리 없이).
+// 가게 시트 머리에 넣는 "투명한 비눗방울 유리" 종류별 그림 (SVG 한 장, 그림 파일 · 라이브러리 없이).
 // 모양은 가게 카드 바깥에 보이는 아이콘(placeStyle.ts 의 소품샵 = 쇼핑백, 기념품샵 = 선물, 공방 = 팔레트, 전시 = 액자와 안내 기둥)과 같습니다.
-// 맑은 젤리처럼 보이게 하는 방법: 가운데는 옅고 투명하게 · 가장자리는 깊고 진한 보석색 · 안쪽에 번지는 밝은 빛 · 위쪽의 크고 작은 흰 반짝임.
-// 색은 사이트 색과 달리 통통 튀는 보석색(globals.css 의 jelly-* 토큰)이고, 깊은 색 · 밝은 색은 color-mix 로 토큰에서 만듭니다.
+// 비눗방울 유리처럼 보이게 하는 방법: 거의 투명한 몸통 · 가장자리에 얇고 밝은 테두리 · 분홍 → 보라 → 하늘 → 살구로 흐르는 무지갯빛 막 · 크고 작은 흰 유리 반사.
+// 색은 사이트 색과 달리 맑은 파스텔(globals.css 의 jelly-* 토큰)이고, 가장자리 색 · 속빛은 color-mix 로 토큰에서 만듭니다.
 // 장식이라 화면 읽기 프로그램은 건너뜁니다(종류 이름은 옆 글자로 읽힘).
 import { useId } from "react";
 import type { PlaceCategory } from "@/lib/places";
@@ -9,7 +9,7 @@ import { EXHIBIT_SHAPE } from "./ExhibitIcon";
 
 const c = (name: string) => `var(--color-${name})`;
 // 토큰을 검정 · 흰색과 섞은 색 (깊은 가장자리 · 밝은 속빛)
-const deepOf = (token: string) => `color-mix(in srgb, ${c(token)} 68%, black)`;
+const deepOf = (token: string) => `color-mix(in srgb, ${c(token)} 80%, black)`;
 const lightOf = (token: string, whitePercent: number) => `color-mix(in srgb, ${c(token)} ${100 - whitePercent}%, white)`;
 
 type Stop = [offset: string, color: string, opacity?: number];
@@ -32,7 +32,7 @@ const SHAPES: Record<PlaceCategory, { token: string; shape: IconShape }> = {
   },
   // 선물 상자
   기념품샵: {
-    token: "jelly-violet",
+    token: "jelly-lavender",
     shape: {
       body: ["M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8", "M3 8a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"],
       lines: ["M12 7v14", "M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"],
@@ -41,7 +41,7 @@ const SHAPES: Record<PlaceCategory, { token: string; shape: IconShape }> = {
   },
   // 팔레트
   공방: {
-    token: "jelly-emerald",
+    token: "jelly-aqua",
     shape: {
       body: ["M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"],
       lines: [],
@@ -51,10 +51,22 @@ const SHAPES: Record<PlaceCategory, { token: string; shape: IconShape }> = {
   },
   // 액자와 안내 기둥 · 줄 (ExhibitIcon.tsx 와 같은 모양)
   전시: {
-    token: "jelly-coral",
+    token: "jelly-rose",
     shape: { ...EXHIBIT_SHAPE, specks: [[6, 4, 2.2, 0.8, -12], [5.9, 19.2, 0.5, 1, 0], [17.9, 19.2, 0.5, 1, 0]] },
   },
 };
+
+// 비눗방울 막의 무지갯빛: 아이콘 전체(24 × 24 칸)를 가로질러 분홍 → 보라 → 하늘 → 살구
+const IrisStops = () => (
+  <>
+    {stops([
+      ["0", c("jelly-pink")],
+      ["0.35", c("jelly-lavender")],
+      ["0.65", c("jelly-aqua")],
+      ["1", c("jelly-peach")],
+    ])}
+  </>
+);
 
 function JellyIcon({ id, category }: { id: string; category: PlaceCategory }) {
   const { token, shape } = SHAPES[category];
@@ -76,15 +88,19 @@ function JellyIcon({ id, category }: { id: string; category: PlaceCategory }) {
         <filter id={`${id}-blur`} x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="0.3" />
         </filter>
-        {/* 몸통: 가운데는 맑게 비치고, 가장자리로 갈수록 깊은 보석색 */}
-        <radialGradient id={`${id}-body`} cx="0.5" cy="0.45" r="0.62" fx="0.4" fy="0.32">
+        {/* 몸통: 거의 투명한 유리. 가운데는 하얗게 비치고 가장자리만 색이 짙어짐 */}
+        <radialGradient id={`${id}-body`} cx="0.5" cy="0.5" r="0.62" fx="0.4" fy="0.3">
           {stops([
-            ["0", "white", 0.7],
-            ["0.45", lightOf(token, 55), 0.62],
-            ["0.8", c(token), 0.82],
-            ["1", deep, 1],
+            ["0", "white", 0.4],
+            ["0.55", lightOf(token, 55), 0.22],
+            ["0.85", c(token), 0.42],
+            ["1", deep, 0.75],
           ])}
         </radialGradient>
+        {/* 무지갯빛 막 (몸통 · 선 모두 같은 자리에서 흐르도록 userSpaceOnUse) */}
+        <linearGradient id={`${id}-iris`} gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22">
+          <IrisStops />
+        </linearGradient>
         <g id={`${id}-lines`}>
           {shape.lines.map((d) => (
             <path key={d} d={d} />
@@ -95,30 +111,35 @@ function JellyIcon({ id, category }: { id: string; category: PlaceCategory }) {
         </g>
       </defs>
 
-      {/* 바닥에 비치는 물든 그림자 */}
-      <ellipse cx="80" cy="150" rx="42" ry="5.5" filter={`url(#${id}-soft)`} style={{ fill: deep, opacity: 0.3 }} />
+      {/* 바닥에 비치는 파스텔 그림자 */}
+      <ellipse cx="80" cy="150" rx="42" ry="5.5" filter={`url(#${id}-soft)`} style={{ fill: deep, opacity: 0.22 }} />
 
       <g transform="translate(14 8) scale(5.5)">
-        {/* 속이 찬 맑은 몸통 */}
+        {/* 속이 찬 유리 몸통 + 그 위의 무지갯빛 막 */}
         {shape.body.map((d) => (
-          <path key={`b-${d}`} d={d} style={{ fill: `url(#${id}-body)` }} />
+          <g key={`b-${d}`}>
+            <path d={d} style={{ fill: `url(#${id}-body)` }} />
+            <path d={d} style={{ fill: `url(#${id}-iris)`, fillOpacity: 0.3 }} />
+          </g>
         ))}
-        {/* 통통한 젤리 선: 깊은 테두리 → 맑은 보석색 → 안쪽으로 번지는 밝은 빛 → 흐린 흰 빛 → 위쪽 얇은 반사 */}
-        <use href={`#${id}-lines`} style={stroke(deep, 3, 0.9)} />
-        <use href={`#${id}-lines`} style={stroke(c(token), 2.3, 0.88)} />
-        <use href={`#${id}-lines`} style={stroke(lightOf(token, 60), 1.1, 0.75)} filter={`url(#${id}-blur)`} />
-        <use href={`#${id}-lines`} transform="translate(-0.25 -0.4)" style={stroke("white", 0.9, 0.35)} filter={`url(#${id}-blur)`} />
-        <use href={`#${id}-lines`} transform="translate(-0.45 -0.7)" style={stroke("white", 0.28, 0.95)} />
-        {/* 팔레트의 물감 방울: 맑은 구슬 */}
+        {/* 유리 선: 얇고 진한 바깥 테두리 → 맑은 색 → 무지갯빛 막 → 아래쪽 안쪽 빛 → 흐린 흰 빛 → 위쪽 날카로운 반사 */}
+        <use href={`#${id}-lines`} style={stroke(deep, 2.8, 0.5)} />
+        <use href={`#${id}-lines`} style={stroke(lightOf(token, 30), 2.2, 0.55)} />
+        <use href={`#${id}-lines`} style={stroke(`url(#${id}-iris)`, 1.9, 0.6)} />
+        <use href={`#${id}-lines`} transform="translate(0.3 0.4)" style={stroke("white", 0.7, 0.55)} filter={`url(#${id}-blur)`} />
+        <use href={`#${id}-lines`} transform="translate(-0.25 -0.4)" style={stroke("white", 1, 0.4)} filter={`url(#${id}-blur)`} />
+        <use href={`#${id}-lines`} transform="translate(-0.45 -0.7)" style={stroke("white", 0.3, 0.95)} />
+        {/* 팔레트의 물감 방울: 작은 비눗방울 구슬 */}
         {shape.dots?.map(([x, y]) => (
           <g key={`${x}-${y}`}>
-            <circle cx={x} cy={y} r={1.55} style={{ fill: lightOf(token, 50), fillOpacity: 0.9, stroke: deep, strokeOpacity: 0.7, strokeWidth: 0.3 }} />
+            <circle cx={x} cy={y} r={1.55} style={{ fill: `url(#${id}-iris)`, fillOpacity: 0.55, stroke: deep, strokeOpacity: 0.45, strokeWidth: 0.25 }} />
+            <circle cx={x} cy={y} r={1.2} style={{ fill: "none", stroke: "white", strokeOpacity: 0.55, strokeWidth: 0.2 }} />
             <circle cx={x - 0.45} cy={y - 0.5} r={0.42} style={{ fill: "white", opacity: 0.95 }} />
           </g>
         ))}
-        {/* 흰 반짝임 */}
+        {/* 흰 유리 반사 */}
         {shape.specks.map(([x, y, rx, ry, rot]) => (
-          <ellipse key={`${x}-${y}`} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${rot} ${x} ${y})`} style={{ fill: "white", opacity: 0.92 }} />
+          <ellipse key={`${x}-${y}`} cx={x} cy={y} rx={rx} ry={ry} transform={`rotate(${rot} ${x} ${y})`} style={{ fill: "white", opacity: 0.9 }} />
         ))}
       </g>
     </>
