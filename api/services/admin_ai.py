@@ -20,6 +20,7 @@ from services.place_areas import PLACE_AREAS
 logger = logging.getLogger(__name__)
 
 MAX_ACTIONS = 10
+ATTEMPTS = 2  # AI 에 묻는 최대 횟수
 CATEGORIES = ["소품샵", "기념품샵", "공방", "전시"]
 
 ACTION_SCHEMA = {
@@ -163,14 +164,18 @@ def _one_action(repo, raw: dict) -> AiAction:
 
 def propose(repo, message: str, ask_ai: Callable) -> dict:
     """관리자의 말 → {"reply", "actions"}. DB 는 바꾸지 않습니다. AI 가 못 답하면 AiUnavailable."""
-    try:
-        answer = ask_ai(SYSTEM, [{"role": "user", "text": message}], REPLY_SCHEMA)
-        reply = str(answer.get("reply", "")).strip()
-        raws = [a for a in (answer.get("actions") or []) if isinstance(a, dict)][:MAX_ACTIONS]
-    except (GeminiError, AttributeError, TypeError) as error:
-        # 관리자에게는 AI 가 안 된다고 그대로 알립니다(규칙으로 대신하지 않음). 이유는 서버 로그에만.
-        logger.warning("관리자 AI 실패: %s %s", type(error).__name__, error)
-        raise AiUnavailable() from error
+    for attempt in range(ATTEMPTS):
+        try:
+            answer = ask_ai(SYSTEM, [{"role": "user", "text": message}], REPLY_SCHEMA)
+            reply = str(answer.get("reply", "")).strip()
+            raws = [a for a in (answer.get("actions") or []) if isinstance(a, dict)][:MAX_ACTIONS]
+            break
+        except (GeminiError, AttributeError, TypeError) as error:
+            # Gemini 는 같은 말도 가끔 붐빔(503)으로 실패해서 한 번 더 묻습니다. 그래도 안 되면 AI 가 안 된다고 그대로 알립니다
+            # (규칙으로 대신하지 않음). 이유는 서버 로그에만.
+            logger.warning("관리자 AI 실패(%s번째): %s %s", attempt + 1, type(error).__name__, error)
+            if attempt == ATTEMPTS - 1:
+                raise AiUnavailable() from error
     actions = []
     for raw in raws:
         try:

@@ -152,6 +152,7 @@ def test_ai_failure_is_503_not_a_silent_fallback(client, ai):
     ai["error"] = GeminiError("HTTPStatusError 503", 503)
     response = propose(client)
     assert response.status_code == 503 and "AI" in response.json()["detail"]
+    assert len(ai["calls"]) == 2  # 한 번 더 물어 보고 그래도 안 되면 알림
     ai["error"], ai["answer"] = None, "이상한 답"
     assert propose(client).status_code == 503
 
@@ -226,3 +227,19 @@ def test_nameless_create_from_ai_is_dropped(client, ai):
     ]}
     actions = propose(client).json()["actions"]
     assert [a["summary"] for a in actions] == ["공방 추가"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_one_flaky_ai_failure_is_retried(client, ai):
+    ai["answer"] = {"reply": "", "actions": [{"op": "hide", "place_name": "귤빛소품", "summary": "숨김"}]}
+    results = [GeminiError("HTTPStatusError 503", 503), ai["answer"]]
+
+    def flaky(system, messages, schema, api_key=None):
+        outcome = results.pop(0)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    main.app.dependency_overrides[get_chat_ai] = lambda: flaky
+    response = propose(client)
+    assert response.status_code == 200 and response.json()["actions"][0]["place_id"] == "101"
