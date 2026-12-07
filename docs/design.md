@@ -24,8 +24,8 @@
 | sand | `#FFFFFF` (흰색) | 페이지 바탕, 파랑 위 글자 |
 | surface | `#F5F9FD` | 카드 · 시트 바탕 |
 | tile | `#E8F2FB` | 칩·메뉴 호버 |
-| sticker / -ink | `#F58220` / `#12324A` | 오렌지 한 방울: 고른 지역 |
-| mood-tangerine | `#F58A1F` (오렌지) | 소품샵 판 |
+| sticker / -ink | `#DE8B35` / `#12324A` | 오렌지 한 방울: 고른 지역 |
+| mood-tangerine | `#DE8C35` (오렌지) | 소품샵 판 |
 | mood-canola | `#F8D24A` (레몬 노랑) | 기념품샵 판 |
 | mood-forest | `#FCC994` (살구 오렌지) | 공방 판, 지도 섬 |
 | mood-sea | `#A8D2F2` (하늘) | 전시 판, 지도 바다 |

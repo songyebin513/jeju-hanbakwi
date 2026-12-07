@@ -18,13 +18,13 @@
   --color-tile: #e8f2fb; /* 칩·메뉴 호버 */
 
   /* 오렌지 한 방울: 고른 지역 등 작은 강조 */
-  --color-sticker: #f58220;
+  --color-sticker: #de8b35;
   --color-sticker-ink: #12324a;
 
   /* 종류별 판 색: 오렌지 · 레몬 · 살구 · 하늘 판 + 짙은 남색 글자 */
   --color-mood-sea: #a8d2f2; /* 전시 카드 · 지도 바다 (하늘) */
   --color-mood-sea-ink: #12324a;
-  --color-mood-tangerine: #f58a1f; /* 소품샵 카드 (오렌지) */
+  --color-mood-tangerine: #de8c35; /* 소품샵 카드 (오렌지) */
   --color-mood-tangerine-ink: #12324a;
   --color-mood-stone: #fde7c8; /* 연한 크림 오렌지 */
   --color-mood-stone-ink: #12324a;
@@ -34,14 +34,14 @@
   --color-mood-canola-ink: #12324a;
 
   /* 가게 목록(ALL PLACES) 카드 판: 번짐 없는 단색. 값은 EXPLORE 판 가운데 색(오렌지 · 레몬 · 살구 · 하늘)과 같게 */
-  --color-vivid-orange: #f58a1f;
+  --color-vivid-orange: #de8c35;
   --color-vivid-lemon: #f8d24a;
   --color-vivid-peach: #fcc994;
   --color-vivid-sky: #a8d2f2;
 
   /* 지도 동그라미는 귤 모양: 진한 주황 + 초록 꼭지·잎 */
-  --color-citrus: #e0640a;
-  --color-citrus-dark: #bf5206; /* 귤 테두리 · 호버 */
+  --color-citrus: #c76a23;
+  --color-citrus-dark: #a8581d; /* 귤 테두리 · 호버 */
   --color-leaf: #3f8f4a;
 
   /* 각진 판, 얇은 줄. 버튼·칩도 둥글리지 않고 얇은 테두리만. */
