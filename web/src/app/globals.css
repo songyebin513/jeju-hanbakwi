@@ -46,7 +46,7 @@
   --font-display: var(--font-grotesk), "Helvetica Neue", Arial, "Pretendard Variable", Pretendard, sans-serif;
 }
 
-/* 오라: 색 판 가운데는 진하고 가장자리는 바탕(크림)빛으로 번지게. 사진이 없는 가게 판 · EXPLORE 판 · 추천 판에 씁니다 */
+/* 오라: 색 판 가운데는 진하고 가장자리는 바탕(크림)빛으로 번지게. EXPLORE 판 · 추천 판에 씁니다 (ALL PLACES 가게 카드 판은 단색) */
 .aura {
   background-image: radial-gradient(
     ellipse at 50% 55%,
