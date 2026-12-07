@@ -6,32 +6,32 @@
   static: 클래스로 쓰지 않고 SVG 에서 var(--color-…) 로만 쓰는 색(PlaceArt 등)도 빠짐없이 내보내려고 붙였습니다.
 */
 @theme static {
-  /* 제주 느낌: 밝은 조가비색 바탕 + 깊은 바다 청록 + 감귤 · 유채 · 한라산 초록 · 바다색 판 (배치는 에디토리얼) */
-  --color-primary: #0e6a78; /* 깊은 바다 청록: 큰 제목, 주요 버튼, 고른 칩, 지도 숫자 */
+  /* 흰 바탕 + 검정 글자, 색은 포인트에만: 바다 청록 버튼·칩 + 감귤 · 유채 · 연초록 · 바다색 판 (배치는 에디토리얼) */
+  --color-primary: #0e6a78; /* 깊은 바다 청록: 주요 버튼, 고른 칩, 지도 숫자 */
   --color-primary-dark: #0a4f5a; /* 버튼 호버 (더 깊은 바다) */
   --color-secondary: #0e6a78; /* 링크, 포커스 테두리 */
-  --color-ink: #1f2a2e; /* 본문 글자 (현무암 먹색) */
-  --color-muted: #66737a; /* 보조 글자 (돌 회색) */
-  --color-line: #e1e0d8; /* 얇은 줄 (옅은 돌색) */
-  --color-sand: #f8f7f3; /* 페이지 바탕 (밝은 조가비색) · 청록 위 글자 */
-  --color-surface: #fffdfa; /* 카드 바탕 */
-  --color-tile: #ecebe4; /* 칩·메뉴 호버 */
+  --color-ink: #111111; /* 본문 글자 (검정) */
+  --color-muted: #6b6f72; /* 보조 글자 (중간 회색) */
+  --color-line: #e5e5e5; /* 얇은 줄 (옅은 회색) */
+  --color-sand: #ffffff; /* 페이지 바탕 (흰색) · 청록 위 글자 */
+  --color-surface: #fafafa; /* 카드 바탕 (아주 옅은 회색) */
+  --color-tile: #f0f0f0; /* 칩·메뉴 호버 */
 
   /* 감귤 한 방울: 고른 지역 등 작은 강조 */
   --color-sticker: #f28a2e;
-  --color-sticker-ink: #1f2a2e;
+  --color-sticker-ink: #111111;
 
-  /* 종류별 판 색: 감귤 · 유채 · 한라산 초록 · 바다 판 + 먹색 글자 */
+  /* 종류별 판 색: 감귤 · 유채 · 한라산 초록 · 바다 판 + 검정 글자 */
   --color-mood-sea: #9fd0d6; /* 전시 카드 · 지도 바다 (제주 바다) */
-  --color-mood-sea-ink: #1f2a2e;
+  --color-mood-sea-ink: #111111;
   --color-mood-tangerine: #f8b26a; /* 소품샵 카드 (감귤) */
-  --color-mood-tangerine-ink: #1f2a2e;
+  --color-mood-tangerine-ink: #111111;
   --color-mood-stone: #e4e2da; /* 현무암 옅은 회색 */
-  --color-mood-stone-ink: #1f2a2e;
+  --color-mood-stone-ink: #111111;
   --color-mood-forest: #a8c9a0; /* 공방 카드 · 지도 섬 (한라산 연초록) */
-  --color-mood-forest-ink: #1f2a2e;
+  --color-mood-forest-ink: #111111;
   --color-mood-canola: #f6d860; /* 기념품샵 카드 (유채 노랑) */
-  --color-mood-canola-ink: #1f2a2e;
+  --color-mood-canola-ink: #111111;
 
   /* 각진 판, 얇은 줄. 버튼·칩도 둥글리지 않고 얇은 테두리만. */
   --radius-card: 0px;
