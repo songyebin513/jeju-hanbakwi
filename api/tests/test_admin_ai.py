@@ -309,3 +309,81 @@ def test_item_ops_work_on_hidden_places_and_edit_rename(client, repo):
     repo.update_place("104", {"hidden": True})
     assert apply(client, {"op": "edit_item", "place_id": "104", "fields": {"item_name": "입장권 (성인)", "item_new_name": "어른 입장권"}}).json()["results"][0]["ok"]
     assert repo.get_place("104", include_hidden=True)["details"]["items"][0] == {"name": "어른 입장권", "price": "2천 원 (2026년)"}
+
+
+# ---------- 일괄 정리 (cleanup: 점검은 AI 가 고르고, 문제 가게는 서버 규칙이 찾는다) ----------
+
+def cleanup(audit):
+    return {"op": "cleanup", "summary": "정리", "audit": audit}
+
+
+def add_place(repo, place_id, name, category="소품샵", area="제주시 시내", **extra):
+    row = {"id": place_id, "name": name, "category": category, "area": area, "kakao_category": "인테리어장식판매",
+           "address": f"제주특별자치도 {area} 어딘가 1", "hidden": False, "lat": 33.5, "lng": 126.5, **extra}
+    return repo.create_place(row)
+
+
+@pytest.mark.usefixtures("admin")
+def test_cleanup_duplicates_keeps_the_richer_one_and_only_proposes(client, repo, ai):
+    add_place(repo, "manual-dup1", " 귤빛 소품 ", area="제주시 애월읍")   # 101 '귤빛소품' 과 이름(공백 무시)·지역이 같음
+    add_place(repo, "dup2", "귤빛소품", area="서귀포시 시내")              # 다른 지역의 같은 이름은 중복이 아님
+    ai["answer"] = {"reply": "찾아볼게요.", "actions": [cleanup("duplicates")]}
+    before = [dict(p) for p in repo.places]
+    body = propose(client, "중복 정리해줘").json()
+    assert [(a["op"], a["place_id"]) for a in body["actions"]] == [("hide", "manual-dup1")]   # 101(카카오 번호)을 남김
+    assert body["actions"][0]["warning"] and "1곳" in body["reply"]
+    assert repo.places == before
+
+
+@pytest.mark.usefixtures("admin")
+def test_cleanup_area_and_category_use_the_build_rules(client, repo, ai):
+    add_place(repo, "wrong-area", "한림 소품", area="제주시 시내", address="제주특별자치도 제주시 한림읍 협재로 1")
+    add_place(repo, "wrong-cat", "도자기 가게", category="소품샵", kakao_category="도자기")
+    add_place(repo, "manual-x", "직접 추가", category="전시", kakao_category="")       # 업종이 빈 가게는 건너뜀
+    ai["answer"] = {"reply": "", "actions": [cleanup("area"), cleanup("category")]}
+    actions = propose(client).json()["actions"]
+    by_place = {a["place_id"]: a for a in actions}
+    assert by_place["wrong-area"]["fields"]["area"] == "제주시 한림읍" and by_place["wrong-area"]["op"] == "update"
+    assert by_place["wrong-cat"]["fields"]["category"] == "공방"
+    assert "manual-x" not in by_place
+    assert all(a["problem"] is None for a in actions)
+
+
+@pytest.mark.usefixtures("admin")
+def test_cleanup_missing_is_report_only(client, repo, ai):
+    add_place(repo, "no-addr", "주소없는집", address="", lat=None, lng=None)
+    ai["answer"] = {"reply": "", "actions": [cleanup("missing")]}
+    body = propose(client).json()
+    assert body["actions"] == [] and "주소없는집" in body["reply"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_cleanup_nothing_found_and_unknown_audit(client, ai):
+    ai["answer"] = {"reply": "", "actions": [cleanup("duplicates"), cleanup("엉뚱한점검")]}
+    body = propose(client).json()
+    assert body["actions"] == [] and "깔끔해요" in body["reply"] and "알아듣지 못했어요" in body["reply"]
+
+
+@pytest.mark.usefixtures("admin")
+def test_cleanup_is_capped_at_ten_and_hidden_places_are_ignored(client, repo, ai):
+    for i in range(14):
+        add_place(repo, f"c{i}", f"종류틀림{i}", category="공방", kakao_category="인테리어장식판매")
+    add_place(repo, "hid", "숨김 속 중복", hidden=True)
+    add_place(repo, "hid2", "숨김 속 중복", hidden=True)
+    ai["answer"] = {"reply": "", "actions": [cleanup("category"), cleanup("duplicates")]}
+    body = propose(client).json()
+    assert len(body["actions"]) == 10 and "10개까지만" in body["reply"]
+    assert not any(a["place_id"] in ("hid", "hid2") for a in body["actions"])
+
+
+@pytest.mark.usefixtures("admin")
+def test_cleanup_actions_apply_through_the_normal_path(client, repo, ai):
+    add_place(repo, "wrong-area", "한림 소품", area="제주시 시내", address="제주특별자치도 제주시 한림읍 협재로 1")
+    add_place(repo, "manual-dup1", "귤빛소품", area="제주시 애월읍")
+    ai["answer"] = {"reply": "", "actions": [cleanup("area"), cleanup("duplicates")]}
+    actions = propose(client).json()["actions"]
+    body = apply(client, *[{"op": a["op"], "place_id": a["place_id"], "fields": a["fields"]} for a in actions]).json()
+    assert all(r["ok"] for r in body["results"])
+    assert repo.get_place("wrong-area")["area"] == "제주시 한림읍" and repo.get_place("manual-dup1") is None   # 중복은 숨김
+    ai["answer"] = {"reply": "", "actions": [cleanup("area"), cleanup("duplicates")]}
+    assert propose(client).json()["actions"] == []   # 정리한 뒤 다시 시키면 더 없음

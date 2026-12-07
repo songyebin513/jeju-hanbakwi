@@ -13,7 +13,7 @@ from collections.abc import Callable
 from pydantic import ValidationError
 
 from schemas import AiAction, AiFields, PlaceInput
-from services import admin_places
+from services import admin_places, place_audit
 from services.gemini import GeminiError
 from services.place_areas import PLACE_AREAS
 
@@ -22,13 +22,14 @@ logger = logging.getLogger(__name__)
 MAX_ACTIONS = 10
 ATTEMPTS = 2  # AI 에 묻는 최대 횟수
 MAX_ITEMS = 30  # 가게당 물품 수
+ALL_PLACES = 1000  # 일괄 정리가 한 번에 훑는 가게 수 (가게는 549곳)
 ITEM_OPS = ("add_item", "edit_item")
 CATEGORIES = ["소품샵", "기념품샵", "공방", "전시"]
 
 ACTION_SCHEMA = {
     "type": "OBJECT",
     "properties": {
-        "op": {"type": "STRING", "enum": ["create", "update", "hide", "show", "add_item", "edit_item"]},
+        "op": {"type": "STRING", "enum": ["create", "update", "hide", "show", "add_item", "edit_item", "cleanup"]},
         "place_name": {"type": "STRING", "nullable": True},  # update · hide · show: 지금 DB 에 있는 이름
         "summary": {"type": "STRING"},
         "name": {"type": "STRING", "nullable": True},
@@ -40,9 +41,10 @@ ACTION_SCHEMA = {
         "item_name": {"type": "STRING", "nullable": True},
         "item_price": {"type": "STRING", "nullable": True},
         "item_new_name": {"type": "STRING", "nullable": True},
+        "audit": {"type": "STRING", "nullable": True, "enum": list(place_audit.AUDITS)},  # cleanup 일 때만
     },
     # 모든 칸을 꼭 적게 합니다(모르면 null). 안 그러면 모델이 칸을 빠뜨린 안을 내는 일이 있었습니다.
-    "required": ["op", "summary", "place_name", "name", "category", "area", "address", "kakao_category", "one_liner", "item_name", "item_price", "item_new_name"],
+    "required": ["op", "summary", "place_name", "name", "category", "area", "address", "kakao_category", "one_liner", "item_name", "item_price", "item_new_name", "audit"],
 }
 REPLY_SCHEMA = {
     "type": "OBJECT",
@@ -64,6 +66,9 @@ op 의 뜻
 - add_item: 가게에 물품(파는 것 · 체험 · 입장권) 한 개 추가. place_name(가게 이름) · item_name(물품 이름) · item_price(관리자가 말한 가격 글자 그대로, 안 말했으면 null).
 - edit_item: 있는 물품 고치기. place_name · item_name(지금 물품 이름) · 바꿀 것만 item_new_name(새 이름) · item_price(새 가격).
   물품이 여러 개면 물품마다 안을 하나씩 만들어. 물품 삭제는 없어.
+- cleanup: 가게 전체를 훑는 일괄 정리. audit 에 점검 하나만 골라(나머지 칸은 null). 어떤 가게가 문제인지는 서버가 규칙으로 찾으니 네가 가게 이름을 만들지 마.
+  duplicates=같은 이름 · 같은 지역 중복 가게 찾아 숨기기, area=주소와 지역이 다른 가게 고치기, category=카카오 업종과 종류가 다른 가게 고치기,
+  missing=주소나 좌표가 빠진 가게 알려 주기. "다 정리해줘"처럼 넓게 말하면 점검마다 cleanup 안을 하나씩 만들어.
 삭제는 할 수 없어. 삭제해 달라고 하면 hide 로 안내하고 reply 에 "지우지 않고 숨겨요"라고 알려.
 
 규칙
@@ -211,6 +216,22 @@ def _one_action(repo, raw: dict) -> AiAction:
     return action
 
 
+def _cleanup(places: list[dict], audit) -> tuple[list[AiAction], str]:
+    """일괄 정리 안 하나 → (안 목록, 한마디). 문제 가게는 서버 규칙(place_audit)이 찾고, 값은 여기서 한 번 더 검사합니다."""
+    try:
+        found = place_audit.run(str(audit), places)
+    except ValueError:
+        return [], "어떤 점검을 할지 알아듣지 못했어요."
+    by_id = {p["id"]: p for p in places}
+    for action in found["actions"]:
+        if action.op == "update":
+            try:
+                admin_places.validate(_build_input(_clean(action.fields), by_id[action.place_id]))
+            except admin_places.InvalidPlace as error:
+                action.problem = str(error)
+    return found["actions"], found["note"]
+
+
 def propose(repo, message: str, ask_ai: Callable) -> dict:
     """관리자의 말 → {"reply", "actions"}. DB 는 바꾸지 않습니다. AI 가 못 답하면 AiUnavailable."""
     for attempt in range(ATTEMPTS):
@@ -225,8 +246,15 @@ def propose(repo, message: str, ask_ai: Callable) -> dict:
             logger.warning("관리자 AI 실패(%s번째): %s %s", attempt + 1, type(error).__name__, error)
             if attempt == ATTEMPTS - 1:
                 raise AiUnavailable() from error
-    actions = []
+    actions, notes, places = [], [], None
     for raw in raws:
+        if raw.get("op") == "cleanup":
+            if places is None:
+                places, _ = repo.list_places(size=ALL_PLACES, include_hidden=True)
+            found, note = _cleanup(places, raw.get("audit"))
+            actions += found
+            notes.append(note)
+            continue
         try:
             action = _one_action(repo, raw)
         except (ValidationError, TypeError, ValueError):
@@ -235,7 +263,11 @@ def propose(repo, message: str, ask_ai: Callable) -> dict:
         if action.op == "create" and (action.fields is None or not action.fields.name):
             continue
         actions.append(action)
-    return {"reply": reply or "변경안을 만들었어요. 확인해 주세요.", "actions": actions}
+    if len(actions) > MAX_ACTIONS:
+        notes.append(f"안은 한 번에 {MAX_ACTIONS}개까지만 보여 드려요. 적용한 뒤 같은 말을 다시 하면 다음 {MAX_ACTIONS}개가 나와요.")
+        actions = actions[:MAX_ACTIONS]
+    reply = " ".join([reply or "변경안을 만들었어요. 확인해 주세요."] + notes)
+    return {"reply": reply, "actions": actions}
 
 
 def _apply_one(repo, action) -> dict:
