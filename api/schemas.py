@@ -83,6 +83,42 @@ class Place(BaseModel):
     lng: float | None = None  # 경도
 
 
+class AdminPlace(Place):
+    """관리자 화면용: 공개 Place 에 hidden(숨김 여부)을 더한 모양. 공개 주소의 응답에는 hidden 이 없습니다."""
+    hidden: bool = False
+
+
+class AdminPlaceList(BaseModel):
+    items: list[AdminPlace]
+    total: int
+    page: int
+    size: int
+
+
+class AdminUser(BaseModel):
+    """관리자 화면의 사용자 한 명. 정지 여부와 사유를 함께 보여 줍니다."""
+    id: str
+    email: str | None = None
+    created_at: str | None = None
+    last_sign_in_at: str | None = None
+    suspended: bool = False
+    suspended_at: str | None = None
+    reason: str = ""
+
+
+class AdminUserList(BaseModel):
+    items: list[AdminUser]
+    total: int
+    page: int
+    size: int
+
+
+class SuspensionRequest(BaseModel):
+    """PUT /admin/users/{id}/suspension — 이용 정지(true) · 해제(false). reason 은 정지할 때만 씁니다."""
+    suspended: bool
+    reason: str = Field("", max_length=200)
+
+
 class PlaceInput(BaseModel):
     """관리자가 가게를 추가 · 고칠 때 보내는 칸 (POST · PUT /admin/places). id · photo 는 받지 않습니다.
     category 는 4가지, area 는 services/place_areas.PLACE_AREAS 13가지만 허용합니다(서비스에서 확인)."""
@@ -95,6 +131,11 @@ class PlaceInput(BaseModel):
     lat: float | None = Field(None, ge=-90, le=90)
     lng: float | None = Field(None, ge=-180, le=180)
     details: PlaceDetails | None = None
+
+
+class HiddenRequest(BaseModel):
+    """PUT /admin/places/{id}/hidden — 숨기기(true) · 다시 보이기(false)"""
+    hidden: bool
 
 
 class NearbyPlace(Place):

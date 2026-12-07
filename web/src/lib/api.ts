@@ -1,6 +1,6 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
-import type { PlacePayload } from "./admin";
+import type { AdminUser, AdminUserPage, PlacePayload } from "./admin";
 import type { ChatQuota, ChatReply, ChatRequest } from "./chat";
 import type { Consent } from "./consent";
 import { nearbyQuery, placesQuery, type NearbyList, type Place, type PlaceFilter, type PlacePage } from "./places";
@@ -107,9 +107,22 @@ export function adminSavePlace(token: string, payload: PlacePayload, id?: string
     : request<Place>("/admin/places", token, payload);
 }
 
-/** 가게 삭제. 성공하면 204 (되돌릴 수 없음). */
-export function adminDeletePlace(token: string, id: string): Promise<void> {
-  return request<void>(`/admin/places/${encodeURIComponent(id)}`, token, undefined, undefined, "DELETE");
+/** 가게를 지우지 않고 숨기거나(true) 다시 보이게(false) 합니다. 숨긴 가게는 공개 화면에서 빠집니다. */
+export function adminSetHidden(token: string, id: string, hidden: boolean): Promise<Place> {
+  return request<Place>(`/admin/places/${encodeURIComponent(id)}/hidden`, token, { hidden }, undefined, "PUT");
+}
+
+/** 관리자용 사용자 목록 · 이메일 검색(관리자 로그인 필요). 가입이 늦은 순, 20명씩. suspendedOnly: 정지된 사용자만. */
+export function adminGetUsers(token: string, q: string, suspendedOnly: boolean, page: number): Promise<AdminUserPage> {
+  const params = new URLSearchParams({ page: String(page), size: "20" });
+  if (q.trim()) params.set("q", q.trim());
+  if (suspendedOnly) params.set("suspended_only", "true");
+  return request<AdminUserPage>(`/admin/users?${params.toString()}`, token);
+}
+
+/** 사용자를 지우지 않고 이용 정지(true) · 해제(false). reason 은 정지할 때만. 오류: 404 없는 사용자, 409 정지할 수 없는 대상(자신 · 다른 관리자). */
+export function adminSetSuspension(token: string, id: string, suspended: boolean, reason = ""): Promise<AdminUser> {
+  return request<AdminUser>(`/admin/users/${encodeURIComponent(id)}/suspension`, token, { suspended, reason }, undefined, "PUT");
 }
 
 /** 로그인한 나. token 은 구글 로그인 뒤 Supabase 가 준 access_token 입니다. 틀리거나 만료됐으면 401 ApiError. */

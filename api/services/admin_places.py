@@ -1,4 +1,4 @@
-"""관리자의 가게 추가 · 고침 · 삭제. (routers/admin.py 가 부르고, DB 는 repo 가 만집니다)
+"""관리자의 가게 추가 · 고침 · 숨김. (routers/admin.py 가 부르고, DB 는 repo 가 만집니다)
 
 가게 목록·검색은 공개 주소(GET /places)와 같은 repo.list_places 를 그대로 씁니다.
 화면이 보낸 값은 믿지 않고 여기서 한 번 더 확인합니다. (지역은 정해진 13곳만)
@@ -44,6 +44,9 @@ def update_place(repo, place_id: str, data: PlaceInput) -> dict:
     return place
 
 
-def delete_place(repo, place_id: str) -> None:
-    if not repo.delete_place(place_id):
+def set_hidden(repo, place_id: str, hidden: bool) -> dict:
+    """가게를 지우지 않고 숨기거나 다시 보이게 합니다. 되돌릴 수 있습니다."""
+    place = repo.update_place(place_id, {"hidden": hidden, "updated_at": datetime.now(timezone.utc).isoformat()})
+    if place is None:
         raise NotFound()
+    return place

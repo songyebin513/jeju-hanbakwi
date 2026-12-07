@@ -9,6 +9,7 @@ import httpx
 from fastapi import Depends, Header, HTTPException
 
 from config import settings
+from repo import get_repo
 from schemas import User
 
 # 연결은 한 번만 만들어 계속 씁니다. 부를 때마다 새로 만들면 매번 0.2초쯤 더 걸립니다.
@@ -34,13 +35,16 @@ def verify_token(token: str) -> User | None:
     return User(id=data["id"], email=data.get("email"))
 
 
-def get_current_user(authorization: str | None = Header(default=None)) -> User:
-    """로그인이 필요한 주소에 붙이는 문지기. 통과 못 하면 401."""
+def get_current_user(authorization: str | None = Header(default=None), repo=Depends(get_repo)) -> User:
+    """로그인이 필요한 주소에 붙이는 문지기. 로그인이 틀리면 401, 관리자가 이용 정지한 계정이면 403."""
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(status_code=401, detail="로그인이 필요합니다.")
     user = verify_token(authorization[7:].strip())
     if user is None:
         raise HTTPException(status_code=401, detail="로그인 정보가 올바르지 않거나 만료되었습니다.")
+    # 토큰이 맞아도 정지된 계정이면 막습니다. (토큰 주인의 id 로만 확인 — 화면이 보낸 값은 안 믿음)
+    if repo.get_suspension(user.id):
+        raise HTTPException(status_code=403, detail="이용이 정지된 계정입니다.")
     return user
 
 

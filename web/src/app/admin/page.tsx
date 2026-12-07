@@ -1,10 +1,11 @@
 "use client";
 
-// 관리자 가게 관리 화면: [제목] → [검색 · 종류 · 추가] → [가게 표(고치기 · 삭제)] → [쪽 넘기기]
+// 관리자 가게 관리 화면: [제목] → [검색 · 종류 · 추가] → [가게 표(고치기 · 숨기기/보이기)] → [쪽 넘기기]
 // 관리자인지는 서버가 정합니다(ADMIN_EMAILS). 로그인 전 · 관리자 아님 · 서버 오류 · 빈 목록 상태를 모두 보여 줍니다.
 // 화면은 조립만 하고, 상태는 hooks/useAdminPlaces, 서버 호출은 lib/api.ts 가 맡습니다.
 import { useState } from "react";
-import { AlertCircle, Loader2, LogIn, LogOut, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { AlertCircle, Loader2, LogIn, LogOut, Pencil, Plus, Search, Eye, EyeOff } from "lucide-react";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { AdminPlaceForm } from "@/components/admin/AdminPlaceForm";
 import { PlaceChips } from "@/components/place/PlaceChips";
 import { useAdminPlaces } from "@/hooks/useAdminPlaces";
@@ -22,26 +23,24 @@ export default function AdminPage() {
   const admin = useAdminPlaces(auth.status === "signedIn" ? auth.token : null);
   // editing: null 이면 입력 판 닫힘, "new" 면 추가, 가게면 그 가게 고치기
   const [editing, setEditing] = useState<Place | "new" | null>(null);
-  const [deleting, setDeleting] = useState<Place | null>(null);
-  const [deleteBusy, setDeleteBusy] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
+  const [busyId, setBusyId] = useState<string | null>(null); // 숨기기 · 보이기를 처리 중인 가게
+  const [hideError, setHideError] = useState("");
 
-  const confirmDelete = async () => {
-    if (!deleting) return;
-    setDeleteBusy(true);
-    setDeleteError("");
+  const toggleHidden = async (place: Place) => {
+    setBusyId(place.id);
+    setHideError("");
     try {
-      await admin.remove(deleting.id);
-      setDeleting(null);
+      await admin.setHidden(place.id, !place.hidden);
     } catch (e) {
-      setDeleteError(errorMessage(e));
+      setHideError(errorMessage(e));
     } finally {
-      setDeleteBusy(false);
+      setBusyId(null);
     }
   };
 
   const head = (
     <section className="space-y-3 border-b border-line pb-5 pt-2">
+      <AdminNav current="places" />
       <h1 className="break-keep font-display text-4xl font-medium tracking-[-0.02em] md:text-6xl">{ADMIN_TEXT.title}</h1>
       <p className="max-w-2xl break-keep text-muted">{ADMIN_TEXT.description}</p>
       {/* 머리띠에는 로그인 버튼이 없어서, 관리자 화면에서 바로 로그아웃할 수 있게 합니다(다른 계정으로 바꿔 볼 때도 씁니다) */}
@@ -143,14 +142,22 @@ export default function AdminPage() {
       {admin.status === "ready" && (
         <section className="space-y-3">
           <p className="text-sm text-muted">{ADMIN_TEXT.count(admin.total)}</p>
+          {hideError && (
+            <p role="alert" className="text-sm text-primary">
+              <b>{ADMIN_TEXT.hideFailed}</b> · {hideError}
+            </p>
+          )}
           {admin.items.length === 0 ? (
             <p className="rounded-card border border-line bg-surface px-4 py-6 text-center text-muted">{ADMIN_TEXT.empty}</p>
           ) : (
             <ul className="divide-y divide-line rounded-card border border-line bg-surface">
               {admin.items.map((place) => (
-                <li key={place.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="break-keep font-semibold">{place.name}</p>
+                <li key={place.id} className={`flex flex-wrap items-center gap-3 px-4 py-3 ${place.hidden ? "bg-tile/50" : ""}`}>
+                  <div className={`min-w-0 flex-1 ${place.hidden ? "opacity-60" : ""}`}>
+                    <p className="break-keep font-semibold">
+                      {place.name}
+                      {place.hidden && <span className="ml-2 rounded-pill bg-ink px-2 py-0.5 align-middle text-xs font-semibold text-sand">{ADMIN_TEXT.hiddenBadge}</span>}
+                    </p>
                     <p className="break-keep text-xs text-muted">
                       {place.category} · {place.area}
                       {place.address && ` · ${place.address}`}
@@ -162,15 +169,13 @@ export default function AdminPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      setDeleting(place);
-                      setDeleteError("");
-                    }}
+                    onClick={() => void toggleHidden(place)}
+                    disabled={busyId === place.id}
                     className={SMALL}
-                    aria-label={`${place.name} ${ADMIN_TEXT.remove}`}
+                    aria-label={`${place.name} ${place.hidden ? ADMIN_TEXT.unhide : ADMIN_TEXT.hide}`}
                   >
-                    <Trash2 size={12} aria-hidden />
-                    {ADMIN_TEXT.remove}
+                    {place.hidden ? <Eye size={12} aria-hidden /> : <EyeOff size={12} aria-hidden />}
+                    {busyId === place.id ? ADMIN_TEXT.hiding : place.hidden ? ADMIN_TEXT.unhide : ADMIN_TEXT.hide}
                   </button>
                 </li>
               ))}
@@ -191,27 +196,6 @@ export default function AdminPage() {
         </section>
       )}
 
-      {deleting && (
-        <div role="alertdialog" aria-modal="true" aria-label={ADMIN_TEXT.deleteTitle(deleting.name)} className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4">
-          <div className="w-full max-w-sm space-y-3 rounded-card border border-line bg-sand p-5">
-            <h2 className="break-keep font-display text-xl font-medium">{ADMIN_TEXT.deleteTitle(deleting.name)}</h2>
-            <p className="text-sm text-muted">{ADMIN_TEXT.deleteBody}</p>
-            {deleteError && (
-              <p role="alert" className="text-sm text-primary">
-                <b>{ADMIN_TEXT.deleteFailed}</b> · {deleteError}
-              </p>
-            )}
-            <div className="flex gap-2">
-              <button type="button" onClick={() => void confirmDelete()} disabled={deleteBusy} className={BUTTON}>
-                {deleteBusy ? ADMIN_TEXT.deleting : ADMIN_TEXT.deleteConfirm}
-              </button>
-              <button type="button" onClick={() => setDeleting(null)} disabled={deleteBusy} className="rounded-pill border border-line px-5 py-2 text-sm font-semibold hover:bg-tile disabled:opacity-60">
-                {ADMIN_TEXT.cancel}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

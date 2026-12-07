@@ -125,7 +125,9 @@
 | GET | `/admin/places` | 관리자 | 가게 목록 · 검색 (`/places` 와 같은 조건, 쪽 기본 20) |
 | POST | `/admin/places` | 관리자 | 가게 추가 → 201 + Place (id 는 서버가 `manual-…` 로 만듦) |
 | PUT | `/admin/places/{id}` | 관리자 | 가게 고치기 (없으면 404) |
-| DELETE | `/admin/places/{id}` | 관리자 | 가게 삭제 → 204 (없으면 404, 되돌릴 수 없음) |
+| PUT | `/admin/places/{id}/hidden` | 관리자 | 가게 숨기기 · 다시 보이기 (지우지 않음, 되돌릴 수 있음) |
+| GET | `/admin/users` | 관리자 | 사용자 목록 · 이메일 검색 (정지 여부 포함) |
+| PUT | `/admin/users/{id}/suspension` | 관리자 | 사용자 이용 정지 · 해제 (지우지 않음) |
 | GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
 | POST | `/me/favorites` | 필요 | 찜 추가 |
 | DELETE | `/me/favorites/{spot_id}` | 필요 | 찜 삭제 |
@@ -345,7 +347,16 @@
 
 - `GET` 은 `/places` 와 같은 `category` · `area` · `q` · `page` · `size`(최대 100, 기본 20). 응답도 같은 PlaceList.
 - `POST` · `PUT` 몸: `name`(1~100자) · `category`(소품샵 · 기념품샵 · 공방 · 전시) · `area`(위 13곳) · `kakao_category` · `address` · `kakao_url` · `lat`/`lng`(없으면 null) · `details`(Place.details 모양 또는 null). `id` · `photo` 는 받지 않습니다.
-- 값이 허용 범위 밖이면 `422`. 관리자가 지우는 것은 가게뿐이고 사용자 기록은 건드리지 않습니다.
+- 값이 허용 범위 밖이면 `422`.
+- **삭제하지 않고 숨깁니다.** `PUT /admin/places/{id}/hidden` 몸 `{ "hidden": true }` → 가게의 `hidden` 이 true 가 되어 공개 주소(`/places` · `/places/{id}` · `/places/areas` · `/places/nearby` · 챗봇)에서 빠집니다. `{ "hidden": false }` 로 다시 보이게 합니다. 관리자 응답(`AdminPlace`)에만 `hidden` 이 있고 공개 `Place` 에는 없습니다. 진짜 삭제 주소(`DELETE`)는 없습니다(`405`). 칸은 `supabase/migrations/011_place_hidden.sql`.
+
+### 관리자 `/admin/users` (사용자 이용 정지 · 해제)
+
+사용자도 지우지 않습니다. 정지하면 `user_suspensions` 표(`012_user_suspensions.sql`)에 한 줄이 생기고, **정지된 사용자는 로그인이 필요한 모든 주소가 `403` `{ "detail": "이용이 정지된 계정입니다." }`** 입니다(공개 주소는 그대로).
+
+- `GET /admin/users` — `q`(이메일에 들어간 글자, 대소문자 무시) · `suspended_only` · `page` · `size`(기본 20). 가입이 늦은 순. 응답 항목: `id` · `email` · `created_at` · `last_sign_in_at` · `suspended` · `suspended_at` · `reason`. 로그인 서비스에서 최대 1000명까지 읽습니다.
+- `PUT /admin/users/{id}/suspension` — 몸 `{ "suspended": true, "reason": "사유(200자까지, 선택)" }` 로 정지, `{ "suspended": false }` 로 해제. 없는 사용자 `404`, **자기 자신 · 다른 관리자는 정지할 수 없어 `409`**(관리자가 잠겨 풀 사람이 없어지는 것을 막음).
+- 계정 · 사용 기록 · 동의 기록은 그대로입니다. (`DELETE /me` 의 본인 계정 삭제와는 별개)
 
 ### GET /me
 

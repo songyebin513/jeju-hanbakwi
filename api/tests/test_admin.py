@@ -1,4 +1,4 @@
-"""관리자 주소: 관리자만 통과(401 · 403), 가게 검색 · 추가 · 고침 · 삭제."""
+"""관리자 주소: 관리자만 통과(401 · 403), 가게 검색 · 추가 · 고침 · 숨김(지우지 않음)."""
 
 import pytest
 
@@ -24,7 +24,8 @@ def test_non_admin_is_403_everywhere(client, repo):
     assert client.get("/admin/places").status_code == 403
     assert client.post("/admin/places", json=NEW).status_code == 403
     assert client.put("/admin/places/101", json=NEW).status_code == 403
-    assert client.delete("/admin/places/101").status_code == 403
+    assert client.put("/admin/places/101/hidden", json={"hidden": True}).status_code == 403
+    assert not repo.get_place("101", include_hidden=True)["hidden"]
     assert len(repo.places) == before
 
 
@@ -77,7 +78,36 @@ def test_admin_update(client, repo):
 
 
 @pytest.mark.usefixtures("admin")
-def test_admin_delete(client, repo):
-    assert client.delete("/admin/places/101").status_code == 204
-    assert repo.get_place("101") is None
-    assert client.delete("/admin/places/101").status_code == 404
+def test_hide_keeps_the_row_and_removes_it_from_public(client, repo):
+    before = len(repo.places)
+    response = client.put("/admin/places/101/hidden", json={"hidden": True})
+    assert response.status_code == 200 and response.json()["hidden"] is True
+    assert len(repo.places) == before                                   # 지우지 않음
+    assert client.get("/places/101").status_code == 404                  # 공개 상세에서 빠짐
+    public_ids = {p["id"] for p in client.get("/places").json()["items"]}
+    assert "101" not in public_ids and client.get("/places").json()["total"] == before - 1
+    assert sum(a["count"] for a in client.get("/places/areas").json()["items"]) == before - 1   # 지역 지도에서도 빠짐
+    assert "hidden" not in client.get("/places").json()["items"][0]                              # 공개 응답 모양은 그대로
+
+
+@pytest.mark.usefixtures("admin")
+def test_hidden_place_is_not_nearby_and_still_listed_for_admin(client):
+    client.put("/admin/places/101/hidden", json={"hidden": True})
+    near = client.get("/places/nearby", params={"lat": 33.464, "lng": 126.3115, "radius_km": 5}).json()
+    assert "101" not in {p["id"] for p in near["items"]}
+    admin_list = client.get("/admin/places").json()
+    assert admin_list["total"] == 4
+    assert next(p for p in admin_list["items"] if p["id"] == "101")["hidden"] is True
+
+
+@pytest.mark.usefixtures("admin")
+def test_unhide_brings_it_back(client):
+    client.put("/admin/places/101/hidden", json={"hidden": True})
+    assert client.put("/admin/places/101/hidden", json={"hidden": False}).json()["hidden"] is False
+    assert client.get("/places/101").status_code == 200
+
+
+@pytest.mark.usefixtures("admin")
+def test_hide_unknown_place_is_404_and_delete_is_gone(client):
+    assert client.put("/admin/places/nope/hidden", json={"hidden": True}).status_code == 404
+    assert client.delete("/admin/places/101").status_code == 405   # 진짜 삭제 주소는 없습니다

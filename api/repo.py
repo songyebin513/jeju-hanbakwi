@@ -6,12 +6,14 @@
 다른 파일이 기대하는 함수는 아래가 전부입니다. 가짜 DB 도 이 이름과 모양만 맞추면 됩니다.
   list_spots(page, size) → (목록, 전체 개수)
   get_spot(spot_id) → 한 곳 또는 None
-  list_places(category, area, q, page, size) → (목록, 전체 개수)
+  list_places(category, area, q, page, size, include_hidden=False) → (목록, 전체 개수). 숨긴 가게는 관리자만(include_hidden)
   get_place(place_id) → 실제 가게 한 곳 또는 None
   list_place_areas(category, q) → 조건에 맞는 가게들의 area 목록 (지역 지도용)
   get_consent(user_id, version) · upsert_consent(...) → 개인정보 동의 (user_consents)
   delete_user(user_id) → 계정 삭제 (딸린 기록은 cascade 로 함께)
-  create_place(row) · update_place(place_id, fields) · delete_place(place_id) → 관리자의 가게 추가 · 고침 · 삭제
+  get_suspension(user_id) · list_suspensions() · suspend_user(user_id, reason) · unsuspend_user(user_id) → 사용자 이용 정지 (user_suspensions)
+  list_auth_users() · get_auth_user(user_id) → 관리자 화면의 사용자 목록 (로그인 서비스에서 읽음)
+  create_place(row) · update_place(place_id, fields) → 관리자의 가게 추가 · 고침 · 숨김(fields 에 hidden). 가게는 진짜로 지우지 않습니다
 """
 
 from functools import lru_cache
@@ -48,11 +50,14 @@ class SupabaseRepo:
 
 
     # ---------- 실제 가게 목록 (카카오맵) ----------
-    PLACE_COLUMNS = "id,name,category,area,kakao_category,address,kakao_url,photo,details,lat,lng"
+    PLACE_COLUMNS = "id,name,category,area,kakao_category,address,kakao_url,photo,details,lat,lng,hidden"
 
-    def _places_query(self, columns, category, area, q, head=False):
-        """분류 · 지역 · 이름 조건을 붙인 places 질의. 목록과 개수 세기에 함께 씁니다."""
+    def _places_query(self, columns, category, area, q, head=False, include_hidden=False):
+        """분류 · 지역 · 이름 조건을 붙인 places 질의. 목록과 개수 세기에 함께 씁니다.
+        숨긴 가게(hidden)는 관리자 화면(include_hidden=True)에서만 봅니다."""
         query = self.db.table("places").select(columns, count="exact", head=head)
+        if not include_hidden:
+            query = query.eq("hidden", False)
         if category:
             query = query.eq("category", category)
         if area:
@@ -64,19 +69,19 @@ class SupabaseRepo:
                 query = query.ilike("name", f"%{word}%")
         return query
 
-    def list_places(self, category=None, area=None, q=None, page=1, size=50):
+    def list_places(self, category=None, area=None, q=None, page=1, size=50, include_hidden=False):
         """549곳이라 DB 에서 거르고 쪽을 나눕니다. 순서는 지역 → 이름. → (목록, 전체 개수)"""
         start = (page - 1) * size
         try:
             result = (
-                self._places_query(self.PLACE_COLUMNS, category, area, q)
+                self._places_query(self.PLACE_COLUMNS, category, area, q, include_hidden=include_hidden)
                 .order("area").order("name").range(start, start + size - 1).execute()
             )
             return result.data, result.count or 0
         except APIError as error:
             # 마지막 쪽을 넘긴 쪽 번호면 DB 가 오류(PGRST103)를 냅니다. 오류 대신 빈 목록과 전체 개수를 돌려줍니다.
             if error.code == "PGRST103":
-                counted = self._places_query("id", category, area, q, head=True).execute()
+                counted = self._places_query("id", category, area, q, head=True, include_hidden=include_hidden).execute()
                 return [], counted.count or 0
             # 검색어가 SQL 명령처럼 생기면(예: "'; drop table …") Supabase 앞단 방화벽이 DB 에 닿기 전에 403 으로 막습니다.
             # DB 는 안전하고, 그런 이름의 가게도 없으니 "찾은 것 없음"으로 돌려줍니다.
@@ -96,10 +101,11 @@ class SupabaseRepo:
         return [row["area"] for row in result.data]
 
     def get_place(self, place_id: str):
-        result = self.db.table("places").select(self.PLACE_COLUMNS).eq("id", place_id).limit(1).execute()
+        """공개용 한 곳. 숨긴 가게는 없는 것으로 칩니다."""
+        result = self.db.table("places").select(self.PLACE_COLUMNS).eq("id", place_id).eq("hidden", False).limit(1).execute()
         return result.data[0] if result.data else None
 
-    # ---------- 관리자: 가게 추가 · 고침 · 삭제 (routers/admin.py → services/admin_places.py) ----------
+    # ---------- 관리자: 가게 추가 · 고침 · 숨김 (routers/admin.py → services/admin_places.py) ----------
 
     def create_place(self, row: dict):
         """새 가게 한 줄을 넣고, 들어간 줄을 돌려줍니다."""
@@ -110,9 +116,49 @@ class SupabaseRepo:
         result = self.db.table("places").update(fields).eq("id", place_id).execute()
         return result.data[0] if result.data else None
 
-    def delete_place(self, place_id: str) -> bool:
-        """지웠으면 True, 그런 가게가 없었으면 False."""
-        return bool(self.db.table("places").delete().eq("id", place_id).execute().data)
+    # ---------- 관리자: 사용자 이용 정지 · 해제 (routers/admin.py → services/admin_users.py) ----------
+
+    @staticmethod
+    def _auth_user_row(user) -> dict:
+        def iso(value):
+            return value.isoformat() if hasattr(value, "isoformat") else (value or None)
+
+        return {"id": str(user.id), "email": user.email, "created_at": iso(user.created_at), "last_sign_in_at": iso(user.last_sign_in_at)}
+
+    def list_auth_users(self, max_users: int = 1000) -> list[dict]:
+        """로그인 서비스(Supabase Auth)의 사용자 목록. 한 번에 200명씩, 최대 max_users 명까지 읽습니다."""
+        rows, page = [], 1
+        while len(rows) < max_users:
+            batch = self.db.auth.admin.list_users(page=page, per_page=200)
+            rows += [self._auth_user_row(u) for u in batch]
+            if len(batch) < 200:
+                break
+            page += 1
+        return rows
+
+    def get_auth_user(self, user_id: str):
+        """사용자 한 명. 없는 id 면 None."""
+        try:
+            response = self.db.auth.admin.get_user_by_id(user_id)
+        except Exception:  # 없는 id · 잘못된 id 는 로그인 서비스가 오류로 알려 줍니다
+            return None
+        return self._auth_user_row(response.user) if response and response.user else None
+
+    def get_suspension(self, user_id: str):
+        """이 사람이 정지 상태면 그 줄(reason · suspended_at), 아니면 None. 로그인 확인 때마다 부릅니다."""
+        result = self.db.table("user_suspensions").select("reason,suspended_at").eq("user_id", user_id).limit(1).execute()
+        return result.data[0] if result.data else None
+
+    def list_suspensions(self) -> dict:
+        """정지된 모든 사용자 → {user_id: {reason, suspended_at}}"""
+        result = self.db.table("user_suspensions").select("user_id,reason,suspended_at").execute()
+        return {row["user_id"]: row for row in result.data}
+
+    def suspend_user(self, user_id: str, reason: str) -> None:
+        self.db.table("user_suspensions").upsert({"user_id": user_id, "reason": reason}, on_conflict="user_id").execute()
+
+    def unsuspend_user(self, user_id: str) -> None:
+        self.db.table("user_suspensions").delete().eq("user_id", user_id).execute()
 
     # ---------- 챗봇 사용 기록 (chat_usage). 항상 user_id 조건을 붙입니다 ----------
 

@@ -57,6 +57,7 @@ def make_place(place_id: str, name: str, category: str, area: str, lat: float | 
         "details": None,
         "lat": lat,
         "lng": lng,
+        "hidden": False,
     }
 
 
@@ -84,6 +85,13 @@ class FakeRepo:
         self.places = [dict(place) for place in PLACES]
         self.chat_usage = []  # {"user_id", "free", "created_at"(ISO, UTC)}
         self.deleted_users = []
+        # 로그인 서비스의 사용자 흉내와 이용 정지 기록 {user_id: {reason, suspended_at}}
+        self.auth_users = [
+            {"id": "user-1", "email": "me@example.com", "created_at": "2026-11-01T00:00:00+00:00", "last_sign_in_at": None},
+            {"id": "user-2", "email": "kim@example.com", "created_at": "2026-11-02T00:00:00+00:00", "last_sign_in_at": None},
+            {"id": "user-3", "email": "Lee@Example.com", "created_at": "2026-11-03T00:00:00+00:00", "last_sign_in_at": None},
+        ]
+        self.suspensions = {}
         # 동의 기록. 챗봇 테스트가 번거롭지 않게 user-1 은 현재 버전에 이미 동의한 상태로 시작합니다.
         self.consents = {("user-1", CONSENT_VERSION): {"privacy": True, "marketing": False, "agreed_at": "2026-12-04T00:00:00+00:00"}}
 
@@ -94,10 +102,11 @@ class FakeRepo:
     def get_spot(self, spot_id):
         return next((s for s in self.spots if s["id"] == spot_id), None)
 
-    def list_places(self, category=None, area=None, q=None, page=1, size=50):
+    def list_places(self, category=None, area=None, q=None, page=1, size=50, include_hidden=False):
         found = [
             p for p in self.places
-            if (not category or p["category"] == category)
+            if (include_hidden or not p.get("hidden"))
+            and (not category or p["category"] == category)
             and (not area or p["area"] == area)
             and (not q or q in p["name"])
         ]
@@ -109,8 +118,9 @@ class FakeRepo:
         found, _ = self.list_places(category=category, q=q, page=1, size=10_000)
         return [p["area"] for p in found]
 
-    def get_place(self, place_id):
-        return next((p for p in self.places if p["id"] == place_id), None)
+    def get_place(self, place_id, include_hidden=False):
+        # 진짜 repo.get_place 처럼 숨긴 가게는 돌려주지 않습니다. (테스트가 숨긴 가게를 읽을 때만 include_hidden=True)
+        return next((p for p in self.places if p["id"] == place_id and (include_hidden or not p.get("hidden"))), None)
 
     def create_place(self, row):
         place = {"kakao_category": "", "address": "", "kakao_url": "", "photo": None, "details": None, "lat": None, "lng": None, **row}
@@ -118,16 +128,29 @@ class FakeRepo:
         return place
 
     def update_place(self, place_id, fields):
-        place = self.get_place(place_id)
+        place = self.get_place(place_id, include_hidden=True)
         if place is None:
             return None
         place.update({k: v for k, v in fields.items() if k != "updated_at"})
         return place
 
-    def delete_place(self, place_id):
-        before = len(self.places)
-        self.places = [p for p in self.places if p["id"] != place_id]
-        return len(self.places) < before
+    def list_auth_users(self, max_users=1000):
+        return [dict(u) for u in self.auth_users]
+
+    def get_auth_user(self, user_id):
+        return next((dict(u) for u in self.auth_users if u["id"] == user_id), None)
+
+    def get_suspension(self, user_id):
+        return self.suspensions.get(user_id)
+
+    def list_suspensions(self):
+        return {uid: {"user_id": uid, **row} for uid, row in self.suspensions.items()}
+
+    def suspend_user(self, user_id, reason):
+        self.suspensions[user_id] = {"reason": reason, "suspended_at": "2026-12-07T00:00:00+00:00"}
+
+    def unsuspend_user(self, user_id):
+        self.suspensions.pop(user_id, None)
 
     def count_chat_usage(self, user_id, since=None, free_only=False):
         return sum(

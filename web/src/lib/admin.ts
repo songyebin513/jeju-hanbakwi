@@ -116,3 +116,21 @@ export function payloadFromForm(form: PlaceForm, original?: Place): PlacePayload
     details,
   };
 }
+
+/** GET /admin/users 의 사용자 한 명 (정지 여부 · 사유 포함) */
+export type AdminUser = {
+  id: string;
+  email: string | null;
+  created_at: string | null;
+  last_sign_in_at: string | null;
+  suspended: boolean;
+  suspended_at: string | null;
+  reason: string;
+};
+
+export type AdminUserPage = { items: AdminUser[]; total: number; page: number; size: number };
+
+/** "2026-12-07T00:35:44+00:00" → "2026-12-07" (목록에 날짜만 보여 줄 때). 없으면 "-" */
+export function shortDate(iso: string | null): string {
+  return iso ? iso.slice(0, 10) : "-";
+}

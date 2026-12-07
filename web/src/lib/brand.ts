@@ -147,13 +147,17 @@ export const CONSENT_TEXT = {
 // 관리자 화면(/admin) 문구
 export const ADMIN_TEXT = {
   title: "가게 관리",
-  description: "가게를 찾고, 새로 넣고, 고치고, 지울 수 있어요. 저장하면 바로 첫 화면에 반영돼요.",
+  description: "가게를 찾고, 새로 넣고, 고치고, 숨길 수 있어요. 숨긴 가게는 지워지지 않고 언제든 다시 보이게 할 수 있어요. 저장하면 바로 첫 화면에 반영돼요.",
   login: "관리자 계정으로 로그인해 주세요.",
   forbidden: "관리자만 쓸 수 있는 화면이에요.",
   searchPlaceholder: "가게 이름 찾기",
   add: "가게 추가",
   edit: "고치기",
-  remove: "삭제",
+  hide: "숨기기",
+  unhide: "보이기",
+  hiddenBadge: "숨김",
+  hiding: "처리 중...",
+  hideFailed: "숨김 처리 실패",
   count: (total: number) => `${total.toLocaleString("ko-KR")}곳`,
   empty: "조건에 맞는 가게가 없어요.",
   loading: "불러오는 중이에요...",
@@ -168,11 +172,6 @@ export const ADMIN_TEXT = {
   saving: "저장하는 중...",
   cancel: "취소",
   saveFailed: "저장 실패",
-  deleteTitle: (name: string) => `"${name}" 을(를) 삭제할까요?`,
-  deleteBody: "삭제하면 되돌릴 수 없어요.",
-  deleteConfirm: "삭제하기",
-  deleting: "지우는 중...",
-  deleteFailed: "삭제 실패",
   fields: {
     name: "가게 이름",
     category: "종류",
@@ -187,6 +186,31 @@ export const ADMIN_TEXT = {
     tip: "알고 가면 좋아요",
     note: "확인하지 못한 점",
   },
+};
+
+// 관리자 사용자 관리(/admin/users) 문구 — 사용자는 지우지 않고 이용 정지 · 해제만 합니다
+export const ADMIN_USER_TEXT = {
+  navPlaces: "가게",
+  navUsers: "사용자",
+  title: "사용자 관리",
+  description: "사용자를 지우지 않고 이용을 정지하거나 풀 수 있어요. 정지된 사용자는 로그인은 되지만 챗봇 등을 쓸 수 없어요.",
+  searchPlaceholder: "이메일 찾기",
+  suspendedOnly: "정지된 사용자만",
+  count: (total: number) => `${total.toLocaleString("ko-KR")}명`,
+  empty: "조건에 맞는 사용자가 없어요.",
+  joined: "가입",
+  lastSignIn: "마지막 로그인",
+  suspend: "이용 정지",
+  unsuspend: "정지 해제",
+  suspendedBadge: "정지됨",
+  working: "처리 중...",
+  failed: "처리 실패",
+  dialogTitle: (email: string) => `${email} 의 이용을 정지할까요?`,
+  dialogBody: "정지해도 계정과 기록은 그대로 남고, 언제든 해제할 수 있어요.",
+  reasonLabel: "사유 (선택, 200자까지)",
+  confirm: "정지하기",
+  cancel: "취소",
+  reasonShown: (reason: string) => `사유: ${reason}`,
 };
 
 // 계정 삭제 문구

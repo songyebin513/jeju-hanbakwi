@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_FORM, formFromPlace, payloadFromForm, validateForm } from "./admin";
+import { EMPTY_FORM, formFromPlace, payloadFromForm, shortDate, validateForm } from "./admin";
 import type { Place } from "./places";
 
 const place: Place = {
@@ -49,5 +49,12 @@ describe("payloadFromForm", () => {
     expect(p.details?.checked_at).toBe("2026-12-01");
     expect(p.kakao_category).toBe("인테리어장식판매");
     expect(p.lat).toBe(33.5);
+  });
+});
+
+describe("shortDate", () => {
+  it("날짜만 보여 주고 없으면 - 를 보여 준다", () => {
+    expect(shortDate("2026-12-07T00:35:44+00:00")).toBe("2026-12-07");
+    expect(shortDate(null)).toBe("-");
   });
 });

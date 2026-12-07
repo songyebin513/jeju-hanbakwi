@@ -1,10 +1,10 @@
 "use client";
 
-// 관리자 가게 관리 화면(/admin)의 상태: 검색 · 종류 · 쪽 · 목록 · 저장 · 삭제.
+// 관리자 가게 관리 화면(/admin)의 상태: 검색 · 종류 · 쪽 · 목록 · 저장 · 숨김.
 // 서버가 관리자인지 판단합니다. 목록을 부른 응답이 403 이면 "관리자 아님"으로 봅니다(화면이 따로 판단하지 않음).
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlacePayload } from "@/lib/admin";
-import { adminDeletePlace, adminGetPlaces, adminSavePlace, ApiError, errorMessage } from "@/lib/api";
+import { adminGetPlaces, adminSavePlace, adminSetHidden, ApiError, errorMessage } from "@/lib/api";
 import type { Place } from "@/lib/places";
 
 type Status = "loading" | "error" | "forbidden" | "ready";
@@ -63,15 +63,14 @@ export function useAdminPlaces(token: string | null) {
     [token, load],
   );
 
-  const remove = useCallback(
-    async (id: string) => {
+  /** 가게를 숨기거나 다시 보이게 합니다(지우지 않음). 성공하면 목록을 다시 받습니다. */
+  const setHidden = useCallback(
+    async (id: string, hidden: boolean) => {
       if (!token) return;
-      await adminDeletePlace(token, id);
-      // 마지막 쪽의 마지막 가게를 지우면 한 쪽 앞으로 갑니다
-      if (items.length === 1 && page > 1) setPage(page - 1);
-      else await load();
+      await adminSetHidden(token, id, hidden);
+      await load();
     },
-    [token, load, items.length, page],
+    [token, load],
   );
 
   const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE));
@@ -93,6 +92,6 @@ export function useAdminPlaces(token: string | null) {
     error,
     retry: load,
     save,
-    remove,
+    setHidden,
   };
 }

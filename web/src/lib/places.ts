@@ -29,6 +29,8 @@ export type Place = {
   lng?: number | null;
   /** 근처 찾기 · 챗봇 기준점에서의 직선 거리(km, 소수 첫째 자리). 그 밖의 목록에는 없습니다. */
   distance_km?: number | null;
+  /** 관리자 목록에서만 옵니다. 숨긴 가게면 true (공개 주소에는 숨긴 가게가 아예 나오지 않음). */
+  hidden?: boolean;
 };
 
 /** GET /places/nearby 의 응답 (total: 반경 안 전체 수) */
