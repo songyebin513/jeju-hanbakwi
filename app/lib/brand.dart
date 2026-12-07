@@ -60,6 +60,11 @@ class PlaceText {
   static const String coordsCredit = '위치: 브이월드(국토교통부) 주소 좌표';
 }
 
+/// 머리띠의 "관리자" 버튼 문구. 관리자 화면은 웹에만 있어서 누르면 웹의 /admin 을 브라우저로 엽니다.
+class AdminText {
+  static const String navLink = '관리자';
+}
+
 /// 가게 추천 챗봇 화면의 문구 (웹의 CHAT_TEXT 와 같은 글)
 class ChatText {
   static const String navLink = '챗봇에게 묻기';

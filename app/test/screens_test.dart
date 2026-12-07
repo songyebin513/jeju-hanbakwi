@@ -30,6 +30,15 @@ void main() {
     expect(find.text('미리 보기'), findsNothing);
   });
 
+  testWidgets('머리띠 오른쪽 위에 "관리자" 버튼이 있고, 눌러도 앱이 죽지 않는다', (tester) async {
+    await pumpApp(tester, FakeApi(places: manyPlaces(3)));
+    final button = find.widgetWithText(OutlinedButton, AdminText.navLink);
+    expect(button, findsOneWidget);
+    await tester.tap(button); // 테스트에는 브라우저가 없어 못 열립니다
+    await tester.pumpAndSettle(const Duration(seconds: 6));
+    expect(tester.takeException(), isNull); // 못 열어도 오류로 죽지 않음
+  });
+
   testWidgets('실제 가게: 개수와 카드, 카카오맵 링크, "더 보기" 로 이어 받는다', (tester) async {
     final api = FakeApi(places: manyPlaces(45));
     await pumpApp(tester, api);
