@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// 첫 화면 머리: 큰 오라 그림 → 작은 출처 → 아주 큰 코랄 대문자 제목(마지막 단어만 기울인 세리프) → 설명 → 밑줄 검색 → 얇은 줄.
+/// 첫 화면 머리: 큰 오라 그림 → 작은 출처 → 아주 큰 파랑 대문자 제목(마지막 단어만 기울인 세리프) → 설명 → 밑줄 검색 → 얇은 줄.
 /// 웹 첫 화면(app/page.tsx)과 같은 배치입니다.
 class HeroPanel extends StatefulWidget {
   const HeroPanel({
@@ -134,7 +134,7 @@ class _HeroPanelState extends State<HeroPanel> {
   }
 }
 
-/// 머리 그림: 노랑 · 옅은 코랄 · 살구 · 분홍이 하늘 바탕 위로 번지는 "오라" (웹 .aura-hero 와 같은 색 · 자리). 글자 없는 장식.
+/// 머리 그림: 주황 · 레몬 · 살구가 하늘 바탕 위로 번지는 "오라" (웹 .aura-hero 와 같은 색 · 자리). 글자 없는 장식.
 class AuraArt extends StatelessWidget {
   const AuraArt({super.key});
 
@@ -157,10 +157,10 @@ class AuraArt extends StatelessWidget {
       child: Stack(
         children: [
           const Positioned.fill(child: ColoredBox(color: AppColors.moodSea)),
-          _blob(const Alignment(-0.4, -0.2), AppColors.moodCanola, 0.9),
-          _blob(const Alignment(0.1, 0.2), AppColors.moodForest, 0.9),
-          _blob(const Alignment(0.5, -0.3), AppColors.moodStone, 0.8),
-          _blob(const Alignment(0.2, 0.6), AppColors.moodTangerine, 0.8),
+          _blob(const Alignment(-0.4, 0.5), AppColors.moodCanola, 0.9),
+          _blob(const Alignment(0.5, -0.4), AppColors.sticker, 0.9),
+          _blob(const Alignment(0.0, 0.0), AppColors.moodForest, 0.8),
+          _blob(const Alignment(-0.6, -0.5), AppColors.moodStone, 0.6),
         ],
       ),
     );

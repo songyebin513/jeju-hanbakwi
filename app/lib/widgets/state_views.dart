@@ -96,14 +96,14 @@ class CenteredBody extends StatelessWidget {
 
 /// 카드를 화면 폭에 맞춰 1 · 2 · 3 열로 놓습니다. 한 줄씩 그리므로 가게가 많아도 보이는 줄만 만듭니다.
 class CardGrid extends StatelessWidget {
-  const CardGrid({super.key, required this.count, required this.itemBuilder, this.gap = 16, this.maxWidth = 1100});
+  const CardGrid({super.key, required this.count, required this.itemBuilder, this.gap = 16, this.maxWidth = 1200});
   final int count;
   final double maxWidth; // 위쪽 CenteredBody 와 같은 폭으로 가운데 모읍니다
   final IndexedWidgetBuilder itemBuilder;
   final double gap;
 
-  /// 폭에 따른 열 수 (웹의 sm:grid-cols-2 xl:grid-cols-3 과 비슷하게)
-  static int columnsFor(double width) => width >= 1000 ? 3 : (width >= 600 ? 2 : 1);
+  /// 폭에 따른 열 수 (웹의 grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 와 같게)
+  static int columnsFor(double width) => width >= 1000 ? 4 : (width >= 700 ? 3 : 2);
 
   @override
   Widget build(BuildContext context) {

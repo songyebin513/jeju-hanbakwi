@@ -11,6 +11,7 @@ import '../widgets/area_map.dart';
 import '../widgets/choice_chips.dart';
 import '../widgets/hero_panel.dart';
 import '../widgets/place_card.dart';
+import '../widgets/section_heading.dart';
 import '../widgets/state_views.dart';
 
 /// 실제 가게 목록 화면: [머리 판(제목 · 출처 · 검색)] → [종류 칩] [지역 칩] → [지역 지도] → [개수] → [가게 카드] → [더 보기]
@@ -81,6 +82,8 @@ class _PlacesScreenState extends State<PlacesScreen> {
                         query: place.q,
                         onQuery: place.setQuery,
                       ),
+                      const SizedBox(height: 48),
+                      const SectionHeading(title: HomeText.searchTitle, lead: HomeText.searchLead),
                       const SizedBox(height: 20),
                       ChoiceChipRow(
                         label: PlaceText.categoryLabel,
@@ -96,6 +99,8 @@ class _PlacesScreenState extends State<PlacesScreen> {
                         value: place.area,
                         onChanged: place.setArea,
                       ),
+                      const SizedBox(height: 48),
+                      const SectionHeading(title: HomeText.mapTitle, lead: HomeText.mapLead),
                       const SizedBox(height: 20),
                       // 지역 아래 지도(개략도): 지역마다 가게 수, 누르면 지역 칩과 같이 그 지역으로 거릅니다
                       AreaMap(
@@ -103,7 +108,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
                         area: place.area,
                         onSelect: place.setArea,
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 48),
                       if (place.status == LoadStatus.loading)
                         const LoadingView(message: PlaceText.loading),
                       if (place.status == LoadStatus.error)
@@ -122,34 +127,15 @@ class _PlacesScreenState extends State<PlacesScreen> {
                           actionLabel: PlaceText.reset,
                           onAction: place.reset,
                         ),
-                      if (ready)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: Wrap(
-                            alignment: WrapAlignment.spaceBetween,
-                            crossAxisAlignment: WrapCrossAlignment.end,
-                            spacing: 12,
-                            children: [
-                              Text(
-                                PlaceText.count(place.total),
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              Text(
-                                PlaceText.shown(
-                                  place.items.length,
-                                  place.total,
-                                ),
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  color: AppColors.muted,
-                                ),
-                              ),
-                            ],
-                          ),
+                      if (ready) ...[
+                        SectionHeading(title: HomeText.listTitle, sup: PlaceText.count(place.total)),
+                        const SizedBox(height: 8),
+                        Text(
+                          PlaceText.shown(place.items.length, place.total),
+                          style: const TextStyle(fontSize: 13, color: AppColors.muted),
                         ),
+                        const SizedBox(height: 20),
+                      ],
                     ],
                   ),
                 ),

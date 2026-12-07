@@ -6,7 +6,6 @@ import '../models/place.dart';
 
 import '../places.dart';
 import '../theme.dart';
-import 'hero_panel.dart';
 import 'kind_style.dart';
 import 'photo_view.dart';
 import 'place_sheet.dart';
@@ -26,194 +25,161 @@ class PlaceCard extends StatelessWidget {
     final icon = categoryIcon(place.category);
     final photo = place.photo;
 
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => showPlaceSheet(context, place, api),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (photo != null) ...[
-              SizedBox(
-                height: 160,
-                child: NetworkPhoto(
-                  photo: photo,
-                  fallback: Container(color: style.panel),
-                ),
+    // 웹 카드처럼 테두리 상자 없이: [그림 판] → 종류 — 지역 → 이름 → 업종 → 한 줄 소개 → 주소 → 아래 가는 줄
+    return InkWell(
+      onTap: () => showPlaceSheet(context, place, api),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (photo != null) ...[
+            AspectRatio(
+              aspectRatio: 3 / 2,
+              child: NetworkPhoto(
+                photo: photo,
+                fallback: Container(color: style.panel),
               ),
-              // 라이선스가 요구하는 표시: 찍은 사람 · 라이선스 · 원본 링크
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 6,
-                ),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: AppColors.line)),
-                ),
-                child: PhotoCredit(
-                  photo: photo,
-                  label: PlaceText.photoCredit,
-                  sourceLabel: PlaceText.photoSource,
-                ),
+            ),
+            // 라이선스가 요구하는 표시: 찍은 사람 · 라이선스 · 원본 링크
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: PhotoCredit(
+                photo: photo,
+                label: PlaceText.photoCredit,
+                sourceLabel: PlaceText.photoSource,
               ),
-            ] else
-              // 장식용 그림 판: 화면 읽기 프로그램은 건너뜁니다 (종류는 아래 글자로 읽힘)
-              ExcludeSemantics(
+            ),
+          ] else
+            // 장식용 그림 판: 화면 읽기 프로그램은 건너뜁니다 (종류는 아래 글자로 읽힘)
+            ExcludeSemantics(
+              child: AspectRatio(
+                aspectRatio: 3 / 2,
                 child: Container(
-                  height: 96,
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: const Alignment(-0.4, -0.3),
-                      radius: 1.2,
-                      colors: [
-                        style.panel,
-                        Color.lerp(style.panel, AppColors.surface, 0.6)!,
-                      ],
-                    ),
-                  ),
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  color: style.panel,
+                  padding: const EdgeInsets.all(12),
                   child: Stack(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            style.word,
-                            style: serifKicker.copyWith(
-                              fontSize: 18,
-                              color: style.ink.withValues(alpha: 0.8),
-                            ),
+                      Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(
+                          style.word,
+                          style: serifKicker.copyWith(
+                            fontSize: 16,
+                            color: style.ink.withValues(alpha: 0.7),
                           ),
-                          Transform.rotate(
-                            angle: -0.1,
-                            child: Icon(icon, size: 44, color: style.ink),
-                          ),
-                        ],
+                        ),
                       ),
-                      // 웹 카드처럼 크림 바탕 이름표: 노란 기념품샵 판에서도 보이게
-                      const Positioned(
-                        left: 0,
-                        bottom: 8,
-                        child: Sticker(
-                          text: PlaceText.noPhoto,
-                          fontSize: 10,
-                          color: AppColors.sand,
+                      Center(
+                        child: Icon(
+                          icon,
+                          size: 44,
+                          color: style.ink.withValues(alpha: 0.6),
+                        ),
+                      ),
+                      Align(
+                        alignment: Alignment.bottomLeft,
+                        child: Text(
+                          PlaceText.noPhoto,
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: style.ink.withValues(alpha: 0.75),
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-              ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.circular(AppRadius.pill),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(icon, size: 13, color: AppColors.sand),
-                              const SizedBox(width: 4),
-                              Text(
-                                place.category,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.sand,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Text(
-                          place.area,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                        // 챗봇이 기준점(관광지 · 내 위치)에서 거리를 잰 경우에만
-                        if (place.distanceKm != null)
-                          Text(
-                            formatDistance(place.distanceKm!),
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      place.name,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    if (place.kakaoCategory.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        place.kakaoCategory,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                    ],
-                    if (place.details?.oneLiner.isNotEmpty ?? false) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        place.details!.oneLiner,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 2),
-                          child: Icon(
-                            Icons.place_outlined,
-                            size: 15,
-                            color: AppColors.muted,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Expanded(
-                          child: Text(
-                            shortAddress(place.address),
-                            style: const TextStyle(fontSize: 14),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                 ),
               ),
             ),
-          ],
-        ),
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.only(top: 12, bottom: 20),
+              decoration: const BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppColors.line)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    children: [
+                      Text(
+                        place.category,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          letterSpacing: 0.6,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      const Text(
+                        '—',
+                        style: TextStyle(fontSize: 11, color: AppColors.muted),
+                      ),
+                      Text(
+                        place.area,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          letterSpacing: 0.6,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                      // 챗봇이 기준점(관광지 · 내 위치)에서 거리를 잰 경우에만
+                      if (place.distanceKm != null)
+                        Text(
+                          formatDistance(place.distanceKm!),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    place.name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                      letterSpacing: -0.3,
+                    ),
+                  ),
+                  if (place.kakaoCategory.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      place.kakaoCategory,
+                      style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                    ),
+                  ],
+                  if (place.details?.oneLiner.isNotEmpty ?? false) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      place.details!.oneLiner,
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                  ],
+                  const SizedBox(height: 8),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Padding(
+                        padding: EdgeInsets.only(top: 1),
+                        child: Icon(Icons.place_outlined, size: 13, color: AppColors.muted),
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          shortAddress(place.address),
+                          style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

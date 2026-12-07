@@ -4,6 +4,15 @@ class Brand {
   static const String tagline = '제주 소품샵 · 기념품샵 · 공방 · 전시';
 }
 
+/// 첫 화면 구역 제목 (웹의 HOME_TEXT 와 같은 글)
+class HomeText {
+  static const String searchTitle = 'SEARCH & FILTER';
+  static const String searchLead = '이름 · 종류 · 지역으로 골라 보기';
+  static const String mapTitle = 'JEJU MAP';
+  static const String mapLead = 'Find the places that match your taste.';
+  static const String listTitle = 'ALL PLACES';
+}
+
 /// 실제 가게 목록 화면의 문구
 class PlaceText {
   // 메인 카피: "제주를 찾고, 내 분위기를 찾자" (영문 그대로 크게 씁니다)

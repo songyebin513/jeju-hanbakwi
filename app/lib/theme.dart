@@ -108,7 +108,7 @@ ThemeData buildTheme() {
       ),
     ),
     chipTheme: const ChipThemeData(
-      shape: StadiumBorder(side: BorderSide(color: AppColors.line)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero, side: BorderSide(color: AppColors.line)), // 웹 칩처럼 각지게
       backgroundColor: AppColors.surface,
       selectedColor: AppColors.primary, // 웹처럼 고른 칩은 파랑
       // 칩 글자 스타일에는 글꼴과 크기를 꼭 함께 적습니다.
