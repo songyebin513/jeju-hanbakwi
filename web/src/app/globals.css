@@ -33,6 +33,12 @@
   --color-mood-canola: #f8d24a; /* 기념품샵 카드 (레몬 노랑) */
   --color-mood-canola-ink: #12324a;
 
+  /* 가게 목록(ALL PLACES) 카드 판: 번짐 없는 단색. 값은 EXPLORE 판 가운데 색(오렌지 · 레몬 · 살구 · 하늘)과 같게 */
+  --color-vivid-orange: #f58a1f;
+  --color-vivid-lemon: #f8d24a;
+  --color-vivid-peach: #fcc994;
+  --color-vivid-sky: #a8d2f2;
+
   /* 지도 동그라미는 귤 모양: 진한 주황 + 초록 꼭지·잎 */
   --color-citrus: #e0640a;
   --color-citrus-dark: #bf5206; /* 귤 테두리 · 호버 */
@@ -51,7 +57,7 @@
   --font-display: var(--font-grotesk), "Helvetica Neue", Arial, "Pretendard Variable", Pretendard, sans-serif;
 }
 
-/* 오라: 색 판 가운데는 진하고 가장자리는 바탕빛으로 번지게. EXPLORE 판 · 추천 판에 씁니다 */
+/* 오라: 색 판 가운데는 진하고 가장자리는 바탕빛으로 번지게. EXPLORE 판 · 추천 판에 씁니다 (ALL PLACES 가게 카드 판은 선명한 단색 vivid 토큰) */
 .aura {
   background-image: radial-gradient(
     ellipse at 50% 55%,
