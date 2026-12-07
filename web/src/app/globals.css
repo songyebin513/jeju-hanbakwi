@@ -33,11 +33,11 @@
   --color-mood-canola: #f8d24a; /* 기념품샵 카드 (레몬 노랑) */
   --color-mood-canola-ink: #12324a;
 
-  /* 가게 목록(ALL PLACES) 카드 판: 파스텔 · 번짐 없이 진한 단색 (귤 메달 사진에서 가져온 오렌지 · 레몬 · 청록 파랑 · 하늘색) */
-  --color-vivid-orange: #f7861a;
-  --color-vivid-lemon: #fbc90f;
-  --color-vivid-cyan: #2a9fd8;
-  --color-vivid-sky: #7fc3f2;
+  /* 가게 목록(ALL PLACES) 카드 판: 번짐 없는 단색. 값은 EXPLORE 판 가운데 색(오렌지 · 레몬 · 살구 · 하늘)과 같게 */
+  --color-vivid-orange: #f58a1f;
+  --color-vivid-lemon: #f8d24a;
+  --color-vivid-peach: #fcc994;
+  --color-vivid-sky: #a8d2f2;
 
   /* 지도 동그라미는 귤 모양: 진한 주황 + 초록 꼭지·잎 */
   --color-citrus: #e0640a;

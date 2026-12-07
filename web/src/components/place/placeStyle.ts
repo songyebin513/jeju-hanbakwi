@@ -8,6 +8,6 @@ import type { PlaceCategory } from "@/lib/places";
 export const PLACE_STYLE: Record<PlaceCategory, { panel: string; ink: string; solid: string; solidInk: string; icon: LucideIcon; word: string }> = {
   소품샵: { panel: "bg-mood-tangerine", ink: "text-mood-tangerine-ink", solid: "bg-vivid-orange", solidInk: "text-ink", icon: ShoppingBag, word: "gift and lifestyle shop" },
   기념품샵: { panel: "bg-mood-canola", ink: "text-mood-canola-ink", solid: "bg-vivid-lemon", solidInk: "text-ink", icon: Gift, word: "souvenirs" },
-  공방: { panel: "bg-mood-forest", ink: "text-mood-forest-ink", solid: "bg-vivid-cyan", solidInk: "text-white", icon: Palette, word: "handmade" },
+  공방: { panel: "bg-mood-forest", ink: "text-mood-forest-ink", solid: "bg-vivid-peach", solidInk: "text-ink", icon: Palette, word: "handmade" },
   전시: { panel: "bg-mood-sea", ink: "text-mood-sea-ink", solid: "bg-vivid-sky", solidInk: "text-ink", icon: Frame, word: "gallery" },
 };
