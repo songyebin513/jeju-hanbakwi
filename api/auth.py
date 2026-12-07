@@ -6,7 +6,7 @@
 """
 
 import httpx
-from fastapi import Header, HTTPException
+from fastapi import Depends, Header, HTTPException
 
 from config import settings
 from schemas import User
@@ -41,4 +41,12 @@ def get_current_user(authorization: str | None = Header(default=None)) -> User:
     user = verify_token(authorization[7:].strip())
     if user is None:
         raise HTTPException(status_code=401, detail="로그인 정보가 올바르지 않거나 만료되었습니다.")
+    return user
+
+
+def get_admin_user(user: User = Depends(get_current_user)) -> User:
+    """관리자 전용 주소의 문지기. 로그인(401) → 이메일이 ADMIN_EMAILS 에 있는지(403).
+    이메일은 화면이 보낸 값이 아니라 Supabase 가 토큰으로 확인해 준 값입니다."""
+    if not user.email or user.email.lower() not in settings.admin_emails:
+        raise HTTPException(status_code=403, detail="관리자만 쓸 수 있어요.")
     return user

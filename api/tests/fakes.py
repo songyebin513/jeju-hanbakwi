@@ -112,6 +112,23 @@ class FakeRepo:
     def get_place(self, place_id):
         return next((p for p in self.places if p["id"] == place_id), None)
 
+    def create_place(self, row):
+        place = {"kakao_category": "", "address": "", "kakao_url": "", "photo": None, "details": None, "lat": None, "lng": None, **row}
+        self.places.append(place)
+        return place
+
+    def update_place(self, place_id, fields):
+        place = self.get_place(place_id)
+        if place is None:
+            return None
+        place.update({k: v for k, v in fields.items() if k != "updated_at"})
+        return place
+
+    def delete_place(self, place_id):
+        before = len(self.places)
+        self.places = [p for p in self.places if p["id"] != place_id]
+        return len(self.places) < before
+
     def count_chat_usage(self, user_id, since=None, free_only=False):
         return sum(
             1 for row in self.chat_usage

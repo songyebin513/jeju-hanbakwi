@@ -28,6 +28,9 @@ class Settings:
     # 기본 모델이 붐빌 때(503 · 429) 한 번 더 물어볼 가벼운 모델. 비우면 다시 묻지 않습니다.
     gemini_fallback_model = _env("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
 
+    # 관리자 이메일들(쉼표로 구분). 구글 로그인한 이메일이 여기 있어야 /admin 주소를 쓸 수 있습니다. 비우면 관리자가 없습니다.
+    admin_emails = [e.strip().lower() for e in _env("ADMIN_EMAILS").split(",") if e.strip()]
+
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
 

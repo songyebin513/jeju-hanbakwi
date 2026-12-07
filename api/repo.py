@@ -11,6 +11,7 @@
   list_place_areas(category, q) → 조건에 맞는 가게들의 area 목록 (지역 지도용)
   get_consent(user_id, version) · upsert_consent(...) → 개인정보 동의 (user_consents)
   delete_user(user_id) → 계정 삭제 (딸린 기록은 cascade 로 함께)
+  create_place(row) · update_place(place_id, fields) · delete_place(place_id) → 관리자의 가게 추가 · 고침 · 삭제
 """
 
 from functools import lru_cache
@@ -97,6 +98,21 @@ class SupabaseRepo:
     def get_place(self, place_id: str):
         result = self.db.table("places").select(self.PLACE_COLUMNS).eq("id", place_id).limit(1).execute()
         return result.data[0] if result.data else None
+
+    # ---------- 관리자: 가게 추가 · 고침 · 삭제 (routers/admin.py → services/admin_places.py) ----------
+
+    def create_place(self, row: dict):
+        """새 가게 한 줄을 넣고, 들어간 줄을 돌려줍니다."""
+        return self.db.table("places").insert(row).execute().data[0]
+
+    def update_place(self, place_id: str, fields: dict):
+        """보낸 칸만 고칩니다. 그 id 의 가게가 없으면 None."""
+        result = self.db.table("places").update(fields).eq("id", place_id).execute()
+        return result.data[0] if result.data else None
+
+    def delete_place(self, place_id: str) -> bool:
+        """지웠으면 True, 그런 가게가 없었으면 False."""
+        return bool(self.db.table("places").delete().eq("id", place_id).execute().data)
 
     # ---------- 챗봇 사용 기록 (chat_usage). 항상 user_id 조건을 붙입니다 ----------
 

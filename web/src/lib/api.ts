@@ -1,5 +1,6 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
+import type { PlacePayload } from "./admin";
 import type { ChatQuota, ChatReply, ChatRequest } from "./chat";
 import type { Consent } from "./consent";
 import { nearbyQuery, placesQuery, type NearbyList, type Place, type PlaceFilter, type PlacePage } from "./places";
@@ -89,6 +90,26 @@ export async function getAreaCounts(category: string, q: string): Promise<{ item
   if (q.trim()) params.set("q", q.trim());
   const text = params.toString();
   return request<{ items: AreaCount[]; total: number }>(`/places/areas${text ? `?${text}` : ""}`);
+}
+
+/**
+ * 관리자용 가게 목록 · 검색(관리자 로그인 필요). 공개 목록과 같은 조건(종류 · 지역 · 이름)에 쪽 크기만 20.
+ * 오류: 401 로그인 필요, 403 관리자가 아님.
+ */
+export function adminGetPlaces(token: string, filter: PlaceFilter, page: number): Promise<PlacePage> {
+  return request<PlacePage>(`/admin/places${placesQuery(filter, page, 20)}`, token);
+}
+
+/** 가게 추가(id 없음) 또는 고치기(id 있음). 오류: 403 관리자가 아님, 404 없는 가게, 422 허용하지 않는 값. */
+export function adminSavePlace(token: string, payload: PlacePayload, id?: string): Promise<Place> {
+  return id
+    ? request<Place>(`/admin/places/${encodeURIComponent(id)}`, token, payload, undefined, "PUT")
+    : request<Place>("/admin/places", token, payload);
+}
+
+/** 가게 삭제. 성공하면 204 (되돌릴 수 없음). */
+export function adminDeletePlace(token: string, id: string): Promise<void> {
+  return request<void>(`/admin/places/${encodeURIComponent(id)}`, token, undefined, undefined, "DELETE");
 }
 
 /** 로그인한 나. token 은 구글 로그인 뒤 Supabase 가 준 access_token 입니다. 틀리거나 만료됐으면 401 ApiError. */

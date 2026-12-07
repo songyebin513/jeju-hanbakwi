@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routers import chat, me, places, spots, system
+from routers import admin, chat, me, places, spots, system
 
 app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
 
@@ -34,3 +34,4 @@ app.include_router(spots.router)    # /meta, /spots
 app.include_router(places.router)   # /places (카카오맵에서 모은 실제 가게)
 app.include_router(chat.router)     # /chat (가게 추천 챗봇)
 app.include_router(me.router)       # /me (로그인 필요)
+app.include_router(admin.router)    # /admin (관리자만: 가게 추가 · 고침 · 삭제)

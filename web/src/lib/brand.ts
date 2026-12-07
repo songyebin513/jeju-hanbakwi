@@ -144,6 +144,51 @@ export const CONSENT_TEXT = {
   docVersion: (version: string) => `문서 버전 ${version}`,
 };
 
+// 관리자 화면(/admin) 문구
+export const ADMIN_TEXT = {
+  title: "가게 관리",
+  description: "가게를 찾고, 새로 넣고, 고치고, 지울 수 있어요. 저장하면 바로 첫 화면에 반영돼요.",
+  login: "관리자 계정으로 로그인해 주세요.",
+  forbidden: "관리자만 쓸 수 있는 화면이에요.",
+  searchPlaceholder: "가게 이름 찾기",
+  add: "가게 추가",
+  edit: "고치기",
+  remove: "삭제",
+  count: (total: number) => `${total.toLocaleString("ko-KR")}곳`,
+  empty: "조건에 맞는 가게가 없어요.",
+  loading: "불러오는 중이에요...",
+  errorTitle: "가게를 불러오지 못했어요",
+  retry: "다시 시도",
+  prev: "이전",
+  next: "다음",
+  pageOf: (page: number, pages: number) => `${page} / ${pages}쪽`,
+  formAdd: "새 가게 추가",
+  formEdit: "가게 고치기",
+  save: "저장",
+  saving: "저장하는 중...",
+  cancel: "취소",
+  saveFailed: "저장 실패",
+  deleteTitle: (name: string) => `"${name}" 을(를) 삭제할까요?`,
+  deleteBody: "삭제하면 되돌릴 수 없어요.",
+  deleteConfirm: "삭제하기",
+  deleting: "지우는 중...",
+  deleteFailed: "삭제 실패",
+  fields: {
+    name: "가게 이름",
+    category: "종류",
+    area: "지역",
+    address: "주소",
+    kakao_url: "카카오맵 주소",
+    lat: "위도",
+    lng: "경도",
+    one_liner: "한 줄 소개",
+    atmosphere: "어떤 곳?",
+    stay: "머무는 시간",
+    tip: "알고 가면 좋아요",
+    note: "확인하지 못한 점",
+  },
+};
+
 // 계정 삭제 문구
 export const DELETE_TEXT = {
   button: "계정 삭제",

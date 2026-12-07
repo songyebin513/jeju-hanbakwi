@@ -83,6 +83,20 @@ class Place(BaseModel):
     lng: float | None = None  # 경도
 
 
+class PlaceInput(BaseModel):
+    """관리자가 가게를 추가 · 고칠 때 보내는 칸 (POST · PUT /admin/places). id · photo 는 받지 않습니다.
+    category 는 4가지, area 는 services/place_areas.PLACE_AREAS 13가지만 허용합니다(서비스에서 확인)."""
+    name: str = Field(min_length=1, max_length=100)
+    category: Literal["소품샵", "기념품샵", "공방", "전시"]
+    area: str = Field(min_length=1, max_length=30)
+    kakao_category: str = Field("", max_length=100)
+    address: str = Field("", max_length=200)
+    kakao_url: str = Field("", max_length=300)
+    lat: float | None = Field(None, ge=-90, le=90)
+    lng: float | None = Field(None, ge=-180, le=180)
+    details: PlaceDetails | None = None
+
+
 class NearbyPlace(Place):
     distance_km: float | None = None  # 기준점에서 직선 거리 (기준점이 없으면 None)
 
