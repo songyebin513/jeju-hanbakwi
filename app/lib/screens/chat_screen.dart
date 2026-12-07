@@ -134,18 +134,15 @@ class _ChatScreenState extends State<ChatScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(AppRadius.hero)),
-          child: const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(ChatText.title, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: AppColors.sand)),
-              SizedBox(height: 6),
-              Text(ChatText.description, style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.sand)),
-            ],
-          ),
+        // 웹처럼 박스 없이: 아주 큰 남색 제목 → 설명 → 가는 줄
+        const Text(
+          ChatText.title,
+          style: TextStyle(fontSize: 40, height: 1.1, fontWeight: FontWeight.w500, letterSpacing: -1, color: AppColors.ink),
         ),
+        const SizedBox(height: 12),
+        const Text(ChatText.description, style: TextStyle(fontSize: 16, height: 1.6, color: AppColors.muted)),
+        const SizedBox(height: 20),
+        const Divider(height: 1, color: AppColors.line),
         const SizedBox(height: 16),
         _botBubble(const Text(ChatText.greeting, style: TextStyle(height: 1.6))),
         // 로그인 직후 동의 안 한 사람: 동의 체크 화면
@@ -164,7 +161,7 @@ class _ChatScreenState extends State<ChatScreen> {
             runSpacing: 8,
             children: [
               for (final example in ChatText.examples)
-                ActionChip(label: Text(example), onPressed: signedIn ? () => _submit(example) : null),
+                _exampleChip(example),
             ],
           ),
         ],
@@ -283,6 +280,25 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  // 예시 질문: 웹처럼 각진 옅은 칸에 흐린 글씨 (로그인 전에는 눌리지 않음)
+  Widget _exampleChip(String text) => InkWell(
+    onTap: signedIn ? () => _submit(text) : null,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(color: AppColors.surface, border: Border.all(color: AppColors.line)),
+      child: Text(text, style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+    ),
+  );
+
+  // 웹의 어두운 남색 네모 버튼 (보내기 · 로그인)
+  static final ButtonStyle _inkButton = FilledButton.styleFrom(
+    backgroundColor: AppColors.ink,
+    foregroundColor: AppColors.sand,
+    disabledBackgroundColor: AppColors.muted.withValues(alpha: 0.7),
+    disabledForegroundColor: AppColors.sand,
+    shape: const RoundedRectangleBorder(),
+  );
+
   Widget _nearChip(ChatNear near) => Tooltip(
     message: ChatText.distanceNote,
     child: Container(
@@ -383,6 +399,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             const SizedBox(width: 8),
             FilledButton.icon(
+              style: _inkButton,
               onPressed: auth.signIn,
               icon: const Icon(Icons.login, size: 16),
               label: const Text(ChatText.signIn),
@@ -469,6 +486,10 @@ class _ChatScreenState extends State<ChatScreen> {
                 textInputAction: TextInputAction.send,
                 onSubmitted: _submit,
                 decoration: const InputDecoration(
+                  border: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: AppColors.line)),
+                  enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: AppColors.line)),
+                  focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide(color: AppColors.primary, width: 2)),
+                  fillColor: AppColors.surface,
                   hintText: ChatText.placeholder,
                   labelText: ChatText.inputLabel,
                   floatingLabelBehavior: FloatingLabelBehavior.never,
@@ -481,6 +502,7 @@ class _ChatScreenState extends State<ChatScreen> {
               IconButton(tooltip: ChatText.reset, onPressed: chat.reset, icon: const Icon(Icons.restart_alt)),
             const SizedBox(width: 4),
             FilledButton.icon(
+              style: _inkButton,
               onPressed: chat.sending || input.text.trim().isEmpty ? null : () => _submit(input.text),
               icon: const Icon(Icons.send, size: 16),
               label: const Text(ChatText.send),
