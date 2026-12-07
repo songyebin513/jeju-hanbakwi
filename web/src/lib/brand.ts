@@ -75,8 +75,6 @@ export const NAV_TEXT = {
 
 export const HOME_TEXT = {
   heroScript: "Jeju",
-  heroIndex: ["01", "02", "03"],
-  heroSlide: (n: number) => `${n}번째 그림 보기`,
   exploreTitle: "EXPLORE JEJU",
   exploreLead: "제주에서 만날 수 있는 공간",
   exploreMore: "VIEW ALL",

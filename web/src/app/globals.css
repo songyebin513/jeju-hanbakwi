@@ -56,30 +56,13 @@
   );
 }
 
-/* 첫 화면 머리 그림: 노랑 · 코랄 · 살구 · 분홍 · 하늘이 섞인 큰 오라 (색 값은 위 토큰만 씁니다).
-   1 은 예전 첫 화면 그림 그대로, 2 · 3 은 같은 색으로 자리만 바꾼 것 (01 · 02 · 03 으로 바꿔 봄) */
-.aura-hero-1 {
-  background:
-    radial-gradient(circle at 30% 40%, var(--color-mood-canola) 0%, transparent 45%),
-    radial-gradient(circle at 55% 60%, var(--color-mood-forest) 0%, transparent 45%),
-    radial-gradient(circle at 75% 35%, var(--color-mood-stone) 0%, transparent 40%),
-    radial-gradient(circle at 60% 80%, var(--color-mood-tangerine) 0%, transparent 40%),
-    var(--color-mood-sea);
-}
-.aura-hero-2 {
+/* 첫 화면 머리 그림: 노랑 · 코랄 · 살구 · 분홍 · 하늘이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
+.aura-hero {
   background:
     radial-gradient(circle at 70% 30%, var(--color-mood-tangerine) 0%, transparent 45%),
     radial-gradient(circle at 35% 65%, var(--color-mood-canola) 0%, transparent 45%),
     radial-gradient(circle at 20% 25%, var(--color-mood-stone) 0%, transparent 40%),
     radial-gradient(circle at 80% 80%, var(--color-mood-forest) 0%, transparent 40%),
-    var(--color-mood-sea);
-}
-.aura-hero-3 {
-  background:
-    radial-gradient(circle at 50% 30%, var(--color-mood-forest) 0%, transparent 45%),
-    radial-gradient(circle at 25% 75%, var(--color-mood-tangerine) 0%, transparent 45%),
-    radial-gradient(circle at 80% 60%, var(--color-mood-canola) 0%, transparent 40%),
-    radial-gradient(circle at 70% 15%, var(--color-mood-stone) 0%, transparent 35%),
     var(--color-mood-sea);
 }
 
