@@ -33,6 +33,11 @@
   --color-mood-canola: #f8d24a; /* 기념품샵 카드 (레몬 노랑) */
   --color-mood-canola-ink: #12324a;
 
+  /* 지도 동그라미는 귤 모양: 진한 주황 + 초록 꼭지·잎 */
+  --color-citrus: #e0640a;
+  --color-citrus-dark: #bf5206; /* 귤 테두리 · 호버 */
+  --color-leaf: #3f8f4a;
+
   /* 각진 판, 얇은 줄. 버튼·칩도 둥글리지 않고 얇은 테두리만. */
   --radius-card: 0px;
   --radius-hero: 0px; /* 머리 칸 · 옆 시트처럼 넓은 판 */

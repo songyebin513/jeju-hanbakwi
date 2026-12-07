@@ -107,15 +107,18 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
               )}
               <span
                 aria-hidden="true"
-                className={`relative flex flex-col items-center justify-center rounded-full border leading-none shadow-[0_1px_8px_rgba(23,23,23,0.06)] transition-colors ${
+                className={`relative flex flex-col items-center justify-center rounded-[50%_50%_46%_46%/54%_54%_46%_46%] border leading-none shadow-[0_1px_8px_rgba(23,23,23,0.06)] transition-colors ${
                   active
-                    ? "border-surface bg-sticker text-sticker-ink"
+                    ? "border-surface bg-primary text-sand"
                     : count > 0
-                      ? "border-white bg-white text-primary group-hover:bg-tile"
+                      ? "border-citrus-dark bg-citrus text-white group-hover:bg-citrus-dark"
                       : "border-surface bg-surface/80 text-muted"
                 }`}
                 style={{ width: size, height: size }}
               >
+                {/* 귤 꼭지와 잎 */}
+                <span className="absolute -top-1.5 left-1/2 h-2 w-[3px] -translate-x-1/2 rounded-sm bg-leaf" />
+                <span className="absolute -top-2 left-1/2 ml-[2px] h-[7px] w-3 -rotate-12 rounded-[100%_0_100%_0] bg-leaf" />
                 <span className="font-display text-base font-medium">{ready ? count : "·"}</span>
                 <span className="mt-0.5 whitespace-nowrap text-[10px] font-semibold">{spot.short}</span>
               </span>
