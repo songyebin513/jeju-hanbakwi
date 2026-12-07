@@ -1,7 +1,8 @@
 // 첫 화면 머리: 아주 큰 흰색 영문 제목(FIND YOUR / JEJU, / FIND YOUR / VIBE 네 줄)이 오른쪽 큰 그림 위로 걸쳐 겹치는 비대칭 배치.
 // "FIND YOUR JEJU," 는 산세리프 대문자, 마지막 단어(VIBE)만 기울인 세리프.
-// 그림은 사진 대신 예전 첫 화면의 큰 오라(감귤 · 유채 · 연초록 · 바다색이 번지는 색 그림, globals.css 의 .aura-hero) 한 장입니다.
+// 그림은 사진 대신 직접 그린 제주 일러스트(성산일출봉 · 비양도 · 해 · 물결, HeroIllustration.tsx) 한 장입니다.
 import { HOME_TEXT, PLACE_TEXT } from "@/lib/brand";
+import { HeroIllustration } from "./HeroIllustration";
 
 export function HomeHero() {
   // "FIND YOUR JEJU, FIND YOUR VIBE" → ["FIND YOUR JEJU,", "FIND YOUR VIBE"] → 각 줄의 마지막 단어는 다음 줄로 (항상 네 줄)
@@ -9,12 +10,12 @@ export function HomeHero() {
 
   return (
     <section className="relative pt-2 md:pt-6">
-      {/* 오른쪽 큰 오라 그림 (글자 없는 장식) */}
+      {/* 오른쪽 큰 일러스트 (글자 없는 장식) */}
       <div
         aria-hidden="true"
         className="relative -mr-5 ml-auto aspect-[4/5] w-[72%] overflow-hidden sm:aspect-[5/4] md:-mr-10 md:aspect-auto md:h-[min(64vw,64rem)] md:w-[66%]"
       >
-        <div className="aura-hero absolute inset-0" />
+        <HeroIllustration />
         <span className="absolute bottom-[5%] right-[6%] font-serif text-6xl italic text-white/90 md:text-9xl">
           {HOME_TEXT.heroScript}
         </span>
