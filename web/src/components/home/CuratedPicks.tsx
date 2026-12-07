@@ -64,7 +64,7 @@ export function CuratedPicks({ status, picks, onOpen, onRetry }: Props) {
             return (
               <li key={place.id} className={`${LAYOUT[i % LAYOUT.length]} ${i % 2 === 1 ? "mt-10 md:mt-0" : ""}`}>
                 <button type="button" onClick={() => onOpen(place)} className="group block w-full text-left">
-                  <div className={`relative aspect-[3/4] overflow-hidden ${RATIO[i % RATIO.length]} ${style.panel} ${style.ink}`}>
+                  <div className={`aura relative aspect-[3/4] overflow-hidden ${RATIO[i % RATIO.length]} ${style.panel} ${style.ink}`}>
                     {place.photo ? (
                       <Image
                         src={place.photo.src}

@@ -45,7 +45,7 @@ export function ExploreJeju({ counts, onPick, onAll }: Props) {
               aria-label={HOME_TEXT.exploreGo(item.category)}
               className={`group relative w-[72%] shrink-0 snap-start text-left md:w-auto ${OFFSET[i]}`}
             >
-              <div aria-hidden="true" className={`relative aspect-[4/5] overflow-hidden ${style.panel} ${style.ink}`}>
+              <div aria-hidden="true" className={`aura relative aspect-[4/5] overflow-hidden ${style.panel} ${style.ink}`}>
                 <span className="absolute left-5 top-5 font-serif text-3xl italic opacity-70 md:text-4xl">{style.word}</span>
                 <Icon
                   size={150}
