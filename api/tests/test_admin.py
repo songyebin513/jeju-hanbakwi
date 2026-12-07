@@ -61,6 +61,9 @@ def test_admin_create_then_public_sees_it(client):
     {"name": ""},                    # 빈 이름
     {"name": "   "},                 # 공백만
     {"lat": 120},                    # 위도 범위 밖
+    {"lat": 37.5, "lng": 127.0},     # 서울(제주 밖)
+    {"lat": 33.4, "lng": 129.0},     # 경도가 제주 밖
+    {"lat": 33.4},                   # 위도만 있음
 ])
 def test_admin_create_rejects_bad_values(client, repo, change):
     before = len(repo.places)
@@ -111,3 +114,14 @@ def test_unhide_brings_it_back(client):
 def test_hide_unknown_place_is_404_and_delete_is_gone(client):
     assert client.put("/admin/places/nope/hidden", json={"hidden": True}).status_code == 404
     assert client.delete("/admin/places/101").status_code == 405   # 진짜 삭제 주소는 없습니다
+
+
+@pytest.mark.usefixtures("admin")
+def test_outside_jeju_message_and_edge_points_inside(client):
+    response = client.post("/admin/places", json={**NEW, "lat": 37.5, "lng": 127.0})
+    assert response.status_code == 422 and "제주 밖" in response.json()["detail"]
+    assert client.put("/admin/places/101", json={**NEW, "lat": 37.5, "lng": 127.0}).status_code == 422
+    # 제주 안(마라도 · 우도 · 추자도 근처)은 통과, 좌표를 비우는 것도 통과
+    for lat, lng in [(33.114, 126.267), (33.505, 126.953), (33.95, 126.30)]:
+        assert client.post("/admin/places", json={**NEW, "lat": lat, "lng": lng}).status_code == 201
+    assert client.post("/admin/places", json=NEW).status_code == 201

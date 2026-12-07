@@ -24,7 +24,9 @@ describe("validateForm", () => {
   });
   it("좌표는 둘 다 있거나 둘 다 없어야 하고 범위 안이어야 한다", () => {
     expect(validateForm({ ...EMPTY_FORM, name: "a", lat: "33" })).toContain("둘 다");
-    expect(validateForm({ ...EMPTY_FORM, name: "a", lat: "120", lng: "126" })).toContain("위도");
+    expect(validateForm({ ...EMPTY_FORM, name: "a", lat: "120", lng: "126" })).toContain("제주 밖");
+    expect(validateForm({ ...EMPTY_FORM, name: "a", lat: "37.5", lng: "127" })).toContain("제주 밖"); // 서울
+    expect(validateForm({ ...EMPTY_FORM, name: "a", lat: "33.114", lng: "126.267" })).toBe(""); // 마라도
     expect(validateForm({ ...EMPTY_FORM, name: "a", lat: "abc", lng: "126" })).toContain("위도");
     expect(validateForm({ ...EMPTY_FORM, name: "a", lat: "33.4", lng: "126.5" })).toBe("");
   });

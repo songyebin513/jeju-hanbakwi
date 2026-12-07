@@ -11,6 +11,13 @@ from schemas import PlaceInput
 from services.place_areas import PLACE_AREAS
 
 
+# 제주도와 딸린 섬(우도 · 마라도 · 추자도)이 들어가는 넉넉한 사각형. 이 밖의 좌표는 오타로 보고 막습니다.
+# 웹의 JEJU_BOUNDS(lib/admin.ts)와 같은 값이어야 합니다.
+JEJU_LAT = (33.0, 34.0)
+JEJU_LNG = (126.0, 127.0)
+OUTSIDE_JEJU = "좌표가 제주 밖이에요. 위도 33.0~34.0, 경도 126.0~127.0 안의 값을 넣어 주세요."
+
+
 class NotFound(Exception):
     """그 id 의 가게가 없음"""
 
@@ -25,6 +32,11 @@ def _fields(data: PlaceInput) -> dict:
     name = data.name.strip()
     if not name:
         raise InvalidPlace("가게 이름을 입력해 주세요.")
+    if data.lat is not None and data.lng is not None:
+        if not (JEJU_LAT[0] <= data.lat <= JEJU_LAT[1] and JEJU_LNG[0] <= data.lng <= JEJU_LNG[1]):
+            raise InvalidPlace(OUTSIDE_JEJU)
+    elif data.lat is not None or data.lng is not None:
+        raise InvalidPlace("위도와 경도는 둘 다 넣거나 둘 다 비워 주세요.")
     row = data.model_dump()
     row["name"] = name
     return row

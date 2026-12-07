@@ -2,6 +2,9 @@
 // 관리자가 고치는 것은 가게의 이름 · 종류 · 지역 · 주소 · 좌표 · 분위기 요약뿐입니다(docs/api.md 의 /admin/places).
 import type { Place, PlaceCategory, PlaceDetails } from "./places";
 
+/** 제주도와 딸린 섬이 들어가는 넉넉한 사각형. 서버의 services/admin_places.py 와 같은 값입니다. */
+export const JEJU_BOUNDS = { lat: [33.0, 34.0], lng: [126.0, 127.0] } as const;
+
 /** 입력칸은 모두 글자로 다룹니다 (좌표도 글자로 받아 보낼 때 숫자로 바꿈) */
 export type PlaceForm = {
   name: string;
@@ -76,8 +79,15 @@ export function validateForm(form: PlaceForm): string {
   const lat = toNumber(form.lat);
   const lng = toNumber(form.lng);
   if ((lat === null) !== (lng === null)) return "위도와 경도는 둘 다 입력하거나 둘 다 비워 주세요.";
-  if (lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) return "위도는 -90 ~ 90 사이 숫자예요.";
-  if (lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180)) return "경도는 -180 ~ 180 사이 숫자예요.";
+  if (lat !== null && !Number.isFinite(lat)) return "위도는 숫자로 넣어 주세요.";
+  if (lng !== null && !Number.isFinite(lng)) return "경도는 숫자로 넣어 주세요.";
+  if (lat !== null && lng !== null) {
+    const [latMin, latMax] = JEJU_BOUNDS.lat;
+    const [lngMin, lngMax] = JEJU_BOUNDS.lng;
+    if (lat < latMin || lat > latMax || lng < lngMin || lng > lngMax) {
+      return `좌표가 제주 밖이에요. 위도 ${latMin}~${latMax}, 경도 ${lngMin}~${lngMax} 안의 값을 넣어 주세요.`;
+    }
+  }
   const url = form.kakao_url.trim();
   if (url && !/^https?:\/\//.test(url)) return "카카오맵 주소는 http:// 또는 https:// 로 시작해야 해요.";
   return "";
