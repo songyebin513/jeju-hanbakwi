@@ -6,32 +6,32 @@
   static: 클래스로 쓰지 않고 SVG 에서 var(--color-…) 로만 쓰는 색(PlaceArt 등)도 빠짐없이 내보내려고 붙였습니다.
 */
 @theme static {
-  /* 초록 포스터 느낌: 검정 바탕 + 밝은 이끼 초록 글자·강조 + 올리브 · 이끼 · 안개 초록 판 (배치는 에디토리얼) */
-  --color-primary: #b5d38f; /* 밝은 이끼 초록: 큰 제목, 주요 버튼, 고른 칩, 지도 숫자 */
-  --color-primary-dark: #d0e6b0; /* 버튼 호버 (더 짙은 초록) */
-  --color-secondary: #b5d38f; /* 링크, 포커스 테두리 */
-  --color-ink: #eef2e4; /* 본문 글자 (밝은 연초록 흰색) */
-  --color-muted: #9aa691; /* 보조 글자 (회초록) */
-  --color-line: #2c372e; /* 얇은 줄 (옅은 이끼) */
-  --color-sand: #0d110e; /* 페이지 바탕 (검정) · 밝은 초록 위 글자 */
-  --color-surface: #161c17; /* 카드 바탕 (밝은 연초록) */
-  --color-tile: #212a23; /* 칩·메뉴 호버 */
+  /* 초원 포스터 느낌: 검정 바탕 + 초원 초록 강조 + 연한 하늘색 · 세이지 판 + 올리브 · 이끼 · 안개 초록 판 (배치는 에디토리얼) */
+  --color-primary: #8cb56b; /* 초원 초록: 큰 제목, 주요 버튼, 고른 칩, 지도 숫자 */
+  --color-primary-dark: #a9cf8a; /* 버튼 호버 (더 짙은 초록) */
+  --color-secondary: #8cb56b; /* 링크, 포커스 테두리 */
+  --color-ink: #f1f5ee; /* 본문 글자 (밝은 연초록 흰색) */
+  --color-muted: #a3afa0; /* 보조 글자 (회초록) */
+  --color-line: #2a3329; /* 얇은 줄 (옅은 이끼) */
+  --color-sand: #0c0f0c; /* 페이지 바탕 (검정) · 밝은 초록 위 글자 */
+  --color-surface: #151a15; /* 카드 바탕 (밝은 연초록) */
+  --color-tile: #1f271f; /* 칩·메뉴 호버 */
 
-  /* 노랑 한 방울: 고른 지역 등 작은 강조 */
-  --color-sticker: #c9ce6a;
-  --color-sticker-ink: #1e2a20;
+  /* 노랑 한 방울: 고른 지역 등 작은 강조 (연한 하늘색) */
+  --color-sticker: #d3e0f0;
+  --color-sticker-ink: #1b2a1b;
 
   /* 종류별 판 색: 세이지 · 안개 · 올리브 · 중간 초록 판 + 짙은 초록 글자 */
-  --color-mood-sea: #b9cfc0; /* 전시 카드 · 지도 바다 (안개 초록) */
-  --color-mood-sea-ink: #1e2a20;
-  --color-mood-tangerine: #c8d8b8; /* 소품샵 카드 (연한 세이지) */
-  --color-mood-tangerine-ink: #1e2a20;
-  --color-mood-stone: #e4ebd3; /* 크림 초록 */
-  --color-mood-stone-ink: #1e2a20;
-  --color-mood-forest: #9fbf8a; /* 공방 카드 · 지도 섬 (중간 초록) */
-  --color-mood-forest-ink: #1e2a20;
-  --color-mood-canola: #d4d88a; /* 기념품샵 카드 (올리브 노랑) */
-  --color-mood-canola-ink: #1e2a20;
+  --color-mood-sea: #d3e0f0; /* 전시 카드 · 지도 바다 (연한 하늘색) */
+  --color-mood-sea-ink: #1b2a1b;
+  --color-mood-tangerine: #9ab278; /* 소품샵 카드 (연한 세이지) */
+  --color-mood-tangerine-ink: #1b2a1b;
+  --color-mood-stone: #e3ecd9; /* 크림 초록 */
+  --color-mood-stone-ink: #1b2a1b;
+  --color-mood-forest: #739c5f; /* 공방 카드 · 지도 섬 (초원 초록) */
+  --color-mood-forest-ink: #1b2a1b;
+  --color-mood-canola: #bcd49a; /* 기념품샵 카드 (연한 라임 초록) */
+  --color-mood-canola-ink: #1b2a1b;
 
   /* 각진 판, 얇은 줄. 버튼·칩도 둥글리지 않고 얇은 테두리만. */
   --radius-card: 0px;

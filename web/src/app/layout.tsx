@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: BRAND.description,
 };
 
-export const viewport: Viewport = { themeColor: "#0D110E" };
+export const viewport: Viewport = { themeColor: "#0C0F0C" };
 
 // 큰 영문 대문자 제목용 산세리프 + VIBE 같은 기울인 세리프. 빌드 때 받아 함께 내보내므로 화면에서 외부 글꼴 주소를 부르지 않습니다.
 const grotesk = Inter_Tight({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-grotesk" });
