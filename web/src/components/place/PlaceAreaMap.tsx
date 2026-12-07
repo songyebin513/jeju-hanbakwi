@@ -111,7 +111,7 @@ export function PlaceAreaMap({ category, q, area, onSelect }: Props) {
                   active
                     ? "border-surface bg-sticker text-sticker-ink"
                     : count > 0
-                      ? "border-surface bg-primary text-sand group-hover:bg-primary-dark"
+                      ? "border-white bg-white text-primary group-hover:bg-tile"
                       : "border-surface bg-surface/80 text-muted"
                 }`}
                 style={{ width: size, height: size }}
