@@ -51,7 +51,7 @@
   --font-display: var(--font-grotesk), "Helvetica Neue", Arial, "Pretendard Variable", Pretendard, sans-serif;
 }
 
-/* 오라: 색 판 가운데는 진하고 가장자리는 바탕빛으로 번지게. EXPLORE 판 · 추천 판에 씁니다 (ALL PLACES 가게 카드 판은 단색) */
+/* 오라: 색 판 가운데는 진하고 가장자리는 바탕빛으로 번지게. EXPLORE 판 · 추천 판에 씁니다 (ALL PLACES 가게 카드 판은 .card-sheen) */
 .aura {
   background-image: radial-gradient(
     ellipse at 50% 55%,
@@ -59,6 +59,11 @@
     transparent 35%,
     color-mix(in srgb, var(--color-surface) 85%, transparent) 100%
   );
+}
+
+/* 가게 카드 판 번짐: 왼쪽 위는 바탕색으로 하얗게 밝아지고 오른쪽 아래로 갈수록 판 색이 짙어져, 아래 EXPLORE · 추천 판의 번짐과 같은 결로 보이게. 파랑을 섞으면 주황 판이 탁해져서 흰 번짐만 씁니다 */
+.card-sheen {
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--color-sand) 80%, transparent) 0%, color-mix(in srgb, var(--color-sand) 25%, transparent) 45%, transparent 80%);
 }
 
 /* 첫 화면 머리 그림: 오렌지 · 레몬 · 살구 · 하늘이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
