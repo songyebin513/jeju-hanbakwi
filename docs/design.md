@@ -10,26 +10,26 @@
 
 ## 디자인 토큰
 
-분위기 (웹, 2026-12-07 리디자인): 배치는 미니멀 에디토리얼(넉넉한 여백 · 비대칭 · 얇은 구분선 · 둥근 카드와 그림자 없음), 색은 초록 포스터 느낌 — 흰 바탕, 초원 초록 제목·고른 칩·버튼, 세이지 · 안개 · 올리브 · 중간 초록 판(판 위 글자는 짙은 초록, 가장자리는 크림 초록으로 번지는 `.aura`), 짙은 초록빛 검정 본문.
-웹 첫 화면: HERO(아주 큰 초록 대문자 "FIND YOUR JEJU, FIND YOUR *VIBE*" 가 네 줄로 오른쪽 큰 색 그림(`.aura-hero-1~3`, 올리브 · 세이지 · 초록 · 안개 초록이 번짐) 위로 걸침) → EXPLORE JEJU → SEARCH & FILTER → JEJU MAP → CURATED PICKS → ALL PLACES.
+분위기 (웹, 2026-12-07 리디자인): 배치는 미니멀 에디토리얼(넉넉한 여백 · 비대칭 · 얇은 구분선 · 둥근 카드와 그림자 없음), 색은 초록 포스터 느낌 — 크림 바탕, 주황 빨강 제목·고른 칩·버튼, 하늘 · 주황 · 올리브 · 갈색 판(판 위 글자는 짙은 초록, 가장자리는 크림 초록으로 번지는 `.aura`), 짙은 올리브 검정 본문.
+웹 첫 화면: HERO(아주 큰 주황 빨강 대문자 "FIND YOUR JEJU, FIND YOUR *VIBE*" 가 네 줄로 오른쪽 큰 색 그림(`.aura-hero-1~3`, 주황 · 올리브 · 갈색 · 하늘색이 번짐) 위로 걸침) → EXPLORE JEJU → SEARCH & FILTER → JEJU MAP → CURATED PICKS → ALL PLACES.
 
 | 이름 | 값 | 쓰임 |
 |---|---|---|
-| primary | `#5B8A48` (초원 초록) | 큰 제목, 주요 버튼, 고른 칩, 지도 숫자 동그라미 |
-| primary-dark | `#46703A` | 버튼 호버 |
-| secondary | `#5B8A48` | 링크, 포커스 테두리 |
-| ink | `#121712` (짙은 초록빛 검정) | 본문 글자 |
-| muted | `#5F6B5E` (회초록) | 보조 글자 |
-| line | `#DFE6DC` (옅은 이끼) | 얇은 줄 · 테두리 |
-| sand | `#FCFDFB` (흰색) | 페이지 바탕, 초록 위 글자 |
-| surface | `#F3F6F0` (아주 연한 초록) | 카드 · 시트 바탕 |
-| tile | `#E7EEE3` | 칩·메뉴 호버 |
-| sticker / -ink | `#D3E0F0` / `#1B2A1B` | 연한 하늘색 한 방울: 고른 지역 |
-| mood-tangerine | `#9AB278` (세이지) | 소품샵 판 |
-| mood-canola | `#BCD49A` (연한 라임 초록) | 기념품샵 판 |
-| mood-forest | `#739C5F` (초원 초록) | 공방 판, 지도 섬 |
-| mood-sea | `#D3E0F0` (연한 하늘색) | 전시 판, 지도 바다 |
-| mood-stone | `#E3ECD9` (크림 초록) | 지도 섬 가장자리 |
+| primary | `#E65837` (주황 빨강) | 큰 제목, 주요 버튼, 고른 칩, 지도 숫자 동그라미 |
+| primary-dark | `#BF4527` | 버튼 호버 |
+| secondary | `#E65837` | 링크, 포커스 테두리 |
+| ink | `#1F2706` (짙은 올리브 검정) | 본문 글자 |
+| muted | `#6B362B` (갈색) | 보조 글자 |
+| line | `#E3DFB0` (진한 크림) | 얇은 줄 · 테두리 |
+| sand | `#FFFDE3` (크림) | 페이지 바탕, 주황 위 글자 |
+| surface | `#FFFFF0` (밝은 크림) | 카드 · 시트 바탕 |
+| tile | `#F1EEC4` | 칩·메뉴 호버 |
+| sticker / -ink | `#78ADCA` / `#1F2706` | 하늘색 한 방울: 고른 지역 |
+| mood-tangerine | `#E65837` (주황 빨강) | 소품샵 판 |
+| mood-canola | `#848D2C` (올리브, 글자 크림) | 기념품샵 판 |
+| mood-forest | `#6B362B` (갈색, 글자 크림) | 공방 판, 지도 섬 |
+| mood-sea | `#78ADCA` (하늘색) | 전시 판, 지도 바다 |
+| mood-stone | `#E8E4A8` (연한 크림 노랑) | 지도 섬 가장자리, 번짐 끝 |
 | 모서리 | 0px (카드 · 판 · 버튼 · 칩 모두) | 지도 동그라미만 원 |
 | 제목 글꼴 (display) | Inter Tight (구글 글꼴, 빌드 때 받음) → Helvetica Neue → Pretendard | 큰 영문 대문자 제목, 메뉴, 작은 대문자 이름표(`.eyebrow`) |
 | 장식 글꼴 (serif) | Instrument Serif 기울임 → Georgia | VIBE 같은 마지막 단어, 판 위 영문 낱말 |
