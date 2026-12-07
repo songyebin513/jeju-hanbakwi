@@ -347,7 +347,7 @@
 
 - `GET` 은 `/places` 와 같은 `category` · `area` · `q` · `page` · `size`(최대 100, 기본 20). 응답도 같은 PlaceList.
 - `POST` · `PUT` 몸: `name`(1~100자) · `category`(소품샵 · 기념품샵 · 공방 · 전시) · `area`(위 13곳) · `kakao_category` · `address` · `kakao_url` · `lat`/`lng`(없으면 null) · `details`(Place.details 모양 또는 null). `id` · `photo` 는 받지 않습니다.
-- 값이 허용 범위 밖이면 `422`.
+- 값이 허용 범위 밖이면 `422`. 좌표는 제주 안(위도 33.0~34.0 · 경도 126.0~127.0)만 받고, 위도와 경도는 둘 다 넣거나 둘 다 비워야 합니다.
 - **삭제하지 않고 숨깁니다.** `PUT /admin/places/{id}/hidden` 몸 `{ "hidden": true }` → 가게의 `hidden` 이 true 가 되어 공개 주소(`/places` · `/places/{id}` · `/places/areas` · `/places/nearby` · 챗봇)에서 빠집니다. `{ "hidden": false }` 로 다시 보이게 합니다. 관리자 응답(`AdminPlace`)에만 `hidden` 이 있고 공개 `Place` 에는 없습니다. 진짜 삭제 주소(`DELETE`)는 없습니다(`405`). 칸은 `supabase/migrations/011_place_hidden.sql`.
 
 ### 관리자 `/admin/users` (사용자 이용 정지 · 해제)
