@@ -32,16 +32,14 @@ export function PlaceCard({ place, onOpen }: { place: Place; onOpen: (place: Pla
         </figure>
       ) : (
         // 장식용 그림 판: 화면 읽기 프로그램은 건너뜁니다 (종류는 아래 글자로 읽힘)
-        <div aria-hidden="true" className={`relative aspect-[3/2] overflow-hidden ${style.panel} ${style.ink}`}>
-          {/* 바탕색 얇은 막 + 번짐(.card-sheen): 판 색을 파스텔톤으로 옅게 하고 번짐을 줌 */}
-          <span className="card-sheen absolute inset-0 bg-surface/30" />
+        <div aria-hidden="true" className={`relative aspect-[3/2] overflow-hidden ${style.solid} ${style.solidInk}`}>
           <span className="absolute left-3 right-3 top-2 font-serif text-base italic leading-tight opacity-70 md:left-4 md:right-4 md:top-3 md:text-xl">{style.word}</span>
           <Icon
             size={48}
             strokeWidth={0.75}
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-60 transition-transform duration-500 group-hover:scale-110"
           />
-          <span className="absolute bottom-2 left-3 text-[10px] text-ink/60 md:bottom-3 md:left-4">{PLACE_TEXT.noPhoto}</span>
+          <span className="absolute bottom-2 left-3 text-[10px] opacity-75 md:bottom-3 md:left-4">{PLACE_TEXT.noPhoto}</span>
         </div>
       )}
 
