@@ -4,7 +4,7 @@ import { LEGAL_NOTICE, LEGAL_VERSION, type LegalDoc } from "@/lib/legal";
 
 export function LegalDocument({ doc }: { doc: LegalDoc }) {
   return (
-    <article className="space-y-6 pb-8">
+    <article className="mx-auto max-w-3xl space-y-6 pb-8">
       <header className="space-y-3 border-b border-line pb-5 pt-2">
         <p role="note" className="rounded-card border border-line bg-sticker px-4 py-3 text-sm font-bold text-sticker-ink">
           {LEGAL_NOTICE}

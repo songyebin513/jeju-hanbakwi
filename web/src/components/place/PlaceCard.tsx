@@ -13,57 +13,55 @@ export function PlaceCard({ place, onOpen }: { place: Place; onOpen: (place: Pla
   const style = PLACE_STYLE[place.category] ?? PLACE_STYLE.소품샵; // 모르는 종류가 와도 화면이 죽지 않게
   const Icon = style.icon;
   return (
-    <button
-      type="button"
-      onClick={() => onOpen(place)}
-      className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface text-left transition-shadow hover:shadow-md"
-    >
+    <button type="button" onClick={() => onOpen(place)} className="group flex h-full flex-col text-left">
       {place.photo ? (
         <figure>
-          <div className={`relative h-40 ${style.panel}`}>
+          <div className={`relative aspect-[3/2] overflow-hidden ${style.panel}`}>
             <Image
               src={place.photo.src}
               alt={place.photo.alt}
               fill
-              sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
-              className="object-cover"
+              sizes="(min-width: 1280px) 25vw, (min-width: 640px) 45vw, 100vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
             />
           </div>
           {/* 라이선스가 요구하는 표시: 찍은 사람 · 라이선스 (원본 링크는 시트에) */}
-          <figcaption className="border-b border-line px-4 py-1.5 text-[11px] text-muted">
+          <figcaption className="pt-1 text-[10px] text-muted">
             {PLACE_TEXT.photoCredit}: {place.photo.credit} · {place.photo.license}
           </figcaption>
         </figure>
       ) : (
         // 장식용 그림 판: 화면 읽기 프로그램은 건너뜁니다 (종류는 아래 글자로 읽힘)
-        <div aria-hidden="true" className={`aura relative flex h-24 items-center justify-between px-4 ${style.panel} ${style.ink}`}>
-          <span className="font-serif text-lg italic opacity-80">{style.word}</span>
-          <Icon size={44} strokeWidth={1.5} className="-rotate-6" />
-          <span className="absolute bottom-2 left-4 rounded-sm bg-sand px-1.5 py-0.5 text-[10px] font-black text-ink">
-            {PLACE_TEXT.noPhoto}
-          </span>
+        <div aria-hidden="true" className={`relative aspect-[3/2] overflow-hidden ${style.panel} ${style.ink}`}>
+          <span className="absolute left-3 top-2 font-serif text-base italic opacity-70 md:left-4 md:top-3 md:text-xl">{style.word}</span>
+          <Icon
+            size={48}
+            strokeWidth={0.75}
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 opacity-60 transition-transform duration-500 group-hover:scale-110"
+          />
+          <span className="absolute bottom-2 left-3 text-[10px] text-ink/60 md:bottom-3 md:left-4">{PLACE_TEXT.noPhoto}</span>
         </div>
       )}
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="inline-flex items-center gap-1 rounded-pill bg-primary px-2.5 py-1 font-semibold text-sand">
-            <Icon size={13} aria-hidden="true" />
-            {place.category}
-          </span>
-          <span className="font-medium text-muted">{place.area}</span>
+      <div className="flex flex-1 flex-col gap-1.5 border-b border-line pb-5 pt-3">
+        <div className="eyebrow flex flex-wrap items-center gap-x-2 text-muted">
+          <span className="text-ink">{place.category}</span>
+          <span aria-hidden="true">—</span>
+          <span>{place.area}</span>
           {/* 챗봇이 기준점(관광지 · 내 위치)에서 거리를 잰 경우에만 */}
           {place.distance_km != null && (
-            <span className="ml-auto font-semibold text-primary">{formatDistance(place.distance_km)}</span>
+            <span className="ml-auto text-primary">{formatDistance(place.distance_km)}</span>
           )}
         </div>
 
-        <h3 className="break-keep text-lg font-black leading-snug tracking-tight group-hover:text-primary">{place.name}</h3>
+        <h3 className="break-keep text-base font-bold leading-snug tracking-tight decoration-1 md:text-lg underline-offset-4 group-hover:text-primary group-hover:underline">
+          {place.name}
+        </h3>
         {place.kakao_category && <p className="text-xs text-muted">{place.kakao_category}</p>}
-        {place.details?.one_liner && <p className="break-keep text-sm font-medium">{place.details.one_liner}</p>}
+        {place.details?.one_liner && <p className="break-keep text-sm">{place.details.one_liner}</p>}
 
-        <p className="flex items-start gap-1.5 break-keep text-sm">
-          <MapPin size={15} className="mt-0.5 shrink-0 text-muted" aria-hidden="true" />
+        <p className="mt-auto flex items-start gap-1.5 break-keep pt-1 text-xs text-muted">
+          <MapPin size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
           {shortAddress(place.address)}
         </p>
       </div>

@@ -3,46 +3,70 @@
 /*
   디자인 토큰 — 브랜드를 바꾸려면 이 값 몇 개만 고치세요.
   @theme 안에 --color-이름 으로 적으면 bg-이름, text-이름, border-이름 처럼 바로 쓸 수 있습니다.
+  static: 클래스로 쓰지 않고 SVG 에서 var(--color-…) 로만 쓰는 색(scene-*)도 빠짐없이 내보내려고 붙였습니다.
 */
-@theme {
-  /* 따뜻한 소품 가게 느낌: 크림 바탕 + 코랄 빨강 + 분홍 · 하늘 · 노랑 판 */
-  --color-primary: #d9453b; /* 코랄 빨강: 큰 제목, 주요 버튼, 고른 칩, 지도 숫자 */
-  --color-primary-dark: #b8342c; /* 버튼 호버 (짙은 코랄) */
-  --color-secondary: #d9453b; /* 링크, 포커스 테두리 */
-  --color-ink: #3b2522; /* 본문 글자 (짙은 밤색) */
-  --color-muted: #8a6f68; /* 보조 글자 (따뜻한 회갈색) */
-  --color-line: #f0d6c4; /* 얇은 줄 (진한 크림) */
-  --color-sand: #fbf0e2; /* 페이지 바탕 · 코랄 위 글자 (크림) */
-  --color-surface: #fff8ef; /* 카드 바탕 (밝은 크림) */
-  --color-tile: #f6e4d2; /* 칩·메뉴 호버 */
+@theme static {
+  /* 에디토리얼 · 미니멀: 오프화이트 바탕 + 검정 글자 + 무채색. 코랄 레드는 큰 제목 · 강조에만, 세이지 그린은 지도 · 고른 지역에 */
+  --color-primary: #d94b45; /* 코랄 레드: 큰 제목, 강조 글자, 지도 숫자 */
+  --color-primary-dark: #b83a35; /* 코랄 호버 */
+  --color-secondary: #171717; /* 링크, 포커스 테두리 */
+  --color-ink: #171717; /* 본문 글자 (검정) */
+  --color-muted: #858585; /* 보조 글자 (회색) */
+  --color-line: #dcd8d0; /* 얇은 구분선 */
+  --color-sand: #f7f5f0; /* 페이지 바탕 (오프화이트) · 검정 위 글자 */
+  --color-surface: #fbfaf7; /* 시트 · 상자 바탕 (조금 더 밝은 오프화이트) */
+  --color-tile: #eeebe4; /* 칩·메뉴 호버 */
+  --color-sage: #a7b2a0; /* 세이지 그린: 지도 섬, 고른 지역 */
 
-  /* 노랑 한 방울: 고른 지역 등 작은 강조 */
-  --color-sticker: #ffd66e;
-  --color-sticker-ink: #3b2522;
+  /* 고른 지역 등 작은 강조 = 세이지 */
+  --color-sticker: #a7b2a0;
+  --color-sticker-ink: #171717;
 
-  /* 종류별 판 색: 분홍 · 하늘 · 노랑 · 살구 판 + 짙은 밤색 글자. 판 위에 .aura 를 얹어 가장자리가 크림빛으로 번지게 합니다. */
-  --color-mood-sea: #a9cbe0; /* 전시 카드 · 지도 바다 (하늘) */
-  --color-mood-sea-ink: #3b2522;
-  --color-mood-tangerine: #f7b6c2; /* 소품샵 카드 (분홍) */
-  --color-mood-tangerine-ink: #3b2522;
-  --color-mood-stone: #f7d9c4; /* 살구 크림 */
-  --color-mood-stone-ink: #3b2522;
-  --color-mood-forest: #f2a98f; /* 공방 카드 · 지도 섬 (옅은 코랄) */
-  --color-mood-forest-ink: #3b2522;
-  --color-mood-canola: #ffd66e; /* 기념품샵 카드 (노랑) */
-  --color-mood-canola-ink: #3b2522;
+  /* 종류별 판 색: 차분한 무채색 계열 + 검정 글자. 사진이 없는 가게의 그림 판 · EXPLORE 판에 씁니다. */
+  --color-mood-sea: #cdd5d6; /* 전시 (안개 낀 바다 회청) */
+  --color-mood-sea-ink: #171717;
+  --color-mood-tangerine: #e4ddd2; /* 소품샵 (따뜻한 그레이지) */
+  --color-mood-tangerine-ink: #171717;
+  --color-mood-stone: #ebe7df; /* 돌담 회백 */
+  --color-mood-stone-ink: #171717;
+  --color-mood-forest: #c3cabd; /* 공방 (옅은 세이지) */
+  --color-mood-forest-ink: #171717;
+  --color-mood-canola: #ddd3c2; /* 기념품샵 (모래) */
+  --color-mood-canola-ink: #171717;
 
-  /* 각진 판, 얇은 줄. 버튼·칩만 알약 모양. */
+  /* 첫 화면 풍경 그림(components/home/HeroArt.tsx) 색: 회청 바다 · 세이지 땅 · 현무암 */
+  --color-scene-dusk: #d9d4cb;
+  --color-scene-dusk-low: #f2eee6;
+  --color-scene-sky: #bfccd4;
+  --color-scene-sky-low: #eef0ec;
+  --color-scene-sea: #9fb0b6;
+  --color-scene-sea-deep: #6f838c;
+  --color-scene-land: #8d9b83;
+  --color-scene-land-deep: #56654f;
+  --color-scene-land-light: #a3b09a;
+  --color-scene-shadow: #4d5a47;
+  --color-scene-hill-1: #b4bdab;
+  --color-scene-hill-2: #94a189;
+  --color-scene-hill-3: #6d7b64;
+  --color-scene-hill-4: #4f5b49;
+  --color-scene-field: #a9b48f;
+  --color-scene-field-deep: #8c9873;
+  --color-scene-stone: #2f302d;
+  --color-scene-stone-deep: #3b3d38;
+  --color-scene-house: #f3f1ec;
+  --color-scene-roof: #d8d4cc;
+
+  /* 각진 판, 얇은 줄. 버튼·칩도 둥글리지 않고 얇은 테두리만. */
   --radius-card: 0px;
   --radius-hero: 0px; /* 머리 칸 · 옆 시트처럼 넓은 판 */
-  --radius-pill: 999px;
+  --radius-pill: 0px;
 
   --font-sans: "Pretendard Variable", Pretendard, system-ui, -apple-system, "Segoe UI",
     "Noto Sans KR", "Malgun Gothic", sans-serif;
-  /* 제목 옆 기울인 영문 장식 글씨. 추가 글꼴 없이 운영체제 기본 세리프를 씁니다. */
-  --font-serif: Georgia, "Times New Roman", serif;
-  /* 큰 제목·작은 이름표용 좁은 대문자 글꼴. 한글은 Pretendard 로 이어집니다. */
-  --font-display: var(--font-narrow), "Arial Narrow", "Pretendard Variable", Pretendard, sans-serif;
+  /* VIBE 같은 기울인 영문 세리프. 빌드 때 받은 Instrument Serif → 없으면 운영체제 세리프 */
+  --font-serif: var(--font-editorial-serif), Georgia, "Times New Roman", serif;
+  /* 크고 과감한 영문 대문자 제목 · 메뉴용 산세리프. 한글은 Pretendard 로 이어집니다. */
+  --font-display: var(--font-grotesk), "Helvetica Neue", Arial, "Pretendard Variable", Pretendard, sans-serif;
 }
 
 /* 오라: 색 판 가운데는 진하고 가장자리는 바탕(크림)빛으로 번지게 */
@@ -55,23 +79,27 @@
   );
 }
 
-/* 머리 그림: 노랑 · 연두 · 살구 · 분홍 · 하늘이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
-.aura-hero {
-  background:
-    radial-gradient(circle at 30% 40%, var(--color-mood-canola) 0%, transparent 45%),
-    radial-gradient(circle at 55% 60%, var(--color-mood-forest) 0%, transparent 45%),
-    radial-gradient(circle at 75% 35%, var(--color-mood-stone) 0%, transparent 40%),
-    radial-gradient(circle at 60% 80%, var(--color-mood-tangerine) 0%, transparent 40%),
-    var(--color-mood-sea);
-}
-
-/* 지역 지도 바다: 원색 하늘색 대신, 가운데는 연한 하늘 · 가장자리는 크림빛으로 번지는 그라데이션 */
+/* 지역 지도 바탕: 색 판 없이 바탕색 그대로, 가장자리에 아주 옅은 세이지 안개만 */
 .map-sea {
   background: radial-gradient(
-    ellipse at 45% 50%,
-    color-mix(in srgb, var(--color-mood-sea) 85%, var(--color-surface)) 0%,
-    color-mix(in srgb, var(--color-mood-sea) 55%, var(--color-surface)) 100%
+    ellipse at 50% 50%,
+    var(--color-sand) 55%,
+    color-mix(in srgb, var(--color-sage) 12%, var(--color-sand)) 100%
   );
+}
+
+/* 에디토리얼 큰 제목: 아주 좁은 행간 · 살짝 좁힌 자간 */
+.headline {
+  line-height: 0.88;
+  letter-spacing: -0.035em;
+}
+
+/* 작은 대문자 이름표 (메뉴 · 섹션 번호): 넓은 자간 */
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
 }
 
 body {
@@ -82,7 +110,7 @@ body {
 
 /* 키보드로 이동할 때 포커스가 항상 보이게 합니다(접근성). */
 :focus-visible {
-  outline: 3px solid var(--color-secondary);
+  outline: 2px solid var(--color-secondary);
   outline-offset: 2px;
 }
 

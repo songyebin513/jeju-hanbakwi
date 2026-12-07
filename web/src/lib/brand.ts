@@ -7,8 +7,9 @@ export const BRAND = {
 
 // 실제 가게 목록 화면(첫 화면)의 문구
 export const PLACE_TEXT = {
-  // 메인 카피: "제주를 찾고, 내 분위기를 찾자" (영문 그대로 크게 씁니다)
-  title: "FIND JEJU, FIND YOUR VIBE",
+  // 메인 카피: "제주를 찾고, 내 분위기를 찾자" (영문 그대로 크게 씁니다. 마지막 단어만 기울인 세리프)
+  title: "FIND YOUR JEJU, FIND YOUR VIBE",
+  subtitle: "Discover your taste in Jeju.",
   description: "소품샵부터 기념품샵, 공방, 전시까지 제주의 다양한 공간을 한눈에",
   // 실제 가게라는 것과 정보가 바뀔 수 있다는 것을 항상 보여 줍니다
   sourceBadge: "카카오맵 · 2026년 12월 모음",
@@ -55,6 +56,47 @@ export const PLACE_TEXT = {
   more: "더 보기",
   loadingMore: "더 불러오는 중...",
   moreError: "더 불러오지 못했어요",
+};
+
+// 머리띠 메뉴 · 첫 화면 섹션 제목 (영문 제목 + 한글 한 줄)
+export const NAV_TEXT = {
+  // type 값은 lib/places.ts 의 categoryFromParam 과 같아야 합니다
+  menu: [
+    { label: "SHOP", href: "/?type=shop#places" },
+    { label: "CRAFT", href: "/?type=craft#places" },
+    { label: "EXHIBITION", href: "/?type=exhibition#places" },
+    { label: "EDITORIAL", href: "/#curated" },
+  ],
+  search: "검색",
+  searchHref: "/#search",
+  openMenu: "메뉴 열기",
+  closeMenu: "메뉴 닫기",
+};
+
+export const HOME_TEXT = {
+  heroScript: "Jeju",
+  heroIndex: ["01", "02", "03"],
+  heroSlide: (n: number) => `${n}번째 그림 보기`,
+  exploreTitle: "EXPLORE JEJU",
+  exploreLead: "제주에서 만날 수 있는 공간",
+  exploreMore: "VIEW ALL",
+  // EXPLORE 판: 영문 이름 → 실제 종류(서버 category 값). 개수는 서버 GET /places 의 total
+  explore: [
+    { label: "SHOP", category: "소품샵", note: "작은 물건이 모인 가게" },
+    { label: "STUDIO", category: "공방", note: "직접 만들어 보는 곳" },
+    { label: "EXHIBITION", category: "전시", note: "보고 머무는 공간" },
+  ],
+  exploreCount: (n: number) => `${n.toLocaleString("ko-KR")} PLACES`,
+  exploreGo: (label: string) => `${label} 가게만 보기`,
+  searchTitle: "SEARCH & FILTER",
+  searchLead: "이름 · 종류 · 지역으로 골라 보기",
+  mapTitle: "JEJU MAP",
+  mapLead: "Find the places that match your taste.",
+  curatedTitle: "CURATED PICKS",
+  curatedLead: "종류마다 분위기 · 파는 것을 정리해 둔 곳부터 골랐어요",
+  curatedNote: "고른 기준: 종류마다 분위기 요약이 있는 가게 중 사진이 있는 곳을 먼저, 그다음 이름 순. 광고나 제휴가 아니에요.",
+  curatedError: "추천 공간을 불러오지 못했어요",
+  listTitle: "ALL PLACES",
 };
 
 // 머리띠의 구글 로그인 문구

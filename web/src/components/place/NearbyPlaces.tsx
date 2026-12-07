@@ -36,7 +36,7 @@ export function NearbyPlaces({ place, onOpen }: { place: Place; onOpen: (place: 
         <p className="text-sm text-muted">{PLACE_TEXT.nearbyEmpty}</p>
       ) : (
         <>
-          <ul className="divide-y divide-line rounded-2xl border border-line">
+          <ul className="divide-y divide-line border border-line">
             {nearby.items.map((item) => (
               <li key={item.id}>
                 <button

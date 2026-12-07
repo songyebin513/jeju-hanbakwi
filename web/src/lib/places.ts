@@ -137,3 +137,20 @@ export function hasMorePlaces(nextCursor: string | null | undefined): boolean {
 export function shortAddress(address: string): string {
   return address.replace(/^제주특별자치도\s*/, "");
 }
+
+/** 머리띠 메뉴의 ?type= 값 → 종류 칩 값. 모르는 값이면 null (아무것도 바꾸지 않음). brand.ts 의 NAV_TEXT 와 짝 */
+const TYPE_PARAM: Record<string, PlaceCategory> = { shop: "소품샵", souvenir: "기념품샵", craft: "공방", exhibition: "전시" };
+export function categoryFromParam(type: string | null | undefined): PlaceCategory | null {
+  return (type && TYPE_PARAM[type.toLowerCase()]) || null;
+}
+
+/**
+ * CURATED PICKS: 받아 온 가게 중 분위기 요약(details.one_liner)이 있는 곳만, 사진이 있는 곳을 먼저, 그다음 이름 순으로 count 곳.
+ * 지어낸 가게 없이 서버가 준 목록 안에서만 고릅니다.
+ */
+export function pickCurated(items: Place[], count: number): Place[] {
+  return items
+    .filter((place) => Boolean(place.details?.one_liner))
+    .sort((a, b) => Number(Boolean(b.photo)) - Number(Boolean(a.photo)) || a.name.localeCompare(b.name, "ko"))
+    .slice(0, count);
+}

@@ -71,7 +71,7 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
 
         {place.photo && (
           <figure className="px-6 pt-6">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-tile">
+            <div className="relative aspect-[4/3] overflow-hidden bg-tile">
               <Image src={place.photo.src} alt={place.photo.alt} fill sizes="(min-width: 768px) 420px, 100vw" className="object-cover" />
             </div>
             {/* 라이선스가 요구하는 표시: 찍은 사람 · 라이선스 · 원본 링크 */}
@@ -90,7 +90,7 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
               <section className="space-y-2">
                 <h3 className="text-sm font-bold text-muted">{PLACE_TEXT.detailsAtmosphere}</h3>
                 {details.one_liner && (
-                  <span className={`inline-block rounded-lg px-2.5 py-1 text-xs font-semibold ${style.panel} ${style.ink}`}>
+                  <span className={`inline-block px-2.5 py-1 text-xs font-semibold ${style.panel} ${style.ink}`}>
                     {details.one_liner}
                   </span>
                 )}
@@ -100,7 +100,7 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
               {details.items.length > 0 && (
                 <section className="space-y-2">
                   <h3 className="text-sm font-bold text-muted">{PLACE_TEXT.detailsItems}</h3>
-                  <ul className="divide-y divide-line rounded-2xl border border-line">
+                  <ul className="divide-y divide-line border border-line">
                     {details.items.map((item) => (
                       <li key={item.name} className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
                         <span className="break-keep font-semibold">{item.name}</span>
@@ -136,7 +136,7 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
               {details.note && <p className="break-keep text-xs text-primary">※ {details.note}</p>}
 
               {/* 요약이라는 것 · 모은 날 · 출처: 실제 가게 정보를 오해하지 않게 항상 보여 줍니다 */}
-              <div className="rounded-2xl bg-mood-canola p-4 text-xs leading-5 text-mood-canola-ink">
+              <div className="border border-line p-4 text-xs leading-5 text-mood-canola-ink">
                 <p className="break-keep">{PLACE_TEXT.detailsSummaryNote(koreanDate(details.checked_at))}</p>
                 <ul className="mt-2 space-y-0.5">
                   {details.sources.map((source) => (
@@ -151,7 +151,7 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
               </div>
             </>
           ) : (
-            <p className="break-keep rounded-2xl bg-sand p-4 text-sm leading-6">{PLACE_TEXT.noDetails}</p>
+            <p className="break-keep bg-sand p-4 text-sm leading-6">{PLACE_TEXT.noDetails}</p>
           )}
 
           {place.kakao_url && (
@@ -159,7 +159,7 @@ export function PlaceSheet({ place, onClose, onOpenPlace }: Props) {
               href={place.kakao_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-1.5 rounded-pill bg-primary px-5 py-3 text-sm font-semibold text-sand hover:bg-primary-dark"
+              className="flex items-center justify-center gap-1.5 bg-ink px-5 py-3 text-sm font-semibold text-sand hover:bg-ink/85"
             >
               {PLACE_TEXT.openMap}
               <ExternalLink size={14} aria-hidden="true" />

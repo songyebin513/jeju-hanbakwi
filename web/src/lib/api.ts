@@ -72,8 +72,8 @@ async function request<T>(
 }
 
 /** 카카오맵에서 모은 실제 가게. 549곳이라 서버가 거르고 커서 방식으로 나눠 줍니다. cursor 는 처음엔 null, 이어 받을 때는 앞 응답의 next_cursor. */
-export function getPlaces(filter: PlaceFilter, cursor: string | null): Promise<PlacePage> {
-  return request<PlacePage>(`/places${placesQuery(filter, cursor)}`);
+export function getPlaces(filter: PlaceFilter, cursor: string | null, size?: number): Promise<PlacePage> {
+  return request<PlacePage>(`/places${placesQuery(filter, cursor, size)}`);
 }
 
 /** 이 가게에서 가까운 다른 가게(직선 거리 순). 좌표가 없는 가게면 서버를 부르지 않고 빈 목록. */

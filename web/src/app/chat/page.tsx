@@ -56,7 +56,7 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
       {/* 첫 화면과 같이 판 없이 큰 제목 + 아래 얇은 줄 */}
       <section className="space-y-3 border-b border-line pb-5 pt-2">
         <h1 className="break-keep font-display text-4xl font-medium tracking-[-0.02em] md:text-6xl">{CHAT_TEXT.title}</h1>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendPlaces, formatDistance, hasMorePlaces, koreanDate, nearbyQuery, PLACE_AREAS, PLACE_MAX_PAGE_SIZE, placesQuery, shortAddress, type Place } from "./places";
+import { appendPlaces, categoryFromParam, formatDistance, hasMorePlaces, koreanDate, nearbyQuery, PLACE_AREAS, PLACE_MAX_PAGE_SIZE, pickCurated, placesQuery, shortAddress, type Place } from "./places";
 
 describe("koreanDate", () => {
   it("YYYY-MM-DD 를 한국어 날짜로 바꾸고, 모양이 다르면 그대로 둔다", () => {
@@ -92,5 +92,35 @@ describe("근처 가게 (formatDistance · nearbyQuery)", () => {
   it("좌표가 없는 가게는 빈 글 (찾지 않음)", () => {
     expect(nearbyQuery(base)).toBe("");
     expect(nearbyQuery({ ...base, lat: null, lng: null })).toBe("");
+  });
+});
+
+describe("categoryFromParam (머리띠 메뉴 → 종류)", () => {
+  it("영문 메뉴 값을 종류로 바꾸고, 모르는 값은 null", () => {
+    expect(categoryFromParam("shop")).toBe("소품샵");
+    expect(categoryFromParam("CRAFT")).toBe("공방");
+    expect(categoryFromParam("exhibition")).toBe("전시");
+    expect(categoryFromParam("souvenir")).toBe("기념품샵");
+    expect(categoryFromParam("hotel")).toBeNull();
+    expect(categoryFromParam(null)).toBeNull();
+  });
+});
+
+describe("pickCurated", () => {
+  const base = { category: "소품샵", area: "제주시 시내", kakao_category: "", address: "", kakao_url: "" } as const;
+  const details = { one_liner: "한 줄", atmosphere: "", items: [], stay: "", tip: "", note: "", checked_at: "2026-12-01", sources: [] };
+  const photo = { src: "/p.jpg", alt: "", credit: "", license: "", source_url: "" };
+  const list: Place[] = [
+    { ...base, id: "1", name: "다", details },
+    { ...base, id: "2", name: "가" }, // 요약 없음 → 빠짐
+    { ...base, id: "3", name: "나", details },
+    { ...base, id: "4", name: "라", details, photo },
+  ];
+  it("요약 있는 곳만, 사진 있는 곳 먼저, 그다음 이름 순", () => {
+    expect(pickCurated(list, 3).map((p) => p.id)).toEqual(["4", "3", "1"]);
+  });
+  it("개수를 넘지 않고, 원래 배열을 바꾸지 않는다", () => {
+    expect(pickCurated(list, 1)).toHaveLength(1);
+    expect(list.map((p) => p.id)).toEqual(["1", "2", "3", "4"]);
   });
 });
