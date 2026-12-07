@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import Link from "next/link";
 import { Archivo_Narrow } from "next/font/google";
-import { BRAND, CHAT_TEXT, CONSENT_TEXT } from "@/lib/brand";
+import { ADMIN_TEXT, BRAND, CHAT_TEXT, CONSENT_TEXT } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: { default: `${BRAND.name} - ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
@@ -38,9 +38,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 {BRAND.tagline}
               </Link>
             </div>
-            <Link href="/chat" className="shrink-0 pt-1 text-sm hover:text-muted">
-              {CHAT_TEXT.navLink} ↗
-            </Link>
+            <div className="flex shrink-0 items-center gap-4 pt-1 text-sm">
+              <Link href="/chat" className="hover:text-muted">
+                {CHAT_TEXT.navLink} ↗
+              </Link>
+              {/* 관리자인지는 /admin 이 서버에 물어 정합니다. 관리자가 아니면 "관리자만 쓸 수 있어요" 안내가 보입니다 */}
+              <Link href="/admin" className="rounded-pill border border-ink px-3 py-1 text-xs font-semibold hover:bg-ink hover:text-sand">
+                {ADMIN_TEXT.navLink}
+              </Link>
+            </div>
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 pb-12">{children}</main>

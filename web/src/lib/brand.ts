@@ -146,6 +146,7 @@ export const CONSENT_TEXT = {
 
 // 관리자 화면(/admin) 문구
 export const ADMIN_TEXT = {
+  navLink: "관리자", // 머리띠 오른쪽 위 버튼
   title: "가게 관리",
   description: "가게를 찾고, 새로 넣고, 고치고, 숨길 수 있어요. 숨긴 가게는 지워지지 않고 언제든 다시 보이게 할 수 있어요. 저장하면 바로 첫 화면에 반영돼요.",
   login: "관리자 계정으로 로그인해 주세요.",
