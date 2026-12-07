@@ -75,32 +75,8 @@ export const NAV_TEXT = {
 
 export const HOME_TEXT = {
   heroScript: "Jeju",
-  // 머리 사진 3장: 위키미디어 공용에서 라이선스를 확인한 사진 (docs/photo-credits.md). 바꾸지 않고 크기만 줄인 것
-  heroPhotos: [
-    {
-      src: "/hero/seongsan-ilchulbong.jpg",
-      alt: "하늘에서 본 성산일출봉과 바다",
-      credit: "Korea.net / Korean Culture and Information Service",
-      license: "CC BY-SA 2.0",
-      source_url: "https://commons.wikimedia.org/wiki/File:Seongsan_Ilchulbong_from_the_air.jpg",
-    },
-    {
-      src: "/hero/hamdeok-beach.jpg",
-      alt: "함덕해수욕장의 에메랄드빛 바다와 야자수",
-      credit: "Hong Da Hyeon",
-      license: "CC0",
-      source_url: "https://commons.wikimedia.org/wiki/File:Hamdeok_Beach.jpg",
-    },
-    {
-      src: "/hero/saebyeol-oreum.jpg",
-      alt: "흐린 날 풀밭 너머로 보이는 새별오름",
-      credit: "Grapesurgeon",
-      license: "CC BY-SA 4.0",
-      source_url: "https://commons.wikimedia.org/wiki/File:Saebyeol_Oreum_03.jpg",
-    },
-  ],
   heroIndex: ["01", "02", "03"],
-  heroSlide: (n: number) => `${n}번째 사진 보기`,
+  heroSlide: (n: number) => `${n}번째 그림 보기`,
   exploreTitle: "EXPLORE JEJU",
   exploreLead: "제주에서 만날 수 있는 공간",
   exploreMore: "VIEW ALL",

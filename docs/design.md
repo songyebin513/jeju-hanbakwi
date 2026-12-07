@@ -11,7 +11,7 @@
 ## 디자인 토큰
 
 분위기 (웹, 2026-12-07 리디자인): 배치는 미니멀 에디토리얼(넉넉한 여백 · 비대칭 · 얇은 구분선 · 둥근 카드와 그림자 없음), 색은 예전 그대로 따뜻한 소품 가게 — 크림 바탕, 코랄 빨강 제목·고른 칩·버튼, 분홍 · 하늘 · 노랑 · 살구 판(가운데 진하고 가장자리는 크림빛으로 번지는 `.aura`), 짙은 밤색 본문.
-웹 첫 화면: HERO(아주 큰 코랄 대문자 "FIND YOUR JEJU, FIND YOUR *VIBE*" 가 오른쪽 큰 제주 사진 위로 걸침, 사진 출처는 docs/photo-credits.md) → EXPLORE JEJU → SEARCH & FILTER → JEJU MAP → CURATED PICKS → ALL PLACES.
+웹 첫 화면: HERO(아주 큰 코랄 대문자 "FIND YOUR JEJU, FIND YOUR *VIBE*" 가 네 줄로 오른쪽 큰 색 그림(`.aura-hero-1~3`, 노랑 · 코랄 · 분홍 · 살구 · 하늘이 번짐) 위로 걸침) → EXPLORE JEJU → SEARCH & FILTER → JEJU MAP → CURATED PICKS → ALL PLACES.
 
 | 이름 | 값 | 쓰임 |
 |---|---|---|
