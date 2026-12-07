@@ -66,7 +66,7 @@ class _PlaceSheetBodyState extends State<PlaceSheetBody> {
       controller: widget.scroll,
       padding: EdgeInsets.zero,
       children: [
-        // 머리: 종류 색 판(가장자리는 크림빛으로 번짐) 위에 종류별 젤리 그림 · 종류와 업종 · 이름 · 주소 (웹 PlaceSheet 와 같은 배치)
+        // 머리: 종류 색 판(가장자리는 크림빛으로 번짐) 위에 종류별 비눗방울 그림 · 종류와 업종 · 이름 · 주소 (웹 PlaceSheet 와 같은 배치)
         // 빈 색 판만 있으면 허전해서, 작은 아이콘 대신 그림을 가운데 크게 둡니다.
         Container(
           decoration: BoxDecoration(
@@ -140,6 +140,7 @@ class _PlaceSheetBodyState extends State<PlaceSheetBody> {
                   onPressed: () => Navigator.of(context).pop(),
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.surface.withValues(alpha: 0.7),
+                    shape: const RoundedRectangleBorder(), // 웹의 각진 닫기 버튼
                   ),
                   icon: const Icon(Icons.close, color: AppColors.ink),
                 ),
@@ -155,7 +156,7 @@ class _PlaceSheetBodyState extends State<PlaceSheetBody> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero, // 웹처럼 각진 사진
                   child: AspectRatio(
                     aspectRatio: 4 / 3,
                     child: NetworkPhoto(
@@ -224,7 +225,6 @@ class _PlaceSheetBodyState extends State<PlaceSheetBody> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
               color: style.panel,
-              borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
               d.oneLiner,
@@ -245,7 +245,6 @@ class _PlaceSheetBodyState extends State<PlaceSheetBody> {
         Container(
           decoration: BoxDecoration(
             border: Border.all(color: AppColors.line),
-            borderRadius: BorderRadius.circular(16),
           ),
           child: Column(
             children: [
@@ -320,7 +319,6 @@ class _PlaceSheetBodyState extends State<PlaceSheetBody> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppColors.moodCanola,
-          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

@@ -30,7 +30,9 @@ Future<void> pumpApp(WidgetTester tester, FakeApi api, {Locate? locate, AuthCont
 }
 
 Future<void> openChat(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(TextButton, '${ChatText.navLink} ↗'));
+    await tester.tap(find.byTooltip(NavText.openMenu)); // 폰 폭에서는 챗봇 링크가 메뉴 판 안에 있습니다
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('${ChatText.navLink} ↗'));
   await tester.pumpAndSettle();
 }
 

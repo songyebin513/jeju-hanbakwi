@@ -30,9 +30,25 @@ void main() {
     expect(find.text('미리 보기'), findsNothing);
   });
 
-  testWidgets('머리띠 오른쪽 위에 "관리자" 버튼이 있고, 눌러도 앱이 죽지 않는다', (tester) async {
+  testWidgets('머리띠: 로고와 검색 · 메뉴 아이콘이 있고, 메뉴 판에 종류 메뉴가 열렸다 닫힌다', (tester) async {
     await pumpApp(tester, FakeApi(places: manyPlaces(3)));
-    final button = find.widgetWithText(OutlinedButton, AdminText.navLink);
+    expect(find.byTooltip(NavText.search), findsOneWidget);
+    await tester.tap(find.byTooltip(NavText.openMenu));
+    await tester.pumpAndSettle();
+    for (final item in NavText.menu) {
+      expect(find.text(item.label), findsOneWidget);
+    }
+    await tester.tap(find.text('CRAFT')); // 종류를 고르고 판이 닫힘
+    await tester.pumpAndSettle();
+    expect(find.text('SHOP'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('머리띠 메뉴 판에 "관리자" 가 있고, 눌러도 앱이 죽지 않는다', (tester) async {
+    await pumpApp(tester, FakeApi(places: manyPlaces(3)));
+    await tester.tap(find.byTooltip(NavText.openMenu));
+    await tester.pumpAndSettle();
+    final button = find.text(AdminText.navLink);
     expect(button, findsOneWidget);
     await tester.tap(button); // 테스트에는 브라우저가 없어 못 열립니다
     await tester.pumpAndSettle(const Duration(seconds: 6));

@@ -40,7 +40,9 @@ Future<void> _pump(WidgetTester tester, FakeApi api) async {
     JejuApp(api: api, searchDelay: Duration.zero, auth: signedInAuth(api), keys: MemoryKeyStore()),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.widgetWithText(TextButton, '${ChatText.navLink} ↗'));
+  await tester.tap(find.byTooltip(NavText.openMenu)); // 폰 폭에서는 챗봇 링크가 메뉴 판 안에 있습니다
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('${ChatText.navLink} ↗'));
   await tester.pumpAndSettle();
 }
 

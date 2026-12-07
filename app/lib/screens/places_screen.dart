@@ -14,6 +14,14 @@ import '../widgets/place_card.dart';
 import '../widgets/section_heading.dart';
 import '../widgets/state_views.dart';
 
+/// 머리띠 메뉴가 목록 화면에 보내는 요청: 종류를 바꾸고 목록으로 내려가거나(category), 맨 위 검색으로 올라갑니다(top).
+/// 같은 요청을 다시 보내도 알아채도록 매번 새 객체를 만듭니다.
+class PlacesJump {
+  PlacesJump({this.category, this.top = false});
+  final String? category;
+  final bool top;
+}
+
 /// 실제 가게 목록 화면: [머리 판(제목 · 출처 · 검색)] → [종류 칩] [지역 칩] → [지역 지도] → [개수] → [가게 카드] → [더 보기]
 /// 화면은 그리기만 하고, 상태·불러오기는 PlacesController, 서버 호출은 api_client, 계산은 places.dart 가 맡습니다.
 /// 불러오는 중 · 오류(서버 꺼짐) · 결과 없음 · 더 불러오기 실패 상태를 모두 보여 줍니다.
@@ -22,7 +30,9 @@ class PlacesScreen extends StatefulWidget {
     super.key,
     required this.api,
     this.searchDelay = const Duration(milliseconds: 300),
+    this.jump,
   });
+  final ValueNotifier<PlacesJump?>? jump; // 머리띠 메뉴의 요청 (없으면 무시)
   final ApiClient api;
   final Duration searchDelay;
 
@@ -39,9 +49,32 @@ class _PlacesScreenState extends State<PlacesScreen> {
     api: widget.api,
   );
 
+  final scroll = ScrollController();
+  final listKey = GlobalKey(); // ALL PLACES 제목 자리 (메뉴에서 종류를 고르면 여기로 내려옴)
+
+  void _onJump() {
+    final jump = widget.jump?.value;
+    if (jump == null) return;
+    if (jump.category != null) place.setCategory(jump.category!);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!scroll.hasClients) return;
+      if (jump.top) {
+        scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+        return;
+      }
+      // 목록이 새로 불러와져 제목이 그려질 때까지 잠깐 기다렸다가 내려갑니다
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      final ctx = listKey.currentContext;
+      if (ctx != null && ctx.mounted) {
+        Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
+    widget.jump?.addListener(_onJump);
     // 목록의 종류 · 검색어가 바뀌면 지역 지도도 다시 셉니다 (같으면 다시 부르지 않음)
     _followPlace();
     place.addListener(_followPlace);
@@ -52,6 +85,8 @@ class _PlacesScreenState extends State<PlacesScreen> {
 
   @override
   void dispose() {
+    widget.jump?.removeListener(_onJump);
+    scroll.dispose();
     place.removeListener(_followPlace);
     place.dispose();
     areaCounts.dispose();
@@ -66,6 +101,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
         final ready =
             place.status == LoadStatus.ready && place.items.isNotEmpty;
         return CustomScrollView(
+          controller: scroll,
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
@@ -128,7 +164,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
                           onAction: place.reset,
                         ),
                       if (ready) ...[
-                        SectionHeading(title: HomeText.listTitle, sup: PlaceText.count(place.total)),
+                        SectionHeading(key: listKey, title: HomeText.listTitle, sup: PlaceText.count(place.total)),
                         const SizedBox(height: 8),
                         Text(
                           PlaceText.shown(place.items.length, place.total),

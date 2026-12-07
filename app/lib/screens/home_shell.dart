@@ -6,15 +6,18 @@ import '../controllers/auth_controller.dart';
 import '../config.dart';
 import '../controllers/location_controller.dart';
 import '../key_store.dart';
+import '../legal.dart';
 import '../open_link.dart';
 import '../theme.dart';
 import 'chat_screen.dart';
+import 'legal_screen.dart';
 import 'places_screen.dart';
 
-/// 앱의 틀. 웹의 머리띠처럼 위에는 짙은 띠에 서비스 이름을 두고, 본문은 실제 가게 목록 하나입니다.
-/// (예전의 "미리 보기" 탭은 지어낸 가게라 없앴습니다. 화면이 하나라 아래 탭도 두지 않습니다.)
-/// 웹처럼 오른쪽 위 "챗봇에게 묻기" 버튼으로 챗봇 화면을, "관리자" 버튼으로 웹의 관리자 화면(/admin)을 엽니다.
-class HomeShell extends StatelessWidget {
+/// 앱의 틀. 웹의 얇은 머리띠처럼: 왼쪽 로고 · (넓은 화면은 챗봇 · 관리자 글자) · 오른쪽 검색 · 메뉴 아이콘.
+/// 메뉴 아이콘을 누르면 SHOP / CRAFT / EXHIBITION(종류 걸러 보기)과 챗봇 · 관리자 · 개인정보 문서가 담긴 판이 위에서 펼쳐집니다.
+/// 본문은 실제 가게 목록 하나입니다. (화면이 하나라 아래 탭은 두지 않습니다.)
+/// 관리자 화면은 웹에만 있어서 "관리자" 를 누르면 웹의 /admin 을 브라우저로 엽니다.
+class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
     required this.api,
@@ -30,65 +33,159 @@ class HomeShell extends StatelessWidget {
   final Locate? locate; // 챗봇의 "내 위치 쓰기" (없으면 버튼을 숨김)
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 72,
-        titleSpacing: 16,
-        // 웹 머리띠처럼: 큰 이름 아래 작은 소개 줄 (대문자 느낌)
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              Brand.name.toUpperCase(),
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w500,
-                letterSpacing: -0.5,
-                height: 1,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              Brand.tagline,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: AppColors.ink),
-            ),
-          ],
-        ),
-        actions: [
-          // 웹처럼 버튼이 아니라 글자 링크
-          TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ChatScreen(
-                  api: api,
-                  auth: auth,
-                  locate: locate,
-                  keys: keys,
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  final jump = ValueNotifier<PlacesJump?>(null);
+
+  @override
+  void dispose() {
+    jump.dispose();
+    super.dispose();
+  }
+
+  void _openChat(BuildContext context) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ChatScreen(api: widget.api, auth: widget.auth, locate: widget.locate, keys: widget.keys),
+    ),
+  );
+
+  void _openAdmin(BuildContext context) => openLink(context, '${Config.webUrl}/admin');
+
+  void _openDoc(BuildContext context, LegalDoc doc) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LegalScreen(doc: doc)));
+
+  // 메뉴 판: 머리띠 바로 아래에서 펼쳐지고, 바깥을 누르면 닫힙니다.
+  void _openMenu(BuildContext context) {
+    showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: NavText.closeMenu,
+      barrierColor: AppColors.ink.withValues(alpha: 0.3),
+      pageBuilder: (dialogContext, _, _) {
+        void close() => Navigator.of(dialogContext).pop();
+        Widget link(String text, VoidCallback onTap, {bool muted = false}) => InkWell(
+          onTap: () {
+            close();
+            onTap();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(text, style: TextStyle(fontSize: 14, color: muted ? AppColors.muted : AppColors.ink)),
+          ),
+        );
+        return SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Material(
+              color: AppColors.sand,
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(tooltip: NavText.closeMenu, onPressed: close, icon: const Icon(Icons.close)),
+                    ),
+                    for (var i = 0; i < NavText.menu.length; i++)
+                      InkWell(
+                        onTap: () {
+                          close();
+                          jump.value = PlacesJump(category: NavText.menu[i].category);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text('0${i + 1}', style: const TextStyle(fontSize: 12, letterSpacing: 1, color: AppColors.muted)),
+                              const SizedBox(width: 16),
+                              // 좁은 화면에서 긴 이름(EXHIBITION)이 넘치지 않게 줄어듭니다
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    NavText.menu[i].label,
+                                    style: const TextStyle(fontSize: 36, height: 1.1, fontWeight: FontWeight.w500, letterSpacing: -1, color: AppColors.ink),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    link('${ChatText.navLink} ↗', () => _openChat(context)),
+                    link(AdminText.navLink, () => _openAdmin(context)),
+                    const Divider(height: 24, color: AppColors.line),
+                    link(ConsentText.policyLink, () => _openDoc(context, privacyPolicy), muted: true),
+                    link(ConsentText.consentLink, () => _openDoc(context, consentDoc), muted: true),
+                    const SizedBox(height: 8),
+                    const Text(Brand.tagline, style: TextStyle(fontSize: 12, color: AppColors.muted)),
+                  ],
                 ),
               ),
             ),
-            style: TextButton.styleFrom(foregroundColor: AppColors.ink),
-            child: const Text('${ChatText.navLink} ↗'),
           ),
-          // 관리자 화면은 웹에만 있어서 웹의 /admin 을 브라우저로 엽니다. 관리자인지는 그 화면이 서버에 물어 정합니다.
-          OutlinedButton(
-            onPressed: () => openLink(context, '${Config.webUrl}/admin'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.ink,
-              side: const BorderSide(color: AppColors.ink),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              minimumSize: const Size(0, 32),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wide = MediaQuery.sizeOf(context).width >= 768;
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 64,
+        titleSpacing: 20,
+        // 웹 머리띠처럼 로고만 (소개 줄은 메뉴 판 맨 아래로)
+        title: Text(
+          Brand.name.toUpperCase(),
+          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w500, letterSpacing: -0.5, height: 1),
+        ),
+        actions: [
+          if (wide) ...[
+            TextButton(
+              onPressed: () => _openChat(context),
+              style: TextButton.styleFrom(foregroundColor: AppColors.ink),
+              child: const Text('${ChatText.navLink} ↗'),
             ),
-            child: const Text(AdminText.navLink, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            OutlinedButton(
+              onPressed: () => _openAdmin(context),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.ink,
+                side: const BorderSide(color: AppColors.ink),
+                shape: const RoundedRectangleBorder(),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                minimumSize: const Size(0, 32),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+              child: const Text(AdminText.navLink, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            ),
+            const SizedBox(width: 8),
+          ],
+          IconButton(
+            tooltip: NavText.search,
+            onPressed: () => jump.value = PlacesJump(top: true),
+            icon: const Icon(Icons.search, size: 22),
           ),
-          const SizedBox(width: 12),
+          IconButton(
+            tooltip: NavText.openMenu,
+            onPressed: () => _openMenu(context),
+            icon: const Icon(Icons.menu, size: 24),
+          ),
+          const SizedBox(width: 8),
         ],
       ),
-
-      body: PlacesScreen(api: api, searchDelay: searchDelay),
+      body: PlacesScreen(api: widget.api, searchDelay: widget.searchDelay, jump: jump),
     );
   }
 }

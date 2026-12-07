@@ -4,6 +4,18 @@ class Brand {
   static const String tagline = '제주 소품샵 · 기념품샵 · 공방 · 전시';
 }
 
+/// 머리띠 메뉴 (웹의 NAV_TEXT). category 를 누르면 그 종류만 걸러 목록으로 내려갑니다.
+class NavText {
+  static const List<({String label, String category})> menu = [
+    (label: 'SHOP', category: '소품샵'),
+    (label: 'CRAFT', category: '공방'),
+    (label: 'EXHIBITION', category: '전시'),
+  ];
+  static const String search = '검색';
+  static const String openMenu = '메뉴 열기';
+  static const String closeMenu = '메뉴 닫기';
+}
+
 /// 첫 화면 구역 제목 (웹의 HOME_TEXT 와 같은 글)
 class HomeText {
   static const String searchTitle = 'SEARCH & FILTER';
