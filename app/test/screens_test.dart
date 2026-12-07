@@ -11,7 +11,7 @@ import 'support.dart';
 
 /// 폰 폭 또는 넓은 화면으로 앱을 띄웁니다(첫 화면 = 실제 가게 목록). 검색 기다림은 0 으로.
 /// 목록은 보이는 줄만 만들기 때문에, 카드까지 한 화면에 들어오게 세로를 길게 잡습니다.
-Future<void> pumpApp(WidgetTester tester, FakeApi api, {Size size = const Size(400, 2400)}) async {
+Future<void> pumpApp(WidgetTester tester, FakeApi api, {Size size = const Size(400, 5200)}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -24,7 +24,7 @@ List<Place> manyPlaces(int n) => [for (var i = 1; i <= n; i++) placeOf('$i')];
 void main() {
   testWidgets('첫 화면은 실제 가게 목록이고, 아래 탭(화면 이동)이 없다', (tester) async {
     await pumpApp(tester, FakeApi(places: manyPlaces(3)));
-    expect(find.text(PlaceText.title), findsOneWidget);
+    expect(find.bySemanticsLabel(PlaceText.title), findsOneWidget); // 큰 제목은 네 줄로 나뉘어 그려져 읽기 라벨로 확인
     expect(find.text(PlaceText.sourceBadge), findsOneWidget);
     expect(find.byType(NavigationBar), findsNothing);
     expect(find.text('미리 보기'), findsNothing);
@@ -36,11 +36,11 @@ void main() {
     await tester.tap(find.byTooltip(NavText.openMenu));
     await tester.pumpAndSettle();
     for (final item in NavText.menu) {
-      expect(find.text(item.label), findsOneWidget);
+      expect(find.text(item.label), findsWidgets); // 메뉴 판 + (SHOP · EXHIBITION 은) EXPLORE 판에도 있음
     }
     await tester.tap(find.text('CRAFT')); // 종류를 고르고 판이 닫힘
     await tester.pumpAndSettle();
-    expect(find.text('SHOP'), findsNothing);
+    expect(find.byTooltip(NavText.closeMenu), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -165,7 +165,7 @@ void main() {
   });
 
   testWidgets('넓은 화면: 카드가 여러 열로 그려지고 왼쪽 메뉴가 없다', (tester) async {
-    await pumpApp(tester, FakeApi(places: manyPlaces(6)), size: const Size(1280, 900));
+    await pumpApp(tester, FakeApi(places: manyPlaces(6)), size: const Size(1280, 3600));
     expect(find.byType(NavigationRail), findsNothing);
     // 지역 지도 아래에 있는 카드까지 내려 봅니다 (머리 그림 · 큰 제목이 높아 넉넉히)
     final list = find.descendant(

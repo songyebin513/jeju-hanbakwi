@@ -33,7 +33,7 @@ String _allText(LegalDoc doc) => [
 ].join('\n');
 
 Future<void> _pump(WidgetTester tester, FakeApi api) async {
-  tester.view.physicalSize = const Size(400, 2400);
+  tester.view.physicalSize = const Size(400, 5200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(

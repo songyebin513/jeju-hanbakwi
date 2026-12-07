@@ -3,14 +3,17 @@ import 'package:flutter/material.dart';
 import '../api/api_client.dart';
 import '../brand.dart';
 import '../controllers/area_counts_controller.dart';
+import '../controllers/explore_controller.dart';
 import '../controllers/places_controller.dart';
 import '../controllers/load_status.dart';
 import '../places.dart';
 import '../theme.dart';
 import '../widgets/area_map.dart';
 import '../widgets/choice_chips.dart';
+import '../widgets/explore_jeju.dart';
 import '../widgets/hero_panel.dart';
 import '../widgets/place_card.dart';
+import '../widgets/search_field.dart';
 import '../widgets/section_heading.dart';
 import '../widgets/state_views.dart';
 
@@ -48,23 +51,36 @@ class _PlacesScreenState extends State<PlacesScreen> {
   late final AreaCountsController areaCounts = AreaCountsController(
     api: widget.api,
   );
+  late final ExploreController explore = ExploreController(api: widget.api);
 
   final scroll = ScrollController();
   final listKey = GlobalKey(); // ALL PLACES 제목 자리 (메뉴에서 종류를 고르면 여기로 내려옴)
+
+  final searchKey = GlobalKey(); // SEARCH & FILTER 자리 (머리띠 검색 아이콘이 여기로 올라옴)
 
   void _onJump() {
     final jump = widget.jump?.value;
     if (jump == null) return;
     if (jump.category != null) place.setCategory(jump.category!);
+    _scrollTo(jump.top ? searchKey : listKey, wait: !jump.top);
+  }
+
+  // EXPLORE 판 · VIEW ALL: 종류를 고르고(또는 모두 풀고) 가게 목록으로 내려갑니다
+  void _goList(String? category) {
+    if (category != null) {
+      place.setCategory(category);
+    } else {
+      place.reset();
+    }
+    _scrollTo(listKey, wait: true);
+  }
+
+  void _scrollTo(GlobalKey key, {required bool wait}) {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!scroll.hasClients) return;
-      if (jump.top) {
-        scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
-        return;
-      }
       // 목록이 새로 불러와져 제목이 그려질 때까지 잠깐 기다렸다가 내려갑니다
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-      final ctx = listKey.currentContext;
+      if (wait) await Future<void>.delayed(const Duration(milliseconds: 400));
+      final ctx = key.currentContext;
       if (ctx != null && ctx.mounted) {
         Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
       }
@@ -90,6 +106,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
     place.removeListener(_followPlace);
     place.dispose();
     areaCounts.dispose();
+    explore.dispose();
     super.dispose();
   }
 
@@ -103,24 +120,46 @@ class _PlacesScreenState extends State<PlacesScreen> {
         return CustomScrollView(
           controller: scroll,
           slivers: [
+            // 머리(큰 제목 + 오라 그림) · EXPLORE JEJU: 화면 가장자리까지 닿는 칸
+            SliverToBoxAdapter(
+              child: CenteredBody(
+                maxWidth: 1400,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 8),
+                    const HeroPanel(
+                      title: PlaceText.title,
+                      script: HomeText.heroScript,
+                      subtitle: PlaceText.subtitle,
+                      description: PlaceText.description,
+                      badge: PlaceText.sourceBadge,
+                    ),
+                    const SizedBox(height: 80),
+                    ListenableBuilder(
+                      listenable: explore,
+                      builder: (context, _) => ExploreJeju(
+                        counts: explore.counts,
+                        onPick: _goList,
+                        onAll: () => _goList(null),
+                      ),
+                    ),
+                    const SizedBox(height: 72),
+                  ],
+                ),
+              ),
+            ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
               sliver: SliverToBoxAdapter(
                 child: CenteredBody(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      HeroPanel(
-                        badge: PlaceText.sourceBadge,
-                        title: PlaceText.title,
-                        description: PlaceText.description,
-                        searchHint: PlaceText.searchPlaceholder,
-                        query: place.q,
-                        onQuery: place.setQuery,
-                      ),
-                      const SizedBox(height: 48),
-                      const SectionHeading(title: HomeText.searchTitle, lead: HomeText.searchLead),
+                      SectionHeading(key: searchKey, title: HomeText.searchTitle, lead: HomeText.searchLead),
                       const SizedBox(height: 20),
+                      SearchField(hint: PlaceText.searchPlaceholder, query: place.q, onQuery: place.setQuery),
+                      const SizedBox(height: 24),
                       ChoiceChipRow(
                         label: PlaceText.categoryLabel,
                         options: placeCategories,

@@ -14,7 +14,7 @@ import 'support.dart';
 /// 폰 폭으로 앱을 띄웁니다. locate 를 넣으면 챗봇에 "내 위치 쓰기" 버튼이 생깁니다.
 /// auth 를 넣지 않으면 로그인한 상태(토큰 tok)입니다. keys 는 본인 키를 두는 곳(기본: 비어 있는 메모리).
 Future<void> pumpApp(WidgetTester tester, FakeApi api, {Locate? locate, AuthController? auth, KeyStore? keys}) async {
-  tester.view.physicalSize = const Size(400, 2400);
+  tester.view.physicalSize = const Size(400, 5200);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -65,7 +65,7 @@ void main() {
     // 뒤로 가면 가게 목록
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text(PlaceText.title), findsOneWidget);
+    expect(find.bySemanticsLabel(PlaceText.title), findsOneWidget);
   });
 
   testWidgets('챗봇: 입력칸에 쓰고 보내기, 간단 추천 스티커, 처음부터', (tester) async {
