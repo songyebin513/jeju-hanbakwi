@@ -6,16 +6,16 @@
   static: 클래스로 쓰지 않고 SVG 에서 var(--color-…) 로만 쓰는 색(PlaceArt 등)도 빠짐없이 내보내려고 붙였습니다.
 */
 @theme static {
-  /* 흰 바탕 + 검정 글자, 색은 포인트에만: 바다 청록 버튼·칩 + 감귤 · 유채 · 연초록 · 바다색 판 (배치는 에디토리얼) */
-  --color-primary: #0e6a78; /* 깊은 바다 청록: 주요 버튼, 고른 칩, 지도 숫자 */
-  --color-primary-dark: #0a4f5a; /* 버튼 호버 (더 깊은 바다) */
-  --color-secondary: #0e6a78; /* 링크, 포커스 테두리 */
-  --color-ink: #111111; /* 본문 글자 (검정) */
-  --color-muted: #6b6f72; /* 보조 글자 (중간 회색) */
-  --color-line: #e5e5e5; /* 얇은 줄 (옅은 회색) */
-  --color-sand: #ffffff; /* 페이지 바탕 (흰색) · 청록 위 글자 */
-  --color-surface: #fafafa; /* 카드 바탕 (아주 옅은 회색) */
-  --color-tile: #f0f0f0; /* 칩·메뉴 호버 */
+  /* 검정 바탕 + 흰 글자, 색은 포인트에만: 바다 청록 버튼·칩 + 감귤 · 유채 · 연초록 · 바다색 판 (배치는 에디토리얼) */
+  --color-primary: #4cc3d1; /* 바다 청록(밝게): 주요 버튼, 고른 칩, 지도 숫자 */
+  --color-primary-dark: #86dae4; /* 버튼 호버 (더 밝은 청록) */
+  --color-secondary: #4cc3d1; /* 링크, 포커스 테두리 */
+  --color-ink: #f5f5f5; /* 본문 글자 (흰색) */
+  --color-muted: #a3a8aa; /* 보조 글자 (밝은 회색) */
+  --color-line: #2c2c2c; /* 얇은 줄 (짙은 회색) */
+  --color-sand: #0a0a0a; /* 페이지 바탕 (검정) · 청록 위 글자 */
+  --color-surface: #151515; /* 카드 바탕 (아주 짙은 회색) */
+  --color-tile: #212121; /* 칩·메뉴 호버 */
 
   /* 감귤 한 방울: 고른 지역 등 작은 강조 */
   --color-sticker: #f28a2e;
@@ -52,26 +52,26 @@
     ellipse at 50% 55%,
     transparent 0%,
     transparent 35%,
-    color-mix(in srgb, var(--color-surface) 85%, transparent) 100%
+    color-mix(in srgb, var(--color-mood-stone) 85%, transparent) 100%
   );
 }
 
-/* 첫 화면 머리 그림: 감귤 · 유채 · 연초록 · 바다색이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
+/* 첫 화면 머리 그림 (흰 제목이 걸쳐도 읽히게 검정과 섞어 한 톤 낮춤): 감귤 · 유채 · 연초록 · 바다색이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
 .aura-hero {
   background:
-    radial-gradient(circle at 70% 30%, var(--color-mood-tangerine) 0%, transparent 45%),
-    radial-gradient(circle at 35% 65%, var(--color-mood-canola) 0%, transparent 45%),
-    radial-gradient(circle at 20% 25%, var(--color-mood-stone) 0%, transparent 40%),
-    radial-gradient(circle at 80% 80%, var(--color-mood-forest) 0%, transparent 40%),
-    var(--color-mood-sea);
+    radial-gradient(circle at 70% 30%, color-mix(in srgb, var(--color-mood-tangerine) 62%, var(--color-sand)) 0%, transparent 45%),
+    radial-gradient(circle at 35% 65%, color-mix(in srgb, var(--color-mood-canola) 62%, var(--color-sand)) 0%, transparent 45%),
+    radial-gradient(circle at 20% 25%, color-mix(in srgb, var(--color-mood-stone) 62%, var(--color-sand)) 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--color-mood-forest) 62%, var(--color-sand)) 0%, transparent 40%),
+    color-mix(in srgb, var(--color-mood-sea) 62%, var(--color-sand));
 }
 
 /* 지역 지도 바다: 가운데는 연한 바다색 · 가장자리는 바탕빛으로 번지는 그라데이션 */
 .map-sea {
   background: radial-gradient(
     ellipse at 45% 50%,
-    color-mix(in srgb, var(--color-mood-sea) 85%, var(--color-surface)) 0%,
-    color-mix(in srgb, var(--color-mood-sea) 55%, var(--color-surface)) 100%
+    color-mix(in srgb, var(--color-mood-sea) 85%, var(--color-mood-stone)) 0%,
+    color-mix(in srgb, var(--color-mood-sea) 55%, var(--color-mood-stone)) 100%
   );
 }
 
