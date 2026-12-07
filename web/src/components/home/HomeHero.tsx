@@ -1,4 +1,4 @@
-// 첫 화면 머리: 아주 큰 빨강 영문 제목(FIND YOUR / JEJU, / FIND YOUR / VIBE 네 줄)이 오른쪽 큰 그림 위로 걸쳐 겹치는 비대칭 배치.
+// 첫 화면 머리: 아주 큰 검정 영문 제목(FIND YOUR / JEJU, / FIND YOUR / VIBE 네 줄)이 오른쪽 큰 그림 위로 걸쳐 겹치는 비대칭 배치.
 // "FIND YOUR JEJU," 는 산세리프 대문자, 마지막 단어(VIBE)만 기울인 세리프.
 // 그림은 사진 대신 예전 첫 화면의 큰 오라(초록 · 올리브 · 안개 초록이 번지는 색 그림, globals.css 의 .aura-hero) 한 장입니다.
 import { HOME_TEXT, PLACE_TEXT } from "@/lib/brand";
