@@ -6,6 +6,7 @@ import 'package:jeju_hanbakwi/models/place.dart';
 import 'package:jeju_hanbakwi/screens/places_screen.dart';
 import 'package:jeju_hanbakwi/widgets/place_art.dart';
 import 'package:jeju_hanbakwi/widgets/place_card.dart';
+import 'package:jeju_hanbakwi/widgets/state_views.dart';
 
 import 'support.dart';
 
@@ -92,9 +93,10 @@ void main() {
     expect(find.text(PlaceText.errorTitle), findsOneWidget);
 
     api.failPlaces = false;
-    await tester.tap(find.text(PlaceText.retry));
+    // 추천 구역에도 같은 "다시 시도" 가 있어, 목록의 오류 상자 안에서 누릅니다
+    await tester.tap(find.descendant(of: find.byType(MessageBox), matching: find.text(PlaceText.retry)));
     await tester.pumpAndSettle();
-    expect(find.text(PlaceText.emptyTitle), findsOneWidget);
+    expect(find.text(PlaceText.emptyTitle), findsWidgets); // 목록과 추천 구역 둘 다 비었다고 안내
   });
 
   testWidgets('실제 가게: 요약이 있는 카드는 한 줄 소개, 누르면 시트에 분위기 · 가격 · 출처가 나오고 닫힌다', (tester) async {
@@ -102,7 +104,8 @@ void main() {
     await pumpApp(tester, FakeApi(places: [withDetails]));
     expect(find.text('옛 통신 벙커 안을 명화 영상으로 채운 몰입형 전시'), findsOneWidget); // 카드의 한 줄 소개
 
-    await tester.tap(find.text('빛의 벙커'));
+    // 같은 가게가 추천 구역에도 있어, 목록 카드 안의 이름을 누릅니다
+    await tester.tap(find.descendant(of: find.byType(PlaceCard), matching: find.text('빛의 벙커')));
     await tester.pumpAndSettle();
     expect(find.text(PlaceText.detailsAtmosphere), findsOneWidget);
     // 시트 머리에는 종류(전시)에 맞는 젤리 그림

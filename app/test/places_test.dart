@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/models/place.dart';
 import 'package:jeju_hanbakwi/places.dart';
 
 import 'support.dart';
@@ -59,5 +60,17 @@ void main() {
     expect(thousands(549), '549');
     expect(thousands(1234567), '1,234,567');
     expect(PlaceText.shown(30, 1200), '1,200곳 중 30곳을 보고 있어요');
+  });
+
+  test('pickCurated: 분위기 요약이 있는 가게만, 사진 있는 곳 먼저, 그다음 이름 순으로 count 곳', () {
+    final items = [
+      Place.fromJson(placeJson(id: '1', name: '나', details: true)),
+      Place.fromJson(placeJson(id: '2', name: '가')), // 요약 없음 → 뺌
+      Place.fromJson(placeJson(id: '3', name: '다', details: true, photo: true)),
+      Place.fromJson(placeJson(id: '4', name: '가', details: true)),
+    ];
+    expect(pickCurated(items, 5).map((p) => p.id), ['3', '4', '1']); // 사진(다) → 이름 순(가, 나)
+    expect(pickCurated(items, 2).length, 2);
+    expect(pickCurated([], 2), isEmpty);
   });
 }

@@ -83,7 +83,9 @@ class _HomeShellState extends State<HomeShell> {
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: AppColors.line)),
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,15 +98,21 @@ class _HomeShellState extends State<HomeShell> {
                       InkWell(
                         onTap: () {
                           close();
-                          jump.value = PlacesJump(category: NavText.menu[i].category);
+                          final category = NavText.menu[i].category;
+                          jump.value = category == null ? PlacesJump(curated: true) : PlacesJump(category: category);
                         },
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 10),
-                          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.line))),
+                          decoration: const BoxDecoration(
+                            border: Border(bottom: BorderSide(color: AppColors.line)),
+                          ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Text('0${i + 1}', style: const TextStyle(fontSize: 12, letterSpacing: 1, color: AppColors.muted)),
+                              Text(
+                                '0${i + 1}',
+                                style: const TextStyle(fontSize: 12, letterSpacing: 1, color: AppColors.muted),
+                              ),
                               const SizedBox(width: 16),
                               // 좁은 화면에서 긴 이름(EXHIBITION)이 넘치지 않게 줄어듭니다
                               Flexible(
@@ -113,7 +121,13 @@ class _HomeShellState extends State<HomeShell> {
                                   alignment: Alignment.centerLeft,
                                   child: Text(
                                     NavText.menu[i].label,
-                                    style: const TextStyle(fontSize: 36, height: 1.1, fontWeight: FontWeight.w500, letterSpacing: -1, color: AppColors.ink),
+                                    style: const TextStyle(
+                                      fontSize: 36,
+                                      height: 1.1,
+                                      fontWeight: FontWeight.w500,
+                                      letterSpacing: -1,
+                                      color: AppColors.ink,
+                                    ),
                                   ),
                                 ),
                               ),

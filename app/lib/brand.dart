@@ -6,10 +6,11 @@ class Brand {
 
 /// 머리띠 메뉴 (웹의 NAV_TEXT). category 를 누르면 그 종류만 걸러 목록으로 내려갑니다.
 class NavText {
-  static const List<({String label, String category})> menu = [
+  static const List<({String label, String? category})> menu = [
     (label: 'SHOP', category: '소품샵'),
     (label: 'CRAFT', category: '공방'),
     (label: 'EXHIBITION', category: '전시'),
+    (label: 'EDITORIAL', category: null), // 종류가 아니라 CURATED PICKS 구역으로
   ];
   static const String search = '검색';
   static const String openMenu = '메뉴 열기';
@@ -36,6 +37,10 @@ class HomeText {
   static const String mapTitle = 'JEJU MAP';
   static const String mapLead = 'Find the places that match your taste.';
   static const String listTitle = 'ALL PLACES';
+  static const String curatedTitle = 'CURATED PICKS';
+  static const String curatedLead = '종류마다 분위기 · 파는 것을 정리해 둔 곳부터 골랐어요';
+  static const String curatedNote = '고른 기준: 종류마다 분위기 요약이 있는 가게 중 사진이 있는 곳을 먼저, 그다음 이름 순. 광고나 제휴가 아니에요.';
+  static const String curatedError = '추천 공간을 불러오지 못했어요';
 }
 
 /// 실제 가게 목록 화면의 문구
@@ -43,8 +48,7 @@ class PlaceText {
   // 메인 카피: "제주를 찾고, 내 분위기를 찾자" (영문 그대로 크게 씁니다)
   static const String title = 'FIND YOUR JEJU, FIND YOUR VIBE';
   static const String subtitle = 'Discover your taste in Jeju.';
-  static const String description =
-      '소품샵부터 기념품샵, 공방, 전시까지 제주의 다양한 공간을 한눈에';
+  static const String description = '소품샵부터 기념품샵, 공방, 전시까지 제주의 다양한 공간을 한눈에';
   // 실제 가게라는 것과 정보가 바뀔 수 있다는 것을 항상 보여 줍니다
   static const String sourceBadge = '카카오맵 · 2026년 12월 모음';
   static const String sourceNote =
@@ -104,10 +108,8 @@ class AdminText {
 class ChatText {
   static const String navLink = '챗봇에게 묻기';
   static const String title = '어디 갈지 물어보세요';
-  static const String description =
-      '원하는 분위기, 사고 싶은 것, 만들어 보고 싶은 것, 보고 싶은 것, 가려는 곳을 말하면 그 근처의 추천지를 알려 드려요.';
-  static const String greeting =
-      '안녕하세요! 제주 소품샵 · 기념품샵 · 공방 · 전시를 골라 드리는 챗봇이에요. 어떤 하루를 보내고 싶으세요?';
+  static const String description = '원하는 분위기, 사고 싶은 것, 만들어 보고 싶은 것, 보고 싶은 것, 가려는 곳을 말하면 그 근처의 추천지를 알려 드려요.';
+  static const String greeting = '안녕하세요! 제주 소품샵 · 기념품샵 · 공방 · 전시를 골라 드리는 챗봇이에요. 어떤 하루를 보내고 싶으세요?';
   // 처음 화면에서 눌러 바로 보낼 수 있는 예시 질문 (분위기 · 사기 · 만들기 · 보기 · 근처)
   static const List<String> examples = [
     '바다 느낌 나는 조용한 소품샵 추천해 주세요',
@@ -135,8 +137,7 @@ class ChatText {
   static const String locationFailed = '위치를 확인하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
   static const String locationUnsupported = '이 기기는 위치 확인을 지원하지 않아요.';
   static const String distanceNote = '거리는 직선 거리예요.';
-  static const String note =
-      '추천은 카카오맵에서 모은 가게 549곳 안에서만 해요. 가격 · 영업시간은 바뀔 수 있으니 가기 전에 카카오맵에서 확인하세요.';
+  static const String note = '추천은 카카오맵에서 모은 가게 549곳 안에서만 해요. 가격 · 영업시간은 바뀔 수 있으니 가기 전에 카카오맵에서 확인하세요.';
   // 로그인 · 무료 3번 · 본인 키 (AI 요금과 마구잡이 호출을 막으려고)
   static const String loginTitle = '로그인하면 챗봇을 쓸 수 있어요';
   static const String loginBody = '처음 3번은 무료예요. 그 뒤에는 본인 Gemini API 키를 넣으면 계속 쓸 수 있어요.';

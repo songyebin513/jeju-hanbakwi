@@ -84,3 +84,14 @@ Map<String, String>? nearbyQuery(Place place, {num radiusKm = nearbyRadiusKm, in
 
 /// 0.2 → "200m", 1.25 → "1.3km" (서버가 소수 첫째 자리로 줍니다. 웹의 formatDistance 와 같음)
 String formatDistance(double km) => km < 1 ? '${(km * 1000).round()}m' : '${km.toStringAsFixed(1)}km';
+
+/// CURATED PICKS: 받아 온 가게 중 분위기 요약(details.oneLiner)이 있는 곳만, 사진이 있는 곳을 먼저, 그다음 이름 순으로 count 곳.
+/// 지어낸 가게 없이 서버가 준 목록 안에서만 고릅니다. (웹의 pickCurated)
+List<Place> pickCurated(List<Place> items, int count) {
+  final list = items.where((p) => p.details?.oneLiner.isNotEmpty ?? false).toList()
+    ..sort((a, b) {
+      final photo = (b.photo != null ? 1 : 0) - (a.photo != null ? 1 : 0);
+      return photo != 0 ? photo : a.name.compareTo(b.name);
+    });
+  return list.take(count).toList();
+}
