@@ -6,33 +6,32 @@
   static: 클래스로 쓰지 않고 SVG 에서 var(--color-…) 로만 쓰는 색(PlaceArt 등)도 빠짐없이 내보내려고 붙였습니다.
 */
 @theme static {
-  /* 숲 사이트 느낌: 옅은 회초록 바탕 + 짙은 숲 초록 + 라임 한 방울 (배치는 에디토리얼) */
-  --color-title: #2a3716; /* 큰 제목 (짙은 숲 초록) */
-  --color-primary: #3e4d24; /* 짙은 숲 초록: 주요 버튼, 고른 칩, 지도 숫자 */
-  --color-primary-dark: #2c3918; /* 버튼 호버 (더 짙은 숲 초록) */
-  --color-secondary: #3e4d24; /* 링크, 포커스 테두리 */
-  --color-ink: #2a3716; /* 본문 글자 (짙은 숲 초록빛 검정) */
-  --color-muted: #5f6b45; /* 보조 글자 (이끼 초록) */
-  --color-line: #bcc4aa; /* 얇은 줄 (회초록) */
-  --color-sand: #dfe2d6; /* 페이지 바탕 (옅은 회초록) · 짙은 초록 위 글자 */
-  --color-surface: #ffffff; /* 카드 바탕 (흰색) */
-  --color-tile: #cdd3bf; /* 칩·메뉴 호버 */
+  /* 따뜻한 소품 가게 느낌: 크림 바탕 + 코랄 빨강 + 분홍 · 하늘 · 노랑 판 (배치는 에디토리얼, 색은 예전 그대로) */
+  --color-primary: #d9453b; /* 코랄 빨강: 큰 제목, 주요 버튼, 고른 칩, 지도 숫자 */
+  --color-primary-dark: #b8342c; /* 버튼 호버 (짙은 코랄) */
+  --color-secondary: #d9453b; /* 링크, 포커스 테두리 */
+  --color-ink: #3b2522; /* 본문 글자 (짙은 밤색) */
+  --color-muted: #8a6f68; /* 보조 글자 (따뜻한 회갈색) */
+  --color-line: #f0d6c4; /* 얇은 줄 (진한 크림) */
+  --color-sand: #fbf0e2; /* 페이지 바탕 · 코랄 위 글자 (크림) */
+  --color-surface: #fff8ef; /* 카드 바탕 (밝은 크림) */
+  --color-tile: #f6e4d2; /* 칩·메뉴 호버 */
 
-  /* 라임 한 방울: 고른 지역 등 작은 강조 */
-  --color-sticker: #cfe66a;
-  --color-sticker-ink: #2a3716;
+  /* 노랑 한 방울: 고른 지역 등 작은 강조 */
+  --color-sticker: #ffd66e;
+  --color-sticker-ink: #3b2522;
 
-  /* 종류별 판 색: 이끼 · 라임 판 (밝은 판은 짙은 초록 글자, 짙은 판은 크림 글자) */
-  --color-mood-sea: #b9c7a0; /* 전시 카드 · 지도 바다 (회초록) */
-  --color-mood-sea-ink: #2a3716;
-  --color-mood-tangerine: #8a9a5b; /* 소품샵 카드 (올리브 초록) */
-  --color-mood-tangerine-ink: #2a3716;
-  --color-mood-stone: #e6e9d8; /* 아주 옅은 회초록 */
-  --color-mood-stone-ink: #2a3716;
-  --color-mood-forest: #4d5e2c; /* 공방 카드 · 지도 섬 (짙은 이끼, 글자는 밝은 크림) */
-  --color-mood-forest-ink: #f0f2e4;
-  --color-mood-canola: #d3e87a; /* 기념품샵 카드 (라임) */
-  --color-mood-canola-ink: #2a3716;
+  /* 종류별 판 색: 분홍 · 하늘 · 노랑 · 살구 판 + 짙은 밤색 글자 */
+  --color-mood-sea: #a9cbe0; /* 전시 카드 · 지도 바다 (하늘) */
+  --color-mood-sea-ink: #3b2522;
+  --color-mood-tangerine: #f7b6c2; /* 소품샵 카드 (분홍) */
+  --color-mood-tangerine-ink: #3b2522;
+  --color-mood-stone: #f7d9c4; /* 살구 크림 */
+  --color-mood-stone-ink: #3b2522;
+  --color-mood-forest: #f2a98f; /* 공방 카드 · 지도 섬 (옅은 코랄) */
+  --color-mood-forest-ink: #3b2522;
+  --color-mood-canola: #ffd66e; /* 기념품샵 카드 (노랑) */
+  --color-mood-canola-ink: #3b2522;
 
   /* 각진 판, 얇은 줄. 버튼·칩도 둥글리지 않고 얇은 테두리만. */
   --radius-card: 0px;
@@ -47,17 +46,17 @@
   --font-display: var(--font-grotesk), "Helvetica Neue", Arial, "Pretendard Variable", Pretendard, sans-serif;
 }
 
-/* 오라: 색 판 가운데는 진하고 가장자리는 바탕(연초록)빛으로 번지게. EXPLORE 판 · 추천 판에 씁니다 (ALL PLACES 가게 카드 판은 단색) */
+/* 오라: 색 판 가운데는 진하고 가장자리는 바탕(크림)빛으로 번지게. EXPLORE 판 · 추천 판에 씁니다 (ALL PLACES 가게 카드 판은 단색) */
 .aura {
   background-image: radial-gradient(
     ellipse at 50% 55%,
     transparent 0%,
     transparent 35%,
-    color-mix(in srgb, var(--color-mood-stone) 85%, transparent) 100%
+    color-mix(in srgb, var(--color-surface) 85%, transparent) 100%
   );
 }
 
-/* 첫 화면 머리 그림: 올리브 · 세이지 · 초록 · 안개 초록이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
+/* 첫 화면 머리 그림: 노랑 · 코랄 · 살구 · 분홍 · 하늘이 섞인 큰 오라 (색 값은 위 토큰만 씁니다) */
 .aura-hero {
   background:
     radial-gradient(circle at 70% 30%, var(--color-mood-tangerine) 0%, transparent 45%),
@@ -67,12 +66,12 @@
     var(--color-mood-sea);
 }
 
-/* 지역 지도 바다: 가운데는 연한 안개 초록 · 가장자리는 연초록빛으로 번지는 그라데이션 */
+/* 지역 지도 바다: 가운데는 연한 하늘 · 가장자리는 크림빛으로 번지는 그라데이션 */
 .map-sea {
   background: radial-gradient(
     ellipse at 45% 50%,
-    color-mix(in srgb, var(--color-mood-sea) 85%, var(--color-mood-stone)) 0%,
-    color-mix(in srgb, var(--color-mood-sea) 55%, var(--color-mood-stone)) 100%
+    color-mix(in srgb, var(--color-mood-sea) 85%, var(--color-surface)) 0%,
+    color-mix(in srgb, var(--color-mood-sea) 55%, var(--color-surface)) 100%
   );
 }
 

@@ -31,7 +31,7 @@ export function CuratedPicks({ status, picks, onOpen, onRetry }: Props) {
       <div className="grid gap-4 border-t border-ink pt-6 md:grid-cols-[1fr_1fr]">
         <h2 id="curated-title" className="headline font-display text-5xl font-medium uppercase md:text-7xl">
           {HOME_TEXT.curatedTitle.split(" ")[0]}{" "}
-          <span className="font-serif font-normal italic normal-case text-title">{HOME_TEXT.curatedTitle.split(" ")[1].toLowerCase()}</span>
+          <span className="font-serif font-normal italic normal-case text-primary">{HOME_TEXT.curatedTitle.split(" ")[1].toLowerCase()}</span>
         </h2>
         <div className="space-y-2 self-end md:justify-self-end md:text-right">
           <p className="break-keep text-sm">{HOME_TEXT.curatedLead}</p>
