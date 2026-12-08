@@ -391,6 +391,6 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 저장소 공개 · 비밀 파일 | ✅ 공개(Public) 확인, 추적 중인 `.env` 계열은 `*.example` 두 개뿐 |
 | 배포 웹 점검 | ✅ PC 1024 · 모바일 375 폭에서 열림, 가로 스크롤 없음, 서버 `/health` 200. 콘솔 400 한 건은 Supabase 로그인 토큰 갱신(로그인 안 한 상태) |
 | README 목차 · 화면 사진 | ✅ `portfolio/screenshots/` 3장 추가 |
-| `portfolio/README.md` (한 일 · 막힌 것 · 발표 순서 · 예상 질문) | ✅ 초안 — `[본인 확인]` 표시 부분은 본인이 읽고 고쳐야 함 |
+| `portfolio/README.md` (한 일 · 막힌 것 · 발표 순서 · 예상 질문) | ✅ 본인 답변 반영해 다듬음 |
 | 노션 페이지 · 공개 링크 | ⏳ 노션 연결이 없어 만들지 못함 (portfolio/README.md 를 붙여 넣으면 됨) |
 | GitHub 프로필 Pin · 발표 리허설 | ⏳ 본인이 직접 |
