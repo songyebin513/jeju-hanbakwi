@@ -37,8 +37,13 @@ def _fields(data: PlaceInput) -> dict:
             raise InvalidPlace(OUTSIDE_JEJU)
     elif data.lat is not None or data.lng is not None:
         raise InvalidPlace("위도와 경도는 둘 다 넣거나 둘 다 비워 주세요.")
+    # 링크는 https 만 받습니다. 왜: "javascript:" 같은 주소가 들어가면 누르는 사람의 화면에서 코드가 돌 수 있습니다.
+    kakao_url = data.kakao_url.strip()
+    if kakao_url and not kakao_url.lower().startswith("https://"):
+        raise InvalidPlace("카카오맵 링크는 https:// 로 시작해야 해요.")
     row = data.model_dump()
     row["name"] = name
+    row["kakao_url"] = kakao_url
     return row
 
 

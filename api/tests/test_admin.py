@@ -64,6 +64,8 @@ def test_admin_create_then_public_sees_it(client):
     {"lat": 37.5, "lng": 127.0},     # 서울(제주 밖)
     {"lat": 33.4, "lng": 129.0},     # 경도가 제주 밖
     {"lat": 33.4},                   # 위도만 있음
+    {"kakao_url": "javascript:alert(1)"},           # 누르면 코드가 도는 링크
+    {"kakao_url": "http://place.map.kakao.com/1"},  # https 가 아님
 ])
 def test_admin_create_rejects_bad_values(client, repo, change):
     before = len(repo.places)
