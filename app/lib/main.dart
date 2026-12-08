@@ -9,6 +9,7 @@ import 'config.dart';
 import 'controllers/auth_controller.dart';
 import 'key_store.dart';
 import 'location.dart';
+import 'session_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,7 +27,14 @@ Future<void> main() async {
   AuthGateway? gateway;
   if (Config.loginConfigured) {
     try {
-      await Supabase.initialize(url: Config.supabaseUrl, anonKey: Config.supabaseAnonKey);
+      await Supabase.initialize(
+        url: Config.supabaseUrl,
+        anonKey: Config.supabaseAnonKey,
+        // 로그인 토큰을 평문 대신 암호화 저장소에 둡니다 (session_store.dart)
+        authOptions: FlutterAuthClientOptions(
+          localStorage: SecureSessionStorage(sessionKey: sessionKeyFor(Config.supabaseUrl)),
+        ),
+      );
       gateway = SupabaseAuthGateway(Supabase.instance.client);
     } catch (_) {
       gateway = null;
