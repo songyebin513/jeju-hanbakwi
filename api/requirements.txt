@@ -1,5 +1,7 @@
-fastapi>=0.115
-uvicorn[standard]>=0.32
-supabase>=2.10
-httpx>=0.27
-python-dotenv>=1.0
+# 버전을 == 로 고정합니다. 왜: ">=" 이면 배포할 때마다 새 버전이 깔려, 문제 있는 버전이 몰래 들어올 수 있습니다.
+# 올릴 때는 버전 숫자를 직접 바꾸고 pytest 가 통과하는지 확인한 뒤 커밋합니다.
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+supabase==2.34.1
+httpx==0.28.1
+python-dotenv==1.2.4
