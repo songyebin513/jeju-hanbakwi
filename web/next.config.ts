@@ -28,6 +28,11 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // 관리자가 올린 가게 사진은 Supabase Storage 공개 버킷(place-photos)의 https 주소입니다.
+  // next/image 는 허락한 바깥 주소만 받으므로 그 버킷 경로만 엽니다(다른 사이트 사진은 여전히 막힘).
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/place-photos/**" }],
+  },
   // Tailwind CSS v4 를 Turbopack 에서 처리하는 설정 (create-next-app 이 만들어 준 그대로)
   turbopack: {
     rules: {

@@ -1,12 +1,13 @@
 "use client";
 
-// 관리자 가게 관리 화면: [제목] → [검색 · 종류 · 추가] → [가게 표(고치기 · 숨기기/보이기)] → [쪽 넘기기]
+// 관리자 가게 관리 화면: [제목] → [검색 · 종류 · 추가] → [가게 표(고치기 · 사진 · 숨기기/보이기)] → [쪽 넘기기]
 // 관리자인지는 서버가 정합니다(ADMIN_EMAILS). 로그인 전 · 관리자 아님 · 서버 오류 · 빈 목록 상태를 모두 보여 줍니다.
 // 화면은 조립만 하고, 상태는 hooks/useAdminPlaces, 서버 호출은 lib/api.ts 가 맡습니다.
 import { useState } from "react";
-import { AlertCircle, Loader2, LogIn, LogOut, Pencil, Plus, Search, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, Camera, Loader2, LogIn, LogOut, Pencil, Plus, Search, Eye, EyeOff } from "lucide-react";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { AdminAiPanel } from "@/components/admin/AdminAiPanel";
+import { AdminPhotoForm } from "@/components/admin/AdminPhotoForm";
 import { AdminPlaceForm } from "@/components/admin/AdminPlaceForm";
 import { PlaceChips } from "@/components/place/PlaceChips";
 import { useAdminPlaces } from "@/hooks/useAdminPlaces";
@@ -24,6 +25,7 @@ export default function AdminPage() {
   const admin = useAdminPlaces(auth.status === "signedIn" ? auth.token : null);
   // editing: null 이면 입력 판 닫힘, "new" 면 추가, 가게면 그 가게 고치기
   const [editing, setEditing] = useState<Place | "new" | null>(null);
+  const [photoFor, setPhotoFor] = useState<Place | null>(null); // 사진 판을 연 가게
   const [busyId, setBusyId] = useState<string | null>(null); // 숨기기 · 보이기를 처리 중인 가게
   const [hideError, setHideError] = useState("");
 
@@ -122,6 +124,17 @@ export default function AdminPage() {
         />
       )}
 
+      {photoFor && (
+        // key: 다른 가게를 고르면 입력칸을 새로 채웁니다
+        <AdminPhotoForm
+          key={photoFor.id}
+          place={photoFor}
+          onUpload={(payload) => admin.uploadPhoto(photoFor.id, payload)}
+          onRemove={() => admin.removePhoto(photoFor.id)}
+          onClose={() => setPhotoFor(null)}
+        />
+      )}
+
       {admin.status === "loading" && admin.items.length === 0 && (
         <p role="status" className="flex items-center gap-2 text-muted">
           <Loader2 size={16} className="animate-spin" aria-hidden />
@@ -160,6 +173,7 @@ export default function AdminPage() {
                     <p className="break-keep font-semibold">
                       {place.name}
                       {place.hidden && <span className="ml-2 rounded-pill bg-ink px-2 py-0.5 align-middle text-xs font-semibold text-sand">{ADMIN_TEXT.hiddenBadge}</span>}
+                      {place.photo && <span className="ml-2 rounded-pill border border-line px-2 py-0.5 align-middle text-xs font-semibold text-muted">{ADMIN_TEXT.photo.badge}</span>}
                     </p>
                     <p className="break-keep text-xs text-muted">
                       {place.category} · {place.area}
@@ -169,6 +183,10 @@ export default function AdminPage() {
                   <button type="button" onClick={() => setEditing(place)} className={SMALL} aria-label={`${place.name} ${ADMIN_TEXT.edit}`}>
                     <Pencil size={12} aria-hidden />
                     {ADMIN_TEXT.edit}
+                  </button>
+                  <button type="button" onClick={() => setPhotoFor(place)} className={SMALL} aria-label={`${place.name} ${ADMIN_TEXT.photo.button}`}>
+                    <Camera size={12} aria-hidden />
+                    {ADMIN_TEXT.photo.button}
                   </button>
                   <button
                     type="button"

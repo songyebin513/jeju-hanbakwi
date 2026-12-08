@@ -1,10 +1,11 @@
 "use client";
 
-// 관리자 가게 관리 화면(/admin)의 상태: 검색 · 종류 · 쪽 · 목록 · 저장 · 숨김.
+// 관리자 가게 관리 화면(/admin)의 상태: 검색 · 종류 · 쪽 · 목록 · 저장 · 숨김 · 사진.
 // 서버가 관리자인지 판단합니다. 목록을 부른 응답이 403 이면 "관리자 아님"으로 봅니다(화면이 따로 판단하지 않음).
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlacePayload } from "@/lib/admin";
-import { adminGetPlaces, adminSavePlace, adminSetHidden, ApiError, errorMessage } from "@/lib/api";
+import type { PhotoPayload } from "@/lib/adminPhoto";
+import { adminGetPlaces, adminRemovePhoto, adminSavePlace, adminSetHidden, adminUploadPhoto, ApiError, errorMessage } from "@/lib/api";
 import type { Place } from "@/lib/places";
 
 type Status = "loading" | "error" | "forbidden" | "ready";
@@ -73,6 +74,26 @@ export function useAdminPlaces(token: string | null) {
     [token, load],
   );
 
+  /** 사진 올리기 · 바꾸기. 성공하면 목록을 다시 받습니다. 실패하면 오류를 던져 사진 판이 문구를 보여 줍니다. */
+  const uploadPhoto = useCallback(
+    async (id: string, payload: PhotoPayload) => {
+      if (!token) return;
+      await adminUploadPhoto(token, id, payload);
+      await load();
+    },
+    [token, load],
+  );
+
+  /** 사진 빼기(가게는 그대로). */
+  const removePhoto = useCallback(
+    async (id: string) => {
+      if (!token) return;
+      await adminRemovePhoto(token, id);
+      await load();
+    },
+    [token, load],
+  );
+
   const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE));
 
   return {
@@ -93,5 +114,7 @@ export function useAdminPlaces(token: string | null) {
     retry: load,
     save,
     setHidden,
+    uploadPhoto,
+    removePhoto,
   };
 }

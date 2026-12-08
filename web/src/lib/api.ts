@@ -1,6 +1,7 @@
 // 서버(FastAPI)와 통하는 유일한 문입니다.
 // 화면은 fetch 를 직접 부르지 않고 여기 함수만 씁니다. 주소·응답 모양은 docs/api.md 를 따릅니다.
 import { adminPlacesQuery, type AdminPlacePage, type AdminUser, type AdminUserPage, type PlacePayload } from "./admin";
+import type { PhotoPayload } from "./adminPhoto";
 import type { AiApplyBody, AiApplyResult, AiProposal } from "./adminAi";
 import type { ChatQuota, ChatReply, ChatRequest } from "./chat";
 import type { Consent } from "./consent";
@@ -111,6 +112,16 @@ export function adminSavePlace(token: string, payload: PlacePayload, id?: string
 /** 가게를 지우지 않고 숨기거나(true) 다시 보이게(false) 합니다. 숨긴 가게는 공개 화면에서 빠집니다. */
 export function adminSetHidden(token: string, id: string, hidden: boolean): Promise<Place> {
   return request<Place>(`/admin/places/${encodeURIComponent(id)}/hidden`, token, { hidden }, undefined, "PUT");
+}
+
+/** 관리자: 가게 사진 올리기 · 바꾸기 (가게 제공 · 직접 촬영만, 3MB 이하) */
+export function adminUploadPhoto(token: string, id: string, payload: PhotoPayload): Promise<Place> {
+  return request<Place>(`/admin/places/${encodeURIComponent(id)}/photo`, token, payload, undefined, "PUT");
+}
+
+/** 관리자: 가게 사진 빼기 (가게는 그대로) */
+export function adminRemovePhoto(token: string, id: string): Promise<Place> {
+  return request<Place>(`/admin/places/${encodeURIComponent(id)}/photo`, token, undefined, undefined, "DELETE");
 }
 
 /** 관리자 AI: 말로 시킨 일을 변경안으로 받습니다(DB 는 안 바뀜). 오류: 403 관리자가 아님, 503 AI 가 답하지 못함. */
