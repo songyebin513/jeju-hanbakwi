@@ -14,7 +14,7 @@
 | 무엇 | 주소 |
 |---|---|
 | 웹 | https://jeju-hanbakwi-web-nine.vercel.app |
-| 서버 | https://jeju-hanbakwi-api-eta.vercel.app (`/docs` 에서 주소 목록) |
+| 서버 | https://jeju-hanbakwi-api-eta.vercel.app (주소 목록 `/docs` 는 보안상 로컬 서버에서만 열림) |
 | DB | Supabase 클라우드 프로젝트 (서울) |
 
 1. **DB** — Supabase SQL Editor 에 [`supabase/all_in_one.sql`](../supabase/all_in_one.sql) 을 통째로 붙여 넣고 Run. (001 → 002 → 003 → 관광지 12건 → 소품샵 20곳)
@@ -111,7 +111,7 @@ Supabase 의 Table Editor 에서 `spots` 에 68줄이 들어갔는지 봅니다.
 |---|---|
 | `/health` | `{"status":"ok"}` |
 | `/status` | `database: "ok"`, `spots: 68`, `photos: 55` |
-| `/docs` | 주소 목록 화면 |
+| `/docs` | 404 (배포 서버는 보안상 주소 목록을 닫음. 로컬 `localhost:8000/docs` 에서 봄) |
 | `/spots/1` | `image_url` 이 `https://` 로 시작 |
 
 `image_url` 이 `http://` 로 나오면 환경변수 `PUBLIC_API_URL` 에 서버 주소를 넣고 다시 배포합니다.

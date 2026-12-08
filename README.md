@@ -35,7 +35,7 @@
 | 무엇 | 주소 |
 |---|---|
 | 웹 | https://jeju-hanbakwi-web-nine.vercel.app |
-| 서버 | https://jeju-hanbakwi-api-eta.vercel.app (`/docs` 에서 주소 목록) |
+| 서버 | https://jeju-hanbakwi-api-eta.vercel.app (주소 목록 `/docs` 는 보안상 로컬 서버에서만 열림) |
 | DB | Supabase 클라우드 (서울) |
 
 배포 순서와 기록은 [docs/deploy.md](docs/deploy.md) 에 있습니다.

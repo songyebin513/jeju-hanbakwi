@@ -16,7 +16,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from routers import admin, chat, me, places, spots, system
 
-app = FastAPI(title="제주 한 바퀴 API", version="1.1.0")
+# 주소 목록 화면(/docs · /redoc · /openapi.json)은 내 PC 에서만 엽니다.
+# 왜: 배포 서버에서 열어 두면 관리자 주소까지 모든 주소의 지도를 누구에게나 보여 주게 됩니다.
+_no_docs = {"docs_url": None, "redoc_url": None, "openapi_url": None} if settings.on_vercel else {}
+app = FastAPI(title="제주 한 바퀴 API", version="1.1.0", **_no_docs)
 
 # 다른 주소의 화면(웹·앱)이 이 서버를 부를 수 있게 허락합니다.
 app.add_middleware(

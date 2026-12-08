@@ -40,7 +40,8 @@ class Settings:
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
     # Vercel 은 배포된 서버에 VERCEL=1 을 자동으로 넣어 줍니다.
-    allowed_origin_regex = localhost_origin_regex(on_vercel=bool(_env("VERCEL")))
+    on_vercel = bool(_env("VERCEL"))
+    allowed_origin_regex = localhost_origin_regex(on_vercel=on_vercel)
 
 
 settings = Settings()

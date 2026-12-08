@@ -62,3 +62,27 @@ def test_localhost_any_port_only_outside_vercel():
     assert re.fullmatch(pattern, "http://127.0.0.1:3000")
     assert not re.fullmatch(pattern, "http://evil.com")
     assert not re.fullmatch(pattern, "http://localhost.evil.com")
+
+
+def test_docs_closed_on_vercel(monkeypatch):
+    """배포(Vercel)에서는 주소 목록 화면(/docs · /openapi.json)을 닫습니다. 로컬에서는 열립니다."""
+    import importlib
+
+    import config
+    import main
+    from fastapi.testclient import TestClient
+
+    try:
+        monkeypatch.setenv("VERCEL", "1")
+        importlib.reload(config)
+        importlib.reload(main)
+        deployed = TestClient(main.app)
+        assert deployed.get("/docs").status_code == 404
+        assert deployed.get("/openapi.json").status_code == 404
+        assert deployed.get("/health").status_code == 200
+    finally:
+        monkeypatch.delenv("VERCEL", raising=False)
+        importlib.reload(config)
+        importlib.reload(main)
+    local = TestClient(main.app)
+    assert local.get("/docs").status_code == 200
