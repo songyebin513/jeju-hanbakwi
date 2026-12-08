@@ -355,5 +355,155 @@
     "credit": "한국관광공사",
     "license": "KOGL Type 1",
     "source_url": "https://tong.visitkorea.or.kr/cms/resource/78/4088678_image2_1.jpg"
+  },
+  {
+    "id": "8045145",
+    "name": "이중섭미술관",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/93/3533493_image2_1.jpg",
+    "alt": "창에 나비 그림이 붙은 이중섭미술관 앞모습",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 1",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/93/3533493_image2_1.jpg"
+  },
+  {
+    "id": "10801589",
+    "name": "제주도립미술관",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/20/4098420_image2_1.JPG",
+    "alt": "물에 비친 제주도립미술관 입구와 조형물",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 1",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/20/4098420_image2_1.JPG"
+  },
+  {
+    "id": "12976854",
+    "name": "호성이네빛나는선물가게",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/74/4045274_image2_1.jpg",
+    "alt": "간판 불이 켜진 호성이네빛나는선물가게 매장 앞",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 3",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/74/4045274_image2_1.jpg"
+  },
+  {
+    "id": "17580245",
+    "name": "유민 아르누보 뮤지엄",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/11/3548711_image2_1.jpg",
+    "alt": "노출 콘크리트 벽과 안내판이 선 유민 아르누보 뮤지엄 입구",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 1",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/11/3548711_image2_1.jpg"
+  },
+  {
+    "id": "22304721",
+    "name": "더아일랜더",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/96/4146096_image2_1.jpg",
+    "alt": "빨간 의자와 화분이 놓인 더아일랜더 가게 앞모습",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 1",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/96/4146096_image2_1.jpg"
+  },
+  {
+    "id": "199553400",
+    "name": "제주삼양동유적 전시관",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/22/4096622_image2_1.jpg",
+    "alt": "제주삼양동유적에 복원해 둔 초가 움집들",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 1",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/22/4096622_image2_1.jpg"
+  },
+  {
+    "id": "432226197",
+    "name": "뮤지엄라프",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/49/3477649_image2_1.jpg",
+    "alt": "LAF 간판이 선 뮤지엄라프 건물과 주차장",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 3",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/49/3477649_image2_1.jpg"
+  },
+  {
+    "id": "662598315",
+    "name": "산방산랜드 모자전시체험관",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/67/4072767_image2_1.jpg",
+    "alt": "산방산 아래 놀이기구가 있는 산방산랜드",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 1",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/67/4072767_image2_1.jpg"
+  },
+  {
+    "id": "1330940290",
+    "name": "어코드제주",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/00/4024300_image2_1.jpeg",
+    "alt": "흰 외벽에 유리문이 있는 어코드제주 공방 앞모습",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 3",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/00/4024300_image2_1.jpeg"
+  },
+  {
+    "id": "1401434050",
+    "name": "주정공장수용소 4.3역사관",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/06/3386706_image2_1.jpg",
+    "alt": "녹슨 철판 외벽의 주정공장수용소 4·3역사관",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 3",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/06/3386706_image2_1.jpg"
+  },
+  {
+    "id": "1591812165",
+    "name": "시간여행자의집",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/82/3548182_image2_1.jpg",
+    "alt": "시간여행자의집이 있는 분홍 지붕 크리스마스박물관 건물",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 1",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/82/3548182_image2_1.jpg"
+  },
+  {
+    "id": "1598497849",
+    "name": "산타스토어",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/82/3548182_image2_1.jpg",
+    "alt": "산타스토어가 있는 분홍 지붕 크리스마스박물관 건물",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 1",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/82/3548182_image2_1.jpg"
+  },
+  {
+    "id": "1837422490",
+    "name": "ICC제주갤러리",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/10/3582910_image2_1.jpg",
+    "alt": "ICC제주갤러리가 있는 제주국제컨벤션센터 야경",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 3",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/10/3582910_image2_1.jpg"
+  },
+  {
+    "id": "2058181539",
+    "name": "선물고팡 공항점",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/22/3502022_image2_1.jpg",
+    "alt": "큰 그림 간판이 걸린 선물고팡 공항점 건물",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 3",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/22/3502022_image2_1.jpg"
+  },
+  {
+    "id": "2095612103",
+    "name": "선물가게바나나 중문점",
+    "source": "tourapi",
+    "image_url": "https://tong.visitkorea.or.kr/cms/resource/44/4145344_image2_1.jpg",
+    "alt": "노란 외벽의 선물가게바나나 중문점",
+    "credit": "한국관광공사",
+    "license": "KOGL Type 1",
+    "source_url": "https://tong.visitkorea.or.kr/cms/resource/44/4145344_image2_1.jpg"
   }
 ]
