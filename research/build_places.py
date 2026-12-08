@@ -6,6 +6,7 @@
   research/jeju-kakao-places.csv  엑셀로 여는 표 (별점·리뷰 수 포함)
   supabase/seed_places.sql        DB 에 넣는 SQL (별점·리뷰 수는 넣지 않음 — 004_places.sql 설명 참고)
   supabase/migrations/008_place_coords.sql  이미 만든 DB 에 좌표 칸을 더하고 좌표만 채우는 SQL
+  supabase/migrations/013_place_photos.sql  이미 만든 DB 에 사진 칸만 채우는 SQL
 
 원본을 고치면(가게를 빼거나 더하면) 이 파일을 다시 실행하세요. 손으로 위 세 파일을 고치지 않습니다.
 """
@@ -48,7 +49,9 @@ def read_photos() -> dict:
         return {}
     photos = {}
     for item in json.loads(PHOTOS.read_text(encoding="utf-8")):
-        src = f"/place-photos/{item['id']}.jpg"
+        # TourAPI 사진은 원본 형식 그대로라 .png 일 수 있습니다 (fetch_place_photos.py 와 같은 규칙)
+        ext = ".png" if item.get("image_url", "").lower().endswith(".png") else ".jpg"
+        src = f"/place-photos/{item['id']}{ext}"
         if not (ROOT / "web" / "public" / src.lstrip("/")).exists():
             raise SystemExit(f"{item['name']}: 사진 파일이 없습니다. 먼저 python research/fetch_place_photos.py")
         photos[item["id"]] = {
@@ -199,6 +202,27 @@ def write_coords_migration(coords):
     (ROOT / "supabase" / "migrations" / "008_place_coords.sql").write_text("\n".join(sql), encoding="utf-8")
 
 
+def write_photos_migration(photos):
+    """이미 가게가 들어 있는 DB(클라우드)는 이 파일 하나만 실행하면 사진 칸만 채웁니다(seed 전체를 다시 넣지 않아도 됨)."""
+    values = [f"  ({sql_text(pid)}, {sql_json(photo)})" for pid, photo in sorted(photos.items())]
+    sql = [
+        "-- 013_place_photos.sql — 실제 가게(places)의 공개 사진(photo) 칸 채우기",
+        "-- Supabase 대시보드 > SQL Editor 에서 실행합니다. (여러 번 실행해도 안전)",
+        "-- research/build_places.py 가 research/place_photos.json 으로 만든 파일입니다. 손으로 고치지 마세요.",
+        "--",
+        "-- 위키미디어 공용(CC) 사진과 TourAPI(한국관광공사, 공공누리 제1 · 3유형) 사진입니다. 출처는 docs/photo-credits.md.",
+        "",
+        f"-- 사진 {len(photos)}곳",
+        "update public.places as p set photo = v.photo, updated_at = now()",
+        "from (values",
+        ",\n".join(values),
+        ") as v(id, photo)",
+        "where p.id = v.id;",
+        "",
+    ]
+    (ROOT / "supabase" / "migrations" / "013_place_photos.sql").write_text("\n".join(sql), encoding="utf-8")
+
+
 if __name__ == "__main__":
     rows = read_rows()
     write_csv(rows)
@@ -208,5 +232,6 @@ if __name__ == "__main__":
     coords = read_coords()
     write_sql(rows, photos, details, coords)
     write_coords_migration(coords)
+    write_photos_migration(photos)
     print(f"{len(rows)}곳:", {g: sum(r['분류'] == g for r in rows) for g in ORDER}, f"· 사진 {len(photos)}곳 · 요약 {len(details)}곳 · 좌표 {len(coords)}곳")
     print("지역:", sorted({r["지역"] for r in rows}))

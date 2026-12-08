@@ -168,8 +168,9 @@ def test_seed_place_photos_have_credit_and_file():
     for photo in photos:
         assert set(photo) == {"src", "alt", "credit", "license", "source_url"}
         assert all(photo.values()), photo
-        assert re.fullmatch(r"CC0|Public domain|CC BY(-SA)? [0-9.]+( [a-z]+)?|KOGL Type 1", photo["license"]), photo
-        assert photo["source_url"].startswith("https://commons.wikimedia.org/wiki/File:")
+        assert re.fullmatch(r"CC0|Public domain|CC BY(-SA)? [0-9.]+( [a-z]+)?|KOGL Type [13]", photo["license"]), photo
+        # 출처는 위키미디어 공용 파일 쪽이거나 TourAPI(한국관광공사) 원본 사진 주소
+        assert photo["source_url"].startswith(("https://commons.wikimedia.org/wiki/File:", "https://tong.visitkorea.or.kr/")), photo
         assert (ROOT / "web" / "public" / photo["src"].lstrip("/")).exists(), photo["src"]
 
 

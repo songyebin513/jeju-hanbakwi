@@ -79,10 +79,55 @@
 - 뺀 예: 「Three Art Museums 『Water』」(수풍석 수뮤지엄 — 보도 사진으로 보여 라이선스를 믿기 어려움), 「김영갑갤러리.jpg」(김영갑 작가의 사진 작품을 찍은 것), 「2022-2023 Biennale Jeju.jpg」(제주도립미술관 안의 설치 작품).
 - 사진 파일은 `web/public/place-photos/<카카오 장소 번호>.jpg` (가로 960px, 원본을 고치지 않고 크기만 줄인 것). 목록은 `research/place_photos.json`, 받기는 `python research/fetch_place_photos.py`(공용에 라이선스를 다시 물어 적은 값과 다르면 멈춤).
 - 화면은 카드의 사진 바로 아래에 "사진: 저작자 · 라이선스 · 원본" 을 보여 줍니다. CC BY-SA 사진을 고쳐서 다시 배포하면 같은 라이선스를 붙여야 합니다.
-- 사진이 있는 곳 3 / 전시 85. 나머지는 종류별 그림 판으로 나옵니다.
+- 사진이 있는 곳 36 / 전체 549(위키미디어 공용 3 + TourAPI 33, 아래 "TourAPI 사진" 참고). 나머지는 종류별 그림 판으로 나옵니다.
 
 | 파일 | 장소 | 사진 | 저작자 | 라이선스 | 원본 |
 |---|---|---|---|---|---|
 | `8229205.jpg` | 포도뮤지엄 | 밤에 본 건물 앞모습 | 산호숲 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:PODO-Museum-Exterior-2022.jpg) |
 | `8194422.jpg` | 기당미술관 | 건물과 앞마당 조각 | Dltjrrb1122 | CC BY-SA 4.0 | [보기](https://commons.wikimedia.org/wiki/File:%EA%B8%B0%EB%8B%B9%EB%AF%B8%EC%88%A0%EA%B4%80_240727.jpg) |
 | `8222476.jpg` | 김영갑갤러리 두모악 | 돌담에 붙은 간판 | Korea.net / Korean Culture and Information Service | CC BY-SA 2.0 | [보기](https://commons.wikimedia.org/wiki/File:KOCIS_Trip_to_Jeju_Island_and_Seoul_(6278663363).jpg) |
+
+### TourAPI 사진 (2026-12-08)
+
+한국관광공사 국문 관광정보 서비스(TourAPI, `KorService2/searchKeyword2`, 제주 `lDongRegnCd=50`)로 549곳을 이름으로 검색해, **이름이 같고 좌표가 300m 안**인 관광정보의 대표 사진(`firstimage`)을 후보로 받았습니다(42곳).
+
+- 넣은 기준: 위 ①③④와 같고, 라이선스는 TourAPI 가 알려 준 공공누리 유형(`cpyrhtDivCd`) 제1유형(출처 표시) · 제3유형(출처 표시 + 변경 금지)만. 저작자 표시는 "한국관광공사".
+- 제3유형은 변경 금지라 파일을 **원본 그대로** 둡니다(크기를 줄이거나 형식을 바꾸지 않음 — PNG 6장은 `.png`). 화면에서 칸에 맞춰 잘라 보이는 것은 사용자가 받아들임(2026-12-08).
+- 뺀 9곳: 이미 공용 사진이 있는 3곳(포도뮤지엄 · 기당미술관 · 김영갑갤러리), 다른 작가 작품이 주인공인 3곳(고흐의정원 — 그려 놓은 그림 판, 제주홀릭뮤지엄 — 영상 작품, 제주도립김창열미술관 — 김창열 작가 그림), 장소나 출처가 불확실한 3곳(마이제주기프트 — 블로그 워터마크가 찍힌 다른 가게 사진, 이상한선물가게앨리스 — 가게가 보이지 않는 시설 전경, 제주국제평화센터 — 건물이 맞는지 확인 못 함).
+- 받기: `python research/fetch_place_photos.py` (`"source": "tourapi"` 항목은 `image_url` 을 그대로 받음).
+
+| 파일 | 장소 | 사진 | 저작자 | 라이선스 | 원본 |
+|---|---|---|---|---|---|
+| `1178939034.png` | 취다선 | 저녁 하늘 아래 불 켜진 취다선 리조트 건물 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/59/3520459_image2_1.png) |
+| `1818657562.jpg` | 제스토리 | 분홍 창틀이 있는 제스토리 가게 앞모습 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/04/3579104_image2_1.jpg) |
+| `1795461597.jpg` | 소랑아시 | 옷과 모자, 소품이 진열된 소랑아시 매장 안 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/40/4002240_image2_1.jpg) |
+| `306324529.png` | 오브젝트 제주점 | 귤 그림이 붙은 하얀 오브젝트 제주점 가게 앞 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/21/4045021_image2_1.png) |
+| `1935482296.jpg` | 디어브리즈 | 디어브리즈 간판이 선 건물 1층 매장 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/36/4024236_image2_1.jpg) |
+| `144933835.png` | 모이소 | 밤에 불 켜진 모이소 가게 입구 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/38/3591238_image2_1.png) |
+| `1175638899.jpg` | 메르시제주소품샵 | 말린 꽃과 소품이 놓인 메르시제주소품샵 나무 탁자 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/09/3545109_image2_1.jpg) |
+| `1672269995.jpg` | 소길별하 | 나무와 잔디에 둘러싸인 소길별하 건물 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/24/4074824_image2_1.jpg) |
+| `1788852164.jpg` | 귤귤스토어 애월점 | 노란 간판의 귤귤스토어 애월점 가게 앞 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/99/4022599_image2_1.jpeg) |
+| `1930425703.jpg` | 뚜띠콜로리 뮤제오 | 풀숲 너머 낮은 지붕의 뚜띠콜로리 뮤제오 건물 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/52/4057152_image2_1.jpg) |
+| `752459708.jpg` | 수풀 | 나무 판에 세로로 적힌 수풀 간판과 입구 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/86/4024286_image2_1.jpeg) |
+| `767322313.jpg` | 안녕성산 | 하얀 2층 건물의 안녕성산 가게 앞 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/99/4024299_image2_1.jpeg) |
+| `1082720352.jpg` | 오르머 | 자갈 마당 뒤 오르머 2층 건물 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/42/4093342_image2_1.jpg) |
+| `25118051.jpg` | 바이제주 | 작가 소품이 걸린 바이제주 매장 안 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/98/3579098_image2_1.jpg) |
+| `670982182.jpg` | 귤귤스토어 도두점 | 귤 그림이 크게 그려진 귤귤스토어 도두점 건물 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/24/4024224_image2_1.jpg) |
+| `244366395.png` | 조랑말을탄돈키호테 | 민트색 문틀의 조랑말을탄돈키호테 가게 앞 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/22/4045022_image2_1.png) |
+| `25863931.jpg` | 이제주숍 | 둥근 건물 1층의 이제주숍 입구 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/21/3396921_image2_1.jpg) |
+| `1831871357.jpg` | 제주오라쇼핑 | 돌하르방이 선 제주 오라쇼핑 입구 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/80/4024480_image2_1.jpeg) |
+| `247665892.png` | 종종제주 | 산 아래 은색 건물의 종종제주 가게 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/68/4045068_image2_1.png) |
+| `1618445330.jpg` | 헬로제주 | 꼬마전구가 걸린 헬로제주 가게 앞 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/02/4030502_image2_1.jpg) |
+| `223872321.jpg` | 제주소품 함덕점 | 초록 간판의 제주소품 함덕점 건물 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/83/4024283_image2_1.jpeg) |
+| `1259089054.jpg` | 재주도좋아 | 유리병이 줄지어 놓인 재주도좋아 작업실 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/42/3539042_image2_1.jpg) |
+| `10837593.jpg` | 제주추사관 | 잔디밭 너머 길게 누운 제주추사관 건물 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/38/4114738_image2_1.jpg) |
+| `1682547680.jpg` | 빛의 벙커 | 벙커 벽에 낸 빛의 벙커 입구 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/08/3548808_image2_1.jpg) |
+| `19175660.jpg` | 왈종미술관 | 벽돌로 둥글게 쌓은 왈종미술관 건물 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/93/3548093_image2_1.jpg) |
+| `10507362.jpg` | 서복전시관 | 기와지붕을 얹은 서복전시관 건물 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/84/4113484_image2_1.JPG) |
+| `1209632068.jpg` | 노형수퍼마켙 | 검은 둥근 건물의 노형수퍼마켙 앞 잔디밭 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/82/3350682_image2_1.jpg) |
+| `882483584.jpg` | 제주문학관 | 돌담 위에 선 제주문학관 건물 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/29/2949529_image2_1.JPG) |
+| `25811890.jpg` | 아라리오뮤지엄 탑동시네마 | 빨간 벽의 아라리오뮤지엄 탑동시네마 건물 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/17/2931917_image2_1.jpg) |
+| `991620828.jpg` | 아이바가든 | 야자수 정원 뒤 아이바가든 유리 건물 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/43/3552843_image2_1.jpg) |
+| `531445637.jpg` | 돌하르방미술관 | 현무암 담 사이 돌하르방미술관 입구 | 한국관광공사 | 공공누리 제3유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/99/3077599_image2_1.jpg) |
+| `8734404.jpg` | 갓전시관 | 갓전시관 간판이 걸린 건물 입구 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource_photo/58/4123958_image2_1.jpg) |
+| `15786539.jpg` | 제주현대미술관 | 제주현대미술관 간판과 숲길 | 한국관광공사 | 공공누리 제1유형 | [보기](https://tong.visitkorea.or.kr/cms/resource/78/4088678_image2_1.jpg) |
