@@ -1,5 +1,7 @@
 # JEJU EDIT 
 
+**목차** · [화면](#화면) · [서비스 기능](#이 서비스가 하는-일) · [배포 주소](#배포-주소) · [문서](#문서) · [처음 실행하기](#처음-실행하기) · [포트폴리오 · 발표 자료](portfolio/README.md)
+
 > **FIND JEJU, FIND YOUR VIBE** — 카카오맵에서 모은 제주의 소품샵 · 기념품샵 · 공방 · 전시 공간 549곳을 종류와 지역으로 골라 보고, 가기 전에 분위기 · 파는 것 · 머무는 시간을 미리 보는 서비스입니다. 수업에서 웹 · 앱 · 서버를 한 걸음씩 따라 만든 **내 주제(my-jeju) 버전**입니다.
 
 웹과 앱이 **같은 서버(`api/`)와 같은 DB**를 씁니다.
@@ -18,6 +20,14 @@
 | `supabase/` | DB 테이블 SQL(`migrations/`)과 가게 데이터(`seed_places.sql`) |
 | `docs/` | 설계 · API · 디자인 · 배포 · 운영 문서 |
 | `dev/` | 내 PC 에서 쓰는 개발용 DB (docker-compose) |
+
+## 화면
+
+| PC | 모바일 |
+|---|---|
+| ![PC 첫 화면](portfolio/screenshots/01-home-pc.png) | ![모바일 첫 화면](portfolio/screenshots/02-home-mobile.png) |
+
+소개 영상 · 발표 PPT · 만든 과정(한 일 · 막힌 것과 해결)은 [portfolio/](portfolio/README.md) 에 있습니다.
 
 ## 이 서비스가 하는 일
 

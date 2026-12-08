@@ -383,3 +383,14 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 관리자 사진 올리기 실제 확인 (2026-12-08) — 바로 위 줄의 ⏳. 사용자 승인으로 9:27 에 켠 옛 :8000 서버를 끄고 새 코드로 다시 켬(launch.json "api") | — | ✅ 개발 서버(:3000) `/admin` 관리자 로그인 상태에서 사진 없던 데이지비즈에 시험 그림(PNG 14KB) · 설명 · 허락 확인으로 "올리기" → 클라우드 `places.photo` 에 버킷 https 주소 · "가게 제공(허락받음)" 저장, 버킷에 파일 1개, 공개 `/places/195989984` 에도 같은 사진, 첫 화면 카드에 사진과 "사진: 데이지비즈 · 가게 제공(허락받음)" 이 보임(next/image 로 버킷 사진 200). "사진 빼기" → photo null · 버킷 파일 0 · 사진 있는 곳 다시 3 으로 원래대로 / ⏳ 배포 안 함(서버 · 웹 모두, Vercel 하루 한도) |
 | 가게 사진 15장 더하기 (2026-12-08) — 받은 22장 중 관광공사 원본과 같은 15장을 `web/public/place-photos/` 에 넣고 `research/place_photos.json` 에 더함(TourAPI · 한국관광공사 · KOGL Type 1/3). 7장은 뺌(같은 이름 다른 곳 · 블로그 워터마크 · 관광공사에서 못 찾음 등, `docs/photo-credits.md` 에 이유). `build_places.py` 로 `seed_places.sql` · `013_place_photos.sql` 다시 만듦, `all_in_one.sql` 사진 줄 맞춤. 사진 있는 곳 36 → 51. 앱은 `photoUrl` 이 상대 경로 앞에 `WEB_URL`(env.json = 배포 웹 주소)을 붙여 고칠 것 없음 | ✅ 22장 모두 관광공사 원본과 바이트 같음 확인 · `fetch_place_photos.py` 검사 통과 · pytest 184 | ✅ 로컬 Docker DB 에 013 반영 → :8000 `/places` 549곳 중 사진 51곳(새 15곳 모두 있음), :3000 "미술관" 검색에 이중섭미술관 · 제주도립미술관 새 사진과 "사진: 한국관광공사 · KOGL Type 1" 이 보임 / ⏳ 클라우드 DB · 배포는 아래 줄 |
 | 사진 15장 배포 시도 (2026-12-08) — 커밋 0465ec4 를 `web/` 에서 `npx vercel deploy --prod --yes` | — | ⏳ 실패: Vercel 무료 플랜 하루 배포 한도(`api-deployments-free-per-day`, "try again in 24 hours"). 클라우드 DB 도 건드리지 않음(배포 전에 채우면 운영 카드 사진이 깨짐). 12/9 오전 예약 작업 `jeju-deploy-photos-morning` 이 배포 후 013 으로 51곳을 채우도록 확인 숫자를 51 로 고침 |
+
+## 포트폴리오 정리 (D7-1, 2026-12-08)
+
+| 항목 | 결과 |
+|---|---|
+| 저장소 공개 · 비밀 파일 | ✅ 공개(Public) 확인, 추적 중인 `.env` 계열은 `*.example` 두 개뿐 |
+| 배포 웹 점검 | ✅ PC 1024 · 모바일 375 폭에서 열림, 가로 스크롤 없음, 서버 `/health` 200. 콘솔 400 한 건은 Supabase 로그인 토큰 갱신(로그인 안 한 상태) |
+| README 목차 · 화면 사진 | ✅ `portfolio/screenshots/` 3장 추가 |
+| `portfolio/README.md` (한 일 · 막힌 것 · 발표 순서 · 예상 질문) | ✅ 초안 — `[본인 확인]` 표시 부분은 본인이 읽고 고쳐야 함 |
+| 노션 페이지 · 공개 링크 | ⏳ 노션 연결이 없어 만들지 못함 (portfolio/README.md 를 붙여 넣으면 됨) |
+| GitHub 프로필 Pin · 발표 리허설 | ⏳ 본인이 직접 |
