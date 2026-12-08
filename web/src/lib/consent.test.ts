@@ -81,9 +81,19 @@ describe("문서 문구", () => {
 
   it("정해지지 않은 값은 자리표시자로 남아 있다 (추측해서 채우지 않음)", () => {
     const text = allText(PRIVACY_POLICY) + allText(CONSENT_DOC);
-    expect(text).toContain(PLACEHOLDER.contact);
     expect(text).toContain(PLACEHOLDER.operator);
-    expect(Object.values(PLACEHOLDER).every((v) => v.startsWith("[") && v.endsWith("]"))).toBe(true);
+    for (const v of [PLACEHOLDER.operator, PLACEHOLDER.officer, PLACEHOLDER.supabaseRegion]) {
+      expect(v.startsWith("[") && v.endsWith("]")).toBe(true);
+    }
+  });
+
+  it("문의처는 정해진 이메일이 보이고, 시행일이 비어 있으면 깨진 문장 없이 버전만 보인다", () => {
+    const text = allText(PRIVACY_POLICY) + allText(CONSENT_DOC);
+    expect(text).toContain("문의처: songyebin513@gmail.com");
+    expect(text).not.toContain("[문의 이메일");
+    expect(PLACEHOLDER.effectiveDate).toBe("");
+    expect(text).not.toContain("부터 적용합니다");
+    expect(allText(PRIVACY_POLICY)).toContain(`문서 버전 ${LEGAL_VERSION}`);
   });
 
   it("동의서에 거부할 권리와 둘러보기는 그대로라는 것이 있다", () => {

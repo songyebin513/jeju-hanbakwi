@@ -102,7 +102,9 @@ void main() {
 
     test('정해지지 않은 값은 자리표시자로 남아 있다(추측해서 채우지 않음)', () {
       final text = _allText(privacyPolicy) + _allText(consentDoc);
-      expect(text, contains('[문의 이메일 — 정해 주세요]'));
+      expect(text, contains('문의처: songyebin513@gmail.com'));
+      expect(text, isNot(contains('[문의 이메일')));
+      expect(text, isNot(contains('부터 적용합니다')));
       expect(text, contains('[운영자 이름 — 정해 주세요]'));
     });
 
