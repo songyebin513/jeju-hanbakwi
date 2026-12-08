@@ -151,7 +151,7 @@ export const CHAT_TEXT = {
   loginServerError: "서버가 로그인을 확인하지 못했어요. 서버가 켜져 있는지 확인하고 다시 로그인해 주세요.",
   keyButton: "내 API 키",
   keyTitle: "내 Gemini API 키",
-  keyBody: "무료 3번을 다 쓴 뒤에는 본인 키로 물어요. 키는 이 브라우저에만 저장하고, 서버는 답을 받는 데만 쓰고 저장하지 않아요.",
+  keyBody: "무료 3번을 다 쓴 뒤에는 본인 키로 물어요. 키는 이 탭에만 두고 탭을 닫으면 지워져요. 서버는 답을 받는 데만 쓰고 저장하지 않아요.",
   keyGetLink: "Google AI Studio 에서 키 만들기",
   keyGetUrl: "https://aistudio.google.com/apikey",
   keyPlaceholder: "AIza 로 시작하는 키",
@@ -159,7 +159,7 @@ export const CHAT_TEXT = {
   keyRemove: "지우기",
   keySaved: "저장된 키",
   keyInvalid: "키 모양이 아니에요. 다시 확인해 주세요.",
-  keyShared: "공용 PC 에서는 다 쓴 뒤 지워 주세요.",
+  keyShared: "공용 PC 에서는 다 쓴 뒤 지우거나 탭을 닫아 주세요.",
 };
 
 // 개인정보 동의 화면 · 문서 링크의 문구 (문서 본문은 legal.ts)
