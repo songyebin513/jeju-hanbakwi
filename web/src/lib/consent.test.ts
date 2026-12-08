@@ -81,8 +81,9 @@ describe("문서 문구", () => {
 
   it("정해지지 않은 값은 자리표시자로 남아 있다 (추측해서 채우지 않음)", () => {
     const text = allText(PRIVACY_POLICY) + allText(CONSENT_DOC);
-    expect(text).toContain(PLACEHOLDER.operator);
-    for (const v of [PLACEHOLDER.operator, PLACEHOLDER.officer, PLACEHOLDER.supabaseRegion]) {
+    expect(text).toContain('송예빈(이하 "운영자")');
+    expect(text).toContain(PLACEHOLDER.officer);
+    for (const v of [PLACEHOLDER.officer, PLACEHOLDER.supabaseRegion]) {
       expect(v.startsWith("[") && v.endsWith("]")).toBe(true);
     }
   });

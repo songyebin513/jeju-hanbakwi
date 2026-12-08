@@ -105,7 +105,8 @@ void main() {
       expect(text, contains('문의처: songyebin513@gmail.com'));
       expect(text, isNot(contains('[문의 이메일')));
       expect(text, isNot(contains('부터 적용합니다')));
-      expect(text, contains('[운영자 이름 — 정해 주세요]'));
+      expect(text, contains('송예빈(이하 "운영자")'));
+      expect(text, contains('[개인정보 보호책임자 이름 · 연락처 — 정해 주세요]'));
     });
 
     test('동의서에 거부할 권리와 둘러보기는 그대로라는 것이 있다', () {
