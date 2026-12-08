@@ -153,6 +153,43 @@ void main() {
     expect(api.placeCalls.last.area, '전체 지역');
   });
 
+  testWidgets('지역 지도: 지역을 누르면 ALL PLACES 로 내려가고, 다시 눌러 풀 때는 그 자리에 둔다', (tester) async {
+    final api = FakeApi(
+      places: manyPlaces(20),
+      areaCounts: const [AreaCount(area: '제주시 애월읍', count: 81)],
+    );
+    await pumpApp(tester, api);
+    // 기본 화면은 5200px 로 길어 내려갈 데가 없으니, 실제 폰 높이로 줄여 스크롤이 생기게 합니다
+    tester.view.physicalSize = const Size(400, 800);
+    await tester.pumpAndSettle();
+    // 화면 전체를 세로로 미는 Scrollable (가로로 미는 칩 줄 등은 뺌)
+    double offset() => tester
+        .stateList<ScrollableState>(find.byType(Scrollable))
+        .firstWhere((s) => s.position.axis == Axis.vertical)
+        .position
+        .pixels;
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -1400)); // 지도가 보이는 자리까지 내려옴
+    await tester.pumpAndSettle();
+    final before = offset();
+
+    await tester.tap(find.text('애월'));
+    await tester.pump(); // 내려가기 예약(다음 그림 뒤)
+    await tester.pump(const Duration(milliseconds: 500)); // 목록을 다시 불러온 뒤 내려가려고 기다리는 400ms
+    await tester.pumpAndSettle();
+    final after = offset();
+    expect(after, greaterThan(before)); // 지도 아래 가게 목록으로 내려옴
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 700)); // 지도가 보이게 도로 올림
+    await tester.pumpAndSettle();
+    final mapSpot = offset();
+    await tester.tap(find.text('애월')); // 이미 고른 지역을 다시 눌러 "전체 지역"
+    await tester.pump(); // 내려가기 예약(다음 그림 뒤)
+    await tester.pump(const Duration(milliseconds: 500)); // 목록을 다시 불러온 뒤 내려가려고 기다리는 400ms
+    await tester.pumpAndSettle();
+    expect(api.placeCalls.last.area, '전체 지역');
+    expect(offset(), mapSpot); // 더 내려가지 않음
+  });
+
   testWidgets('지역 지도: 종류 칩을 바꾸면 그 종류로 지역별 수를 다시 받는다', (tester) async {
     final api = FakeApi(places: manyPlaces(3));
     await pumpApp(tester, api);

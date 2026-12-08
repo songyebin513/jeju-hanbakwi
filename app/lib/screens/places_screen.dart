@@ -69,6 +69,12 @@ class _PlacesScreenState extends State<PlacesScreen> {
     _scrollTo(listKey, wait: true);
   }
 
+  // 지도에서 지역을 누르면 고르고 가게 목록으로 내려갑니다(고른 걸 다시 눌러 "전체 지역"으로 풀 때는 그 자리에 둠 — 웹 pickArea 와 같음)
+  void _pickArea(String area) {
+    place.setArea(area);
+    if (area != '전체 지역') _scrollTo(listKey, wait: true);
+  }
+
   void _scrollTo(GlobalKey key, {required bool wait}) {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!scroll.hasClients) return;
@@ -167,7 +173,7 @@ class _PlacesScreenState extends State<PlacesScreen> {
                       const SectionHeading(title: HomeText.mapTitle, lead: HomeText.mapLead),
                       const SizedBox(height: 20),
                       // 지역 아래 지도(개략도): 지역마다 가게 수, 누르면 지역 칩과 같이 그 지역으로 거릅니다
-                      AreaMap(counts: areaCounts, area: place.area, onSelect: place.setArea),
+                      AreaMap(counts: areaCounts, area: place.area, onSelect: _pickArea),
                       const SizedBox(height: 48),
                       // 지도 아래 추천 공간 (종류마다 분위기 요약이 있는 가게)
                       ListenableBuilder(
