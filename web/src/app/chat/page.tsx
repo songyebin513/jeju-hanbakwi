@@ -5,7 +5,7 @@
 // 답을 기다리는 중 · 오류(서버 꺼짐 · DB 오류) · 추천 없음(되묻기) · 간단 추천(rule) 상태를 모두 보여 줍니다.
 // 챗봇은 로그인한 사람만 쓰고(무료 3번), 그 뒤에는 본인 Gemini 키(components/chat/OwnKeyPanel)로 묻습니다.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertCircle, KeyRound, Loader2, LocateFixed, LogIn, MapPin, RotateCcw, Send } from "lucide-react";
+import { AlertCircle, KeyRound, Loader2, LocateFixed, LogIn, LogOut, MapPin, RotateCcw, Send } from "lucide-react";
 import { ConsentPanel } from "@/components/chat/ConsentPanel";
 import { DeleteAccountPanel } from "@/components/chat/DeleteAccountPanel";
 import { OwnKeyPanel } from "@/components/chat/OwnKeyPanel";
@@ -206,7 +206,7 @@ export default function ChatPage() {
         ) : (
           <p className="text-xs text-muted">{CHAT_TEXT.locationHint}</p>
         )}
-        {/* 남은 무료 횟수 · 본인 키 사용 중 + 키 칸 열고 닫기 */}
+        {/* 남은 무료 횟수 · 본인 키 사용 중 + 키 칸 열고 닫기 + 로그아웃 */}
         {signedIn && (
           <div className="ml-auto flex items-center gap-2">
             {quota && <span className="rounded-pill bg-tile px-3 py-1 text-xs font-bold text-primary">{quota}</span>}
@@ -218,6 +218,15 @@ export default function ChatPage() {
             >
               <KeyRound size={14} aria-hidden="true" />
               {CHAT_TEXT.keyButton}
+            </button>
+            {/* 앱과 같이 키 버튼 옆에 둡니다. 로그아웃하면 본인 Gemini 키도 함께 지워집니다(useAuth.signOut) */}
+            <button
+              type="button"
+              onClick={() => void auth.signOut()}
+              className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface px-3 py-1.5 text-xs font-semibold hover:bg-tile"
+            >
+              <LogOut size={14} aria-hidden="true" />
+              {AUTH_TEXT.signOut}
             </button>
           </div>
         )}
