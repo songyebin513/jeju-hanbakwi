@@ -65,6 +65,12 @@ function Home() {
     document.getElementById("places")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
+  // 지도에서 지역을 고르면 그 지역 가게 목록으로 내려갑니다. 선택을 푸는 것(전체 지역)은 지도에 머뭅니다.
+  const pickArea = (area: string) => {
+    place.setArea(area);
+    if (area !== "전체 지역") document.getElementById("places")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <div className="space-y-24 md:space-y-36">
       <HomeHero />
@@ -100,7 +106,7 @@ function Home() {
       </section>
 
       {/* 지도(개략도): 지역마다 가게 수, 누르면 지역 칩과 같이 그 지역으로 거릅니다 */}
-      <PlaceAreaMap category={place.category} q={place.searchQ} area={place.area} onSelect={place.setArea} />
+      <PlaceAreaMap category={place.category} q={place.searchQ} area={place.area} onSelect={pickArea} />
 
       <CuratedPicks status={explore.status} picks={explore.picks} onOpen={setOpened} onRetry={explore.retry} />
 
