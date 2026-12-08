@@ -6,14 +6,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, Search, X } from "lucide-react";
-import { ADMIN_TEXT, AUTH_TEXT, BRAND, CHAT_TEXT, CONSENT_TEXT, NAV_TEXT } from "@/lib/brand";
-import { useAuth } from "@/hooks/useAuth";
+import { ADMIN_TEXT, BRAND, CHAT_TEXT, CONSENT_TEXT, NAV_TEXT } from "@/lib/brand";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const auth = useAuth();
-  // 로그인했거나 서버 확인이 실패한 때만 로그아웃을 보여 줍니다 (둘 다 로그아웃은 할 수 있어야 해서)
-  const canSignOut = auth.status === "signedIn" || auth.status === "serverError";
 
   // 펼친 판은 Esc 로 닫습니다
   useEffect(() => {
@@ -48,11 +44,6 @@ export function SiteHeader() {
           <Link href="/admin" className="eyebrow hidden border border-ink px-2.5 py-1 hover:bg-ink hover:text-sand md:inline">
             {ADMIN_TEXT.navLink}
           </Link>
-          {canSignOut && (
-            <button type="button" onClick={() => void auth.signOut()} className="eyebrow hidden hover:text-primary md:inline">
-              {AUTH_TEXT.signOut}
-            </button>
-          )}
           <span aria-hidden="true" className="hidden h-4 w-px bg-line md:block" />
           <Link href={NAV_TEXT.searchHref} onClick={close} aria-label={NAV_TEXT.search} className="hover:text-primary">
             <Search size={19} strokeWidth={1.5} />
@@ -89,18 +80,6 @@ export function SiteHeader() {
             <div className="flex flex-col gap-3 text-sm">
               <Link href="/chat" onClick={close} className="hover:text-primary">{CHAT_TEXT.navLink} ↗</Link>
               <Link href="/admin" onClick={close} className="hover:text-primary">{ADMIN_TEXT.navLink}</Link>
-              {canSignOut && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    void auth.signOut();
-                  }}
-                  className="text-left hover:text-primary"
-                >
-                  {AUTH_TEXT.signOut}
-                </button>
-              )}
               <span className="my-2 h-px bg-line" />
               <Link href="/privacy" onClick={close} className="text-muted hover:text-ink">{CONSENT_TEXT.policyLink}</Link>
               <Link href="/consent" onClick={close} className="text-muted hover:text-ink">{CONSENT_TEXT.consentLink}</Link>
