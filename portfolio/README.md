@@ -8,7 +8,7 @@
 | 서버 | https://jeju-hanbakwi-api-eta.vercel.app |
 | 코드 | https://github.com/songyebin513/jeju-hanbakwi (브랜치 `my-jeju`) |
 | 앱 · 웹 시연 영상 (1분 43초) | [../docs/jeju-edit-demo-ko.mp4](../docs/jeju-edit-demo-ko.mp4) |
-| 발표 영상 (2분 32초) | [../docs/jeju-edit-talk-ko.mp4](../docs/jeju-edit-talk-ko.mp4) |
+| 발표 영상 (2분 47초) | [../docs/jeju-edit-talk-ko.mp4](../docs/jeju-edit-talk-ko.mp4) |
 | 발표 PPT | [../docs/jeju-edit-presentation.pptx](../docs/jeju-edit-presentation.pptx) |
 | 관리자 안내 | [../docs/admin-guide.pdf](../docs/admin-guide.pdf) |
 
