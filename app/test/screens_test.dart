@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jeju_hanbakwi/app.dart';
 import 'package:jeju_hanbakwi/brand.dart';
+import 'package:jeju_hanbakwi/controllers/auth_controller.dart';
 import 'package:jeju_hanbakwi/models/place.dart';
 import 'package:jeju_hanbakwi/screens/places_screen.dart';
 import 'package:jeju_hanbakwi/widgets/place_art.dart';
@@ -43,6 +44,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byTooltip(NavText.closeMenu), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('머리띠 메뉴 판: 로그인 전에는 "로그아웃" 이 없고, 로그인하면 보여 눌러서 로그아웃한다', (tester) async {
+    tester.view.physicalSize = const Size(400, 5200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final api = FakeApi(places: manyPlaces(3));
+    final signedOut = AuthController(api: api, gateway: FakeAuthGateway())..start();
+    await tester.pumpWidget(JejuApp(api: api, auth: signedOut, searchDelay: Duration.zero));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(NavText.openMenu));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.signOut), findsNothing);
+    await tester.tap(find.byTooltip(NavText.closeMenu));
+    await tester.pumpAndSettle();
+
+    final auth = signedInAuth(api);
+    await tester.pumpWidget(const SizedBox()); // 앱을 한 번 내려야 새 로그인 상태로 다시 만들어짐
+    await tester.pumpWidget(JejuApp(api: api, auth: auth, searchDelay: Duration.zero));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(NavText.openMenu));
+    await tester.pumpAndSettle();
+    expect(find.text(ChatText.signOut), findsOneWidget);
+    await tester.tap(find.text(ChatText.signOut));
+    await tester.pumpAndSettle();
+    expect(auth.status, AuthStatus.signedOut);
+    expect(find.byTooltip(NavText.closeMenu), findsNothing); // 판이 닫힘
   });
 
   testWidgets('머리띠 메뉴 판에 "관리자" 가 있고, 눌러도 앱이 죽지 않는다', (tester) async {

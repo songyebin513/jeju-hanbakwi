@@ -138,6 +138,9 @@ class _HomeShellState extends State<HomeShell> {
                     const SizedBox(height: 16),
                     link('${ChatText.navLink} ↗', () => _openChat(context)),
                     link(AdminText.navLink, () => _openAdmin(context)),
+                    // 로그인했거나 서버 확인이 실패한 때만 (둘 다 로그아웃은 할 수 있어야 해서)
+                    if (widget.auth.status == AuthStatus.signedIn || widget.auth.status == AuthStatus.serverError)
+                      link(ChatText.signOut, () => widget.auth.signOut()),
                     const Divider(height: 24, color: AppColors.line),
                     link(ConsentText.policyLink, () => _openDoc(context, privacyPolicy), muted: true),
                     link(ConsentText.consentLink, () => _openDoc(context, consentDoc), muted: true),
