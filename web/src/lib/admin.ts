@@ -100,7 +100,8 @@ export function validateForm(form: PlaceForm): string {
     }
   }
   const url = form.kakao_url.trim();
-  if (url && !/^https?:\/\//.test(url)) return "카카오맵 주소는 http:// 또는 https:// 로 시작해야 해요.";
+  // 서버(services/admin_places.py)와 같은 규칙: https 만. 화면에서 먼저 알려 주어 저장 실패를 줄입니다.
+  if (url && !/^https:\/\//i.test(url)) return "카카오맵 주소는 https:// 로 시작해야 해요.";
   return "";
 }
 

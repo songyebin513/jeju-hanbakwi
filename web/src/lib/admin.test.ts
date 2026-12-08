@@ -30,8 +30,9 @@ describe("validateForm", () => {
     expect(validateForm({ ...EMPTY_FORM, name: "a", lat: "abc", lng: "126" })).toContain("위도");
     expect(validateForm({ ...EMPTY_FORM, name: "a", lat: "33.4", lng: "126.5" })).toBe("");
   });
-  it("카카오맵 주소는 http 로 시작해야 한다", () => {
-    expect(validateForm({ ...EMPTY_FORM, name: "a", kakao_url: "javascript:x" })).toContain("http");
+  it("카카오맵 주소는 https 로 시작해야 한다 (서버와 같은 규칙)", () => {
+    expect(validateForm({ ...EMPTY_FORM, name: "a", kakao_url: "javascript:x" })).toContain("https");
+    expect(validateForm({ ...EMPTY_FORM, name: "a", kakao_url: "http://a.b" })).toContain("https");
     expect(validateForm({ ...EMPTY_FORM, name: "a", kakao_url: "https://a.b" })).toBe("");
   });
 });
