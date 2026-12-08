@@ -14,6 +14,7 @@
 - 비밀 키(`SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `TOUR_API_KEY`)는 `api/.env` 에만 둡니다.
 - 키를 코드·문서·테스트·커밋 메시지에 적지 않습니다. `NEXT_PUBLIC_` 으로 시작하는 변수에 비밀 값을 넣지 않습니다.
 - `.env`, `.env.local`, `env.json` 은 git 에 올리지 않습니다. 새 변수를 만들면 `*.example` 파일에 이름만 추가합니다.
+- 코드를 고치거나 더할 때 `docs/security.md` 의 보안 체크리스트 10가지를 지킵니다.
 
 ## 서버 (api)
 
