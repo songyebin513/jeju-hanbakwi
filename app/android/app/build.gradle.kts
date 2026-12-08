@@ -1,7 +1,19 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// 출시용 서명 키 정보. android/key.properties(git 제외)에만 적습니다. 만드는 법은 docs/store-release.md 3-2.
+// 왜: 디버그 키는 누구나 같은 키를 갖고 있어, 그 키로 서명한 앱은 진짜인지 가짜인지 구별할 수 없습니다.
+val keyProperties = Properties()
+val keyPropertiesFile = rootProject.file("key.properties")
+val hasReleaseKey = keyPropertiesFile.exists()
+if (hasReleaseKey) {
+    FileInputStream(keyPropertiesFile).use { keyProperties.load(it) }
 }
 
 android {
@@ -37,11 +49,27 @@ android {
         checkReleaseBuilds = false
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                keyAlias = keyProperties["keyAlias"] as String
+                keyPassword = keyProperties["keyPassword"] as String
+                storeFile = file(keyProperties["storeFile"] as String)
+                storePassword = keyProperties["storePassword"] as String
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseKey) {
+                signingConfig = signingConfigs.getByName("release")
+            } else {
+                // 키가 없는 PC 에서도 에뮬레이터용 release APK 는 만들 수 있게 디버그 키로 대신합니다.
+                // 이 파일은 플레이 스토어가 받지 않으므로 출시 전에는 반드시 key.properties 를 만듭니다.
+                logger.warn("⚠ android/key.properties 가 없어 release 를 디버그 키로 서명합니다. 스토어에 올릴 수 없습니다.")
+                signingConfig = signingConfigs.getByName("debug")
+            }
         }
     }
 }

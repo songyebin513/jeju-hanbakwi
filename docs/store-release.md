@@ -22,7 +22,7 @@
 1. ~~**계정 삭제 기능이 없음.**~~ → **2026-12-04 구현함**(서버 `DELETE /me`, 웹·앱 "계정 삭제" 버튼). 단 진짜 Supabase 에서의 삭제 확인과, 구글 플레이 양식에 넣을 **삭제 요청 웹 주소**(예: 웹에 안내 페이지)는 아직 남아 있습니다. 배경: 구글 로그인으로 계정이 만들어지는 앱은 애플(가이드라인 5.1.1(v))과 구글 플레이 모두 **앱 안에서 계정을 삭제하는 방법**을 요구합니다. 구글 플레이는 삭제 요청 웹 주소도 입력해야 합니다. 지금은 "문의로 삭제"뿐이라 거절될 가능성이 큽니다. → 서버에 `DELETE /me`(Supabase 사용자 삭제, 모든 테이블이 `on delete cascade`)와 웹·앱 버튼이 필요합니다. 새 기능이라 따로 진행하는 것을 권합니다.
 2. **iOS 로그인 규칙.** 구글 같은 외부 로그인만 제공하면 애플은 "Apple로 로그인"(또는 같은 수준의 개인정보 보호를 하는 대안)을 요구해 왔습니다. 로그인이 챗봇 한 곳에만 쓰이므로, 로그인 없이 쓸 수 있는 부분이 많다는 점을 심사 메모에 적으면 도움이 되지만 보장되지는 않습니다.
 3. **개인정보 처리방침 웹 주소(필수).** 두 스토어 모두 공개 URL 을 요구합니다. 웹의 `/privacy` 를 배포하면 되는데, 지금 문서는 자리표시자(운영자·문의처·시행일)가 남아 있고 "법률 검토 전 초안"입니다. **자리표시자를 채우고 검토한 뒤** 제출하세요.
-4. **릴리스 서명이 디버그 키.** `android/app/build.gradle.kts` 의 release 가 `signingConfigs.getByName("debug")` 를 씁니다. 플레이는 이 상태의 파일을 받지 않습니다. → 업로드 키 만들기(아래 3-2).
+4. **업로드 키 만들기.** `build.gradle.kts` 는 `android/key.properties` 가 있으면 그 키로, 없으면 디버그 키로 release 를 서명합니다(빌드 때 ⚠ 경고가 나옴). 디버그 키로 서명한 파일은 플레이가 받지 않습니다. → 업로드 키 만들기(아래 3-2).
 5. **앱 이름 불일치.** 안드로이드 라벨은 "제주 한 바퀴", 서비스 이름은 JEJU EDIT 입니다(`AndroidManifest.xml`의 `android:label`, `lib/brand.dart`). 스토어 이름과 맞추세요.
 6. **패키지명**이 `com.goldmagnet.jeju_hanbakwi` 입니다. **한 번 올리면 바꿀 수 없으니** 지금 정하세요.
 7. **아이콘·스크린샷·소개글**이 필요합니다. 기본 Flutter 아이콘인지 확인하세요(`android/app/src/main/res/mipmap-*`).
@@ -39,7 +39,8 @@
 keytool -genkey -v -keystore $env:USERPROFILE\jeju-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
 ```
 - `.jks` 와 비밀번호는 **저장소에 올리지 않고 안전한 곳에 백업**합니다. 잃어버리면 업데이트가 어려워집니다.
-- `android/key.properties`(git 제외) 에 `storePassword`, `keyPassword`, `keyAlias=upload`, `storeFile` 을 적고, `build.gradle.kts` 의 release 가 이 파일을 읽어 서명하도록 고칩니다. 공식: https://docs.flutter.dev/deployment/android
+- `android/key.properties.example` 을 `android/key.properties`(git 제외) 로 복사해 `storePassword`, `keyPassword`, `storeFile` 을 채웁니다. `build.gradle.kts` 가 이 파일을 읽어 release 를 서명합니다. 공식: https://docs.flutter.dev/deployment/android
+- 확인: 빌드 때 "디버그 키로 서명합니다" 경고가 **안 나오면** 업로드 키로 서명된 것입니다.
 - 플레이 앱 서명(Play App Signing)을 켜면 구글이 최종 키를 보관합니다(기본).
 
 ### 3-3. 빌드

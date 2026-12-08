@@ -1,0 +1,6 @@
+# 이 파일을 key.properties 로 복사한 뒤 값을 채우세요. (key.properties 와 .jks 는 git 에 올라가지 않습니다)
+# 키 만드는 법: docs/store-release.md 3-2
+storePassword=
+keyPassword=
+keyAlias=upload
+storeFile=C:\\Users\\<내 이름>\\jeju-upload.jks
