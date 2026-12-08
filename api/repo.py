@@ -15,6 +15,8 @@
   get_suspension(user_id) · list_suspensions() · suspend_user(user_id, reason) · unsuspend_user(user_id) → 사용자 이용 정지 (user_suspensions)
   list_auth_users() · get_auth_user(user_id) → 관리자 화면의 사용자 목록 (로그인 서비스에서 읽음)
   create_place(row) · update_place(place_id, fields) → 관리자의 가게 추가 · 고침 · 숨김(fields 에 hidden). 가게는 진짜로 지우지 않습니다
+  upload_place_photo(path, data, content_type) → 공개 주소 · place_photo_path(src) → 버킷 경로 또는 None · remove_place_photo(path)
+    → 관리자가 올린 가게 사진 파일 (Supabase Storage 버킷 place-photos)
 """
 
 from functools import lru_cache
@@ -149,6 +151,26 @@ class SupabaseRepo:
         """보낸 칸만 고칩니다. 그 id 의 가게가 없으면 None."""
         result = self.db.table("places").update(fields).eq("id", place_id).execute()
         return result.data[0] if result.data else None
+
+    # ---------- 관리자: 가게 사진 파일 (Supabase Storage 공개 버킷, routers/admin.py → services/admin_photos.py) ----------
+    PHOTO_BUCKET = "place-photos"
+
+    def upload_place_photo(self, path: str, data: bytes, content_type: str) -> str:
+        """버킷에 파일을 올리고 공개 주소(https)를 돌려줍니다. 같은 이름은 덮지 않습니다(이름은 매번 새 번호)."""
+        bucket = self.db.storage.from_(self.PHOTO_BUCKET)
+        bucket.upload(path, data, {"content-type": content_type, "upsert": "false"})
+        return bucket.get_public_url(path).rstrip("?")
+
+    def place_photo_path(self, src: str):
+        """photo.src 가 우리 버킷 파일이면 버킷 안 경로, 아니면(웹 파일 /place-photos/…) None."""
+        marker = f"/storage/v1/object/public/{self.PHOTO_BUCKET}/"
+        base = settings.supabase_url.rstrip("/")
+        if src.startswith(base + marker):
+            return src[len(base + marker):]
+        return None
+
+    def remove_place_photo(self, path: str) -> None:
+        self.db.storage.from_(self.PHOTO_BUCKET).remove([path])
 
     # ---------- 관리자: 사용자 이용 정지 · 해제 (routers/admin.py → services/admin_users.py) ----------
 

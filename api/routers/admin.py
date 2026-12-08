@@ -1,4 +1,4 @@
-"""관리자 전용 주소: 가게 목록·검색, 추가, 고침, 숨김, AI 변경안(제안 → 적용) / 사용자 목록·검색, 이용 정지·해제. (ADMIN_EMAILS 에 있는 이메일만)
+"""관리자 전용 주소: 가게 목록·검색, 추가, 고침, 숨김, 사진 올리기·빼기, AI 변경안(제안 → 적용) / 사용자 목록·검색, 이용 정지·해제. (ADMIN_EMAILS 에 있는 이메일만)
 
 Depends(get_admin_user) 가 로그인(401)과 관리자 여부(403)를 확인합니다. 일은 services/admin_places.py 가 합니다.
 가게는 지우지 않고 숨기고, 사용자도 지우지 않고 이용 정지 · 해제만 합니다(둘 다 되돌릴 수 있음). 사용 기록 · 동의 기록은 건드리지 않습니다.
@@ -11,9 +11,9 @@ from deps import get_chat_ai
 from repo import get_repo
 from schemas import (
     AdminPlace, AdminPlaceList, AdminUser, AdminUserList, AiApplyRequest, AiApplyResponse, AiProposal,
-    AiProposeRequest, HiddenRequest, PlaceInput, SuspensionRequest, User,
+    AiProposeRequest, HiddenRequest, PhotoUpload, PlaceInput, SuspensionRequest, User,
 )
-from services import admin_ai, admin_places, admin_users
+from services import admin_ai, admin_photos, admin_places, admin_users
 
 router = APIRouter(prefix="/admin", tags=["관리자"])
 
@@ -56,6 +56,26 @@ def admin_set_hidden(place_id: str, body: HiddenRequest, _admin: User = Depends(
     """가게는 지우지 않고 숨깁니다(hidden=true). 다시 보이게 하려면 false. 숨긴 가게는 공개 주소에서 빠집니다."""
     try:
         return admin_places.set_hidden(repo, place_id, body.hidden)
+    except admin_places.NotFound:
+        raise HTTPException(status_code=404, detail="가게를 찾을 수 없습니다.")
+
+
+@router.put("/places/{place_id}/photo", response_model=AdminPlace)
+def admin_upload_photo(place_id: str, body: PhotoUpload, _admin: User = Depends(get_admin_user), repo=Depends(get_repo)):
+    """가게 제공 · 직접 촬영 사진만 올립니다. 전에 올린 사진은 바뀝니다."""
+    try:
+        return admin_photos.upload_photo(repo, place_id, body)
+    except admin_photos.InvalidPhoto as error:
+        raise HTTPException(status_code=422, detail=str(error))
+    except admin_places.NotFound:
+        raise HTTPException(status_code=404, detail="가게를 찾을 수 없습니다.")
+
+
+@router.delete("/places/{place_id}/photo", response_model=AdminPlace)
+def admin_remove_photo(place_id: str, _admin: User = Depends(get_admin_user), repo=Depends(get_repo)):
+    """사진만 뺍니다(가게는 그대로)."""
+    try:
+        return admin_photos.remove_photo(repo, place_id)
     except admin_places.NotFound:
         raise HTTPException(status_code=404, detail="가게를 찾을 수 없습니다.")
 

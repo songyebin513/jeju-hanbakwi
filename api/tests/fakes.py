@@ -83,6 +83,7 @@ class FakeRepo:
     def __init__(self):
         self.spots = [dict(spot) for spot in SPOTS]
         self.places = [dict(place) for place in PLACES]
+        self.photo_files = {}  # 사진 파일 저장소 흉내: {경로: (바이트, 형식)}
         self.chat_usage = []  # {"user_id", "free", "created_at"(ISO, UTC)}
         self.deleted_users = []
         # 로그인 서비스의 사용자 흉내와 이용 정지 기록 {user_id: {reason, suspended_at}}
@@ -139,6 +140,18 @@ class FakeRepo:
         place = {"kakao_category": "", "address": "", "kakao_url": "", "photo": None, "details": None, "lat": None, "lng": None, **row}
         self.places.append(place)
         return place
+
+    PHOTO_BASE = "https://test.supabase.co/storage/v1/object/public/place-photos/"
+
+    def upload_place_photo(self, path, data, content_type):
+        self.photo_files[path] = (data, content_type)
+        return self.PHOTO_BASE + path
+
+    def place_photo_path(self, src):
+        return src[len(self.PHOTO_BASE):] if src.startswith(self.PHOTO_BASE) else None
+
+    def remove_place_photo(self, path):
+        self.photo_files.pop(path, None)
 
     def update_place(self, place_id, fields):
         place = self.get_place(place_id, include_hidden=True)

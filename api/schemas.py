@@ -139,6 +139,18 @@ class HiddenRequest(BaseModel):
     hidden: bool
 
 
+class PhotoUpload(BaseModel):
+    """PUT /admin/places/{id}/photo — 관리자가 올리는 가게 사진 (가게 제공 · 직접 촬영만).
+    파일은 base64 로 받습니다. 왜: 여러 부분 양식(multipart)을 받으려면 새 라이브러리가 필요해서, JSON 하나로 끝냅니다.
+    3MB 파일의 base64 는 약 4MB 라 상한을 넉넉히 4.2MB 로 둡니다(실제 3MB 확인은 서비스에서)."""
+    image_base64: str = Field(min_length=1, max_length=4_200_000)
+    content_type: Literal["image/jpeg", "image/png", "image/webp"]
+    alt: str = Field(min_length=1, max_length=100)
+    credit: str = Field(min_length=1, max_length=50)
+    source: Literal["owner", "self"]
+    permission: bool
+
+
 class NearbyPlace(Place):
     distance_km: float | None = None  # 기준점에서 직선 거리 (기준점이 없으면 None)
 

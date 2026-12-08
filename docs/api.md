@@ -63,7 +63,7 @@
   ```json
   { "src": "/place-photos/8045145.jpg", "alt": "이중섭미술관 건물", "credit": "찍은 사람", "license": "CC BY-SA 4.0", "source_url": "https://commons.wikimedia.org/wiki/File:..." }
   ```
-  `src` 는 **웹의 `public/` 아래 경로**이고 사진 파일은 웹이 내줍니다. 사진 아래에 `credit` · `license` · 원본 링크를 반드시 보여 줍니다.
+  `src` 는 **웹의 `public/` 아래 경로**이고 사진 파일은 웹이 내줍니다. 관리자가 올린 사진(아래 `PUT /admin/places/{id}/photo`)은 `src` 가 Supabase Storage 의 **https 주소**입니다. 화면은 `src` 가 `https://` 로 시작하면 그대로, 아니면 웹 주소를 붙여 씁니다. 사진 아래에 `credit` · `license` · 원본 링크를 반드시 보여 줍니다.
 - `details` 는 대부분 `null` 입니다. **웹 자료(공식 사이트·관광정보·기사·블로그)를 직접 읽고 요약한 곳**만 아래 모양으로 옵니다. 지어낸 내용은 없고, 모르는 칸은 `""` 또는 `[]` 입니다. 카카오맵·네이버지도 리뷰는 쓰지 않습니다.
   ```json
   {
@@ -126,6 +126,8 @@
 | POST | `/admin/places` | 관리자 | 가게 추가 → 201 + Place (id 는 서버가 `manual-…` 로 만듦) |
 | PUT | `/admin/places/{id}` | 관리자 | 가게 고치기 (없으면 404) |
 | PUT | `/admin/places/{id}/hidden` | 관리자 | 가게 숨기기 · 다시 보이기 (지우지 않음, 되돌릴 수 있음) |
+| PUT | `/admin/places/{id}/photo` | 관리자 | 가게 사진 올리기 · 바꾸기 (가게 제공 · 직접 촬영만) |
+| DELETE | `/admin/places/{id}/photo` | 관리자 | 가게 사진 빼기 (가게는 그대로) |
 | GET | `/admin/users` | 관리자 | 사용자 목록 · 이메일 검색 (정지 여부 포함) |
 | PUT | `/admin/users/{id}/suspension` | 관리자 | 사용자 이용 정지 · 해제 (지우지 않음) |
 | GET | `/me/favorites` | 필요 | 찜한 관광지 목록 |
@@ -356,6 +358,20 @@
 - `POST` · `PUT` 몸: `name`(1~100자) · `category`(소품샵 · 기념품샵 · 공방 · 전시) · `area`(위 13곳) · `kakao_category` · `address` · `kakao_url`(비우거나 `https://` 로 시작, 아니면 422) · `lat`/`lng`(없으면 null) · `details`(Place.details 모양 또는 null). `id` · `photo` 는 받지 않습니다.
 - 값이 허용 범위 밖이면 `422`. 좌표는 제주 안(위도 33.0~34.0 · 경도 126.0~127.0)만 받고, 위도와 경도는 둘 다 넣거나 둘 다 비워야 합니다.
 - **삭제하지 않고 숨깁니다.** `PUT /admin/places/{id}/hidden` 몸 `{ "hidden": true }` → 가게의 `hidden` 이 true 가 되어 공개 주소(`/places` · `/places/{id}` · `/places/areas` · `/places/nearby` · 챗봇)에서 빠집니다. `{ "hidden": false }` 로 다시 보이게 합니다. 관리자 응답(`AdminPlace`)에만 `hidden` 이 있고 공개 `Place` 에는 없습니다. 진짜 삭제 주소(`DELETE`)는 없습니다(`405`). 칸은 `supabase/migrations/011_place_hidden.sql`.
+
+#### 가게 사진 올리기 `PUT /admin/places/{id}/photo` · 빼기 `DELETE /admin/places/{id}/photo`
+
+가게 주인에게 허락받은 사진이나 직접 찍은 사진을 올립니다. 카카오맵 · 블로그 등 남의 사진은 올리지 않습니다.
+
+- 몸(JSON): `image_base64`(사진 파일을 base64 로, data: 머리 없이) · `content_type`(`image/jpeg` · `image/png` · `image/webp`) · `alt`(사진 설명 1~100자) · `credit`(찍은 사람 또는 가게 이름 1~50자) · `source`(`owner` 가게 제공 · `self` 직접 촬영) · `permission`(허락받았거나 직접 찍었음을 확인, **true 여야 함**).
+- 파일은 **3MB 이하**(서버 배포 환경의 요청 크기 한도 때문). 파일 머리가 `content_type` 과 맞지 않으면 `422`.
+- 서버가 Supabase Storage 공개 버킷 `place-photos` 의 `<가게 id>/<새 번호>.<jpg|png|webp>` 에 올리고, 가게의 `photo` 를 아래처럼 바꿉니다. `license` 는 `source` 에 따라 `"가게 제공(허락받음)"` 또는 `"직접 촬영"`, `src` · `source_url` 은 올린 파일의 공개 주소(https)입니다.
+  ```json
+  { "src": "https://<프로젝트>.supabase.co/storage/v1/object/public/place-photos/8229205/3f2a….jpg", "alt": "가게 앞모습", "credit": "가게 이름", "license": "가게 제공(허락받음)", "source_url": "(src 와 같음)" }
+  ```
+- 응답은 바뀐 `AdminPlace`. 가게가 없으면 `404`. 전에 올린 사진(버킷에 있던 것)은 새 사진을 저장한 뒤 버킷에서 지웁니다. 공용 · TourAPI 사진(`/place-photos/…`)은 웹 파일이라 건드리지 않습니다.
+- `DELETE` 는 `photo` 를 `null` 로 바꾸고(가게는 그대로), 버킷에 있던 사진이면 파일도 지웁니다. 응답은 바뀐 `AdminPlace`.
+- 버킷은 `supabase/migrations/014_place_photo_bucket.sql`.
 
 ### 관리자 AI 도우미 `/admin/ai/*` (말로 시키면 AI 가 가게를 추가 · 고치기 · 숨기기 **제안**)
 
