@@ -46,3 +46,19 @@ def test_spot_detail_and_404(client):
     missing = client.get("/spots/9999")
     assert missing.status_code == 404
     assert "detail" in missing.json()
+
+
+# ---------------------------------------------------------------- CORS
+
+def test_localhost_any_port_only_outside_vercel():
+    """배포(Vercel)에서는 localhost 아무 포트나 허락하지 않습니다. 개발 중에는 허락합니다(Flutter 웹 포트가 바뀜)."""
+    import re
+
+    from config import localhost_origin_regex
+
+    assert localhost_origin_regex(on_vercel=True) is None
+    pattern = localhost_origin_regex(on_vercel=False)
+    assert re.fullmatch(pattern, "http://localhost:53123")
+    assert re.fullmatch(pattern, "http://127.0.0.1:3000")
+    assert not re.fullmatch(pattern, "http://evil.com")
+    assert not re.fullmatch(pattern, "http://localhost.evil.com")

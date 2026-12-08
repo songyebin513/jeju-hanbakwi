@@ -35,6 +35,7 @@ npx vercel deploy --prod
 
 5. **웹** — `web` 폴더에서 같은 방식으로 `jeju-hanbakwi-web` 프로젝트를 만들고 `NEXT_PUBLIC_API_URL` 에 서버 주소를 넣은 뒤 `npx vercel deploy --prod`.
 6. **CORS** — 서버의 `ALLOWED_ORIGINS` 를 `<웹 주소>,http://localhost:3000` 으로 바꾸고 서버를 다시 deploy.
+   배포된 서버는 "localhost 아무 포트나" 허락하지 않습니다(보안). 앱을 크롬(`flutter run -d chrome`)으로 볼 때는 로컬 서버(`localhost:8000`)를 켜고 `env.json` 의 `API_URL` 을 비워 쓰세요.
 
 | 막힌 곳 | 원인 | 해결 |
 |---|---|---|

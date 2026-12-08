@@ -17,6 +17,12 @@ def _env(name: str, default: str = "") -> str:
     return os.getenv(name, default).strip()
 
 
+def localhost_origin_regex(on_vercel: bool) -> str | None:
+    """개발 중에는 localhost 의 어떤 포트든 허락합니다(Flutter 웹은 켤 때마다 포트가 바뀝니다).
+    배포(Vercel)에서는 끕니다. 왜: 사용자 PC 에서 도는 아무 프로그램의 페이지나 이 서버를 부를 수 있게 되기 때문입니다."""
+    return None if on_vercel else r"http://(localhost|127\.0\.0\.1)(:\d+)?"
+
+
 class Settings:
     # Supabase (DB)
     supabase_url = _env("SUPABASE_URL").rstrip("/")
@@ -33,6 +39,8 @@ class Settings:
 
     # 이 서버를 불러도 되는 화면 주소들(쉼표로 구분). 배포한 웹·앱 주소를 여기에 추가합니다.
     allowed_origins = [o.strip() for o in _env("ALLOWED_ORIGINS", "http://localhost:3000").split(",") if o.strip()]
+    # Vercel 은 배포된 서버에 VERCEL=1 을 자동으로 넣어 줍니다.
+    allowed_origin_regex = localhost_origin_regex(on_vercel=bool(_env("VERCEL")))
 
 
 settings = Settings()
