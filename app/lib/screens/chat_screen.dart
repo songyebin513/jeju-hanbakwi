@@ -206,7 +206,7 @@ class _ChatScreenState extends State<ChatScreen> {
         // 로그인했다면(동의 전이어도) 계정을 지울 수 있어야 합니다
         if (auth.status == AuthStatus.signedIn) ...[
           const SizedBox(height: 8),
-          DeleteAccountPanel(controller: deleteAccount, token: auth.token ?? '', onDeleted: _afterDelete),
+          DeleteAccountPanel(controller: deleteAccount, token: auth.token ?? '', onDeleted: _signOut),
         ],
         // 개인정보 문서 링크: 로그인 없이 누구나 볼 수 있습니다
         Wrap(
@@ -226,8 +226,9 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  // 계정을 지운 뒤: 이 기기의 본인 Gemini 키를 지우고 로그아웃합니다.
-  Future<void> _afterDelete() async {
+  // 로그아웃 · 계정을 지운 뒤: 이 기기의 본인 Gemini 키도 지우고 로그아웃합니다.
+  // 왜: 키는 계정이 아니라 기기에 남아서, 같은 폰으로 다음 사람이 로그인하면 앞사람 키로 묻게 됩니다.
+  Future<void> _signOut() async {
     await chat.saveKey('');
     await auth.signOut();
   }
@@ -468,7 +469,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
                 // 폰 폭에서 칩 글이 잘리지 않게 로그아웃은 아이콘으로 (이름은 툴팁 · 읽어 주기)
                 IconButton(
-                  onPressed: auth.signOut,
+                  onPressed: _signOut,
                   tooltip: ChatText.signOut,
                   visualDensity: VisualDensity.compact,
                   icon: const Icon(Icons.logout, size: 18),

@@ -225,6 +225,16 @@ void loginTests() {
     expect(find.text(ChatText.loginTitle), findsOneWidget);
   });
 
+  testWidgets('챗봇 로그인: 로그아웃하면 이 기기에 둔 본인 Gemini 키도 지운다 (다음 사람이 쓰지 않게)', (tester) async {
+    final keys = MemoryKeyStore('my-test-key');
+    await pumpApp(tester, FakeApi(), keys: keys);
+    await openChat(tester);
+    await tester.tap(find.byTooltip(ChatText.signOut));
+    await tester.pumpAndSettle();
+    expect(keys.value, '');
+    expect(find.text(ChatText.loginTitle), findsOneWidget);
+  });
+
   testWidgets('챗봇 무료 3번: 답마다 남은 횟수, 다 쓰면(403) 키 칸이 열리고 키를 넣어 다시 보내면 본인 키로 묻는다', (tester) async {
     final api = FakeApi()..reply = const ChatReply(mode: 'ai', reply: '추천해요.', freeLeft: 0);
     final keys = MemoryKeyStore();
