@@ -394,3 +394,4 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | `portfolio/README.md` (한 일 · 막힌 것 · 발표 순서 · 예상 질문) | ✅ 본인 답변 반영해 다듬음 |
 | 노션 페이지 · 공개 링크 | ⏳ 노션 연결이 없어 만들지 못함 (portfolio/README.md 를 붙여 넣으면 됨) |
 | GitHub 프로필 Pin · 발표 리허설 | ⏳ 본인이 직접 |
+| 발표 PPT 다시 만들기 (`docs/jeju-edit-presentation.pptx`, 7장: 소개 · 문제 · 시연 · 구조 · 내가 한 일 · 막힌 것과 해결 · 다음 계획) | ✅ 파일 검사 통과, 내 PC 파워포인트로 7장 화면 확인. 발표 말할 내용은 슬라이드 노트에 있음. 실제 발표 시간 재기 · 리허설은 ⏳ 본인이 직접 |
