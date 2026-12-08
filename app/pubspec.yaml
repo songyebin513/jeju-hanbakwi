@@ -40,8 +40,10 @@ dependencies:
   geolocator: ^14.0.2
   # 구글 로그인(챗봇은 로그인이 필요). Supabase 는 로그인에만 쓰고 데이터는 서버(api)로 받습니다.
   supabase_flutter: ^2.18.3
-  # 챗봇 본인 Gemini 키를 이 기기에만 저장합니다.
+  # 예전 버전이 평문으로 저장한 본인 키를 한 번 옮겨 오고 지우는 데만 씁니다.
   shared_preferences: ^2.5.5
+  # 챗봇 본인 Gemini 키를 암호화해 이 기기에만 저장합니다(안드로이드 Keystore · iOS Keychain).
+  flutter_secure_storage: ^10.3.4
 
 dev_dependencies:
   flutter_test:

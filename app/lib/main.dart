@@ -34,7 +34,7 @@ Future<void> main() async {
   }
   final auth = AuthController(api: api, gateway: gateway)..start();
 
-  runApp(JejuApp(api: api, locate: locateOnce, auth: auth, keys: PrefsKeyStore()));
+  runApp(JejuApp(api: api, locate: locateOnce, auth: auth, keys: SecureKeyStore()));
 }
 
 Future<void> _loadFonts() async {
