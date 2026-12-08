@@ -157,7 +157,7 @@ class ChatText {
   static const String keyRemove = '지우기';
   static const String keySaved = '저장된 키';
   static const String keyInvalid = '키 모양이 아니에요. 다시 확인해 주세요.';
-  static const String keyShared = '공용 기기에서는 다 쓴 뒤 지워 주세요.';
+  static const String keyShared = '로그아웃하면 이 기기의 키도 함께 지워져요.';
 }
 
 /// 1234 → "1,234" (웹의 toLocaleString("ko-KR") 과 같은 모양)

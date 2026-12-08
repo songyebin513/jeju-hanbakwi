@@ -159,7 +159,7 @@ export const CHAT_TEXT = {
   keyRemove: "지우기",
   keySaved: "저장된 키",
   keyInvalid: "키 모양이 아니에요. 다시 확인해 주세요.",
-  keyShared: "공용 PC 에서는 다 쓴 뒤 지우거나 탭을 닫아 주세요.",
+  keyShared: "로그아웃해도 키가 함께 지워져요.",
 };
 
 // 개인정보 동의 화면 · 문서 링크의 문구 (문서 본문은 legal.ts)
