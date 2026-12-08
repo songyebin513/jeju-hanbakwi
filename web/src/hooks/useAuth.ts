@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getMe, type Me } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
+import { forgetOwnKey } from "@/hooks/useOwnKey";
 
 // disabled: 공개 키가 없음 / checking: 확인 중 / signedOut / signedIn / serverError: 서버가 토큰을 확인하지 못함
 export type AuthStatus = "disabled" | "checking" | "signedOut" | "signedIn" | "serverError";
@@ -54,7 +55,9 @@ export function useAuth() {
     await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.href } });
   }, []);
 
+  // 머리띠 · 챗봇 · 관리자 화면의 로그아웃이 모두 여기를 지나므로, 본인 Gemini 키도 여기서 함께 지웁니다.
   const signOut = useCallback(async () => {
+    forgetOwnKey();
     if (!supabase) return;
     await supabase.auth.signOut();
   }, []);

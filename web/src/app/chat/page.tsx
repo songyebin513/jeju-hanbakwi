@@ -45,11 +45,10 @@ export default function ChatPage() {
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [chat.turns.length, chat.sending, chat.error]);
 
-  // 계정을 지운 뒤: 이 기기의 본인 Gemini 키를 지우고 로그아웃합니다.
+  // 계정을 지운 뒤: 로그아웃합니다. (본인 Gemini 키는 signOut 이 함께 지움)
   const afterDelete = useCallback(async () => {
-    ownKey.save("");
     await auth.signOut();
-  }, [ownKey, auth]);
+  }, [auth]);
 
   const submit = (text: string) => {
     if (signedIn && chat.send(text)) setInput("");

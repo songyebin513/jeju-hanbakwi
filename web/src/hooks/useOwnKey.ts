@@ -38,21 +38,29 @@ function subscribe(onChange: () => void) {
   };
 }
 
+/** 키 저장. "" 이면 지웁니다. 훅 밖(로그아웃)에서도 부를 수 있게 함수로 둡니다. */
+function saveOwnKey(next: string) {
+  memoryKey = next;
+  try {
+    if (next) window.sessionStorage.setItem(STORAGE_KEY, next);
+    else window.sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* 저장소를 못 쓰면 메모리에만 둡니다 */
+  }
+  listeners.forEach((notify) => notify());
+}
+
+/** 로그아웃할 때 이 탭의 본인 키를 지웁니다. (같은 PC 로 다음 사람이 로그인해 앞사람 키로 묻지 않게) */
+export function forgetOwnKey() {
+  saveOwnKey("");
+}
+
 export function useOwnKey() {
   // 서버에서 그릴 때는 키를 모르므로 "" (화면이 뜬 뒤 브라우저 값으로 바뀜)
   const key = useSyncExternalStore(subscribe, read, () => "");
 
   /** 키 저장. "" 이면 지웁니다. */
-  const save = useCallback((next: string) => {
-    memoryKey = next;
-    try {
-      if (next) window.sessionStorage.setItem(STORAGE_KEY, next);
-      else window.sessionStorage.removeItem(STORAGE_KEY);
-    } catch {
-      /* 저장소를 못 쓰면 메모리에만 둡니다 */
-    }
-    listeners.forEach((notify) => notify());
-  }, []);
+  const save = useCallback((next: string) => saveOwnKey(next), []);
 
   return { key, save };
 }
