@@ -28,7 +28,7 @@ VS Code 에서는 `Ctrl+Shift+P` → `Tasks: Run Task` 의 "검사: …" 작업�
 | 선택지 `GET /meta` | ✅ | ✅ | ✅ |
 | 날씨 `GET /weather` | ✅ 5건 | ✅ | ✅ 실제 Open-Meteo, 제주시·서귀포시 4일치 |
 | 외부 데이터 가공 `transform.py` | ✅ 11건 | ✅ 샘플 68건 변환·적재, 다시 실행해도 68건 | — |
-| TourAPI 받아 오기 `tools/sync_spots.py` | — | ⏳ 키가 없어 한 번도 호출하지 못함 | ⏳ |
+| TourAPI 호출 (가게 사진, 2026-12-08) | — | — | ✅ `api/.env` 의 `TOUR_API_KEY` 로 호출해 가게 사진 48장(`research/place_photos.json` 의 `source: tourapi`)을 받아 씀 (자세한 것은 아래 "가게 사진 TourAPI 로 더하기"). ⏳ 처음 계획한 `tools/sync_spots.py`(TourAPI 로 관광지 목록 받아 오기)는 만들지 않았고 `api/tools/` 폴더도 없음. 이름 검색 코드도 저장소에 저장하지 않아 같은 검색을 다시 돌릴 수는 없음 |
 | 로그인 확인 (토큰 없음·틀림 → 401) | ✅ 3건 | ✅ | ✅ / ⏳ 진짜 구글 토큰으로는 미확인 (로컬은 로그인 흉내) |
 | 찜 `/me/favorites` | ✅ 4건 | ✅ | ✅ 추가 → 목록 → 없는 관광지 404 → 삭제 |
 | 저장한 일정 `/me/trips` | ✅ 3건 | ✅ | ✅ 저장 → 그대로 조회 → 삭제 → 다시 삭제 404 |
