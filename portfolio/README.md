@@ -12,6 +12,12 @@
 | 발표 PPT | [../docs/jeju-edit-presentation.pptx](../docs/jeju-edit-presentation.pptx) |
 | 관리자 안내 | [../docs/admin-guide.pdf](../docs/admin-guide.pdf) |
 
+### 웹 바로가기 QR
+
+휴대폰 카메라로 찍으면 바로 열립니다.
+
+<img src="qr-web.png" alt="웹 사이트 QR 코드 (https://jeju-hanbakwi-web-nine.vercel.app)" width="180">
+
 ## 화면
 
 | PC | 모바일 |
